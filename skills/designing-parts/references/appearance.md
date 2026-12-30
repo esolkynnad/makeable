@@ -9,7 +9,7 @@ design practice, not measured limits.
 2. **Surroundings:** what stands next to it, from where do people look at it? That is the visible side.
 3. **Technology goes inside:** plan screws, cables, ribs and joints on the back or bottom from the start.
 
-Parts that carry something get their form from `form-from-force.md`. The rules here come on top.
+The basic form comes from the function, see `principles.md`. The rules here come on top.
 
 ## Rules
 

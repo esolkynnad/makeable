@@ -1,7 +1,7 @@
 # makeable
 
 A Claude Code plugin that gives Claude a design process for physical parts. Coding agents have process skills such as
-[Superpowers](https://github.com/obra/superpowers). makeable does the same job for things you print, screw together and pick up.
+[Superpowers](https://github.com/obra/superpowers). makeable does the same job for things you print, bend, mill, mould, cast, screw together and pick up.
 
 > **Draft, version 0.1. Not a substitute for a qualified engineer.** Do not use the results unchecked where a failure can injure someone.
 
@@ -15,7 +15,9 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 
 | Skill | Does |
 |---|---|
-| `designing-parts` | Requirements, two or three principles, rough model, concept card. Stops until you agree. Then builds the real part from nothing |
+| `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. Then builds the real part from nothing |
+| `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks for sheet, milling and moulding |
+| `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
 | `verifying-designs` | Mesh, overhang, tipping, uneven walls, kinks and slivers, measured before you see the part |
@@ -44,15 +46,27 @@ per direction answer that for the whole path, so thin walls are never stepped ov
 
 It covers straight insertion along 26 directions plus your own. It does not cover turning or two-step insertion, parts located twice, room for the hand, or strength.
 
+## The process check
+
+```
+uv run skills/designing-for-process/scripts/process_check.py mould part.step --pull 0,0,1 --draft 1
+uv run skills/designing-for-process/scripts/process_check.py mill part.step --setups 0,0,1 0,0,-1 --tool 6
+uv run skills/designing-for-process/scripts/process_check.py sheet part.step
+```
+
+`mould` finds undercuts, missing draft and thick places. `mill` finds faces and corners that the cutter does not reach from the given sides. `sheet` checks one thickness and the bend radii and
+gives the flat length of each bend. It does not simulate clamping, flow, sink marks, spring-back or collisions with the press brake.
+
 ## Where the numbers come from
 
-Every table names its origin: source, textbook or house value. House values come from a small number of prints on few machines. Your own measurement wins.
+Every table names its origin: a source with link, common practice or a house value. House values come from a small number of prints on few machines. Your own measurement wins.
 
 ## Tests
 
 ```
 uv run tests/test_assembly_check.py
 uv run tests/test_contract_check.py
+uv run tests/test_process_check.py
 claude plugin eval . --allow-tools Bash Write Edit --scaffold
 ```
 
