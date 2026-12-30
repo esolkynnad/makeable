@@ -8,6 +8,19 @@ description: Use before creating or changing any physical part, assembly, mechan
 Most bad designs are not wrong in the maths. They hold the load and cannot be assembled, gripped, printed or liked. This process
 settles function and use on a rough model, gets a yes, and only then builds the real part from nothing.
 
+## Keep the checklist
+
+Start it before anything else and let it say what is open. It knows the points for your process and opens a check again when the model has changed since.
+
+```
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --process fdm --visible        (sheet, mill, mould, cast, metal, other. --parts 3 for assemblies, --direct for the short path)
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "350 g down, 50 N by mistake, moment 1.2 Nm at the back"
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process -- uv run .../process_check.py mould part.step
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" status
+```
+
+Nothing is finished while `status` shows an open line. `skip` needs a reason, and the person gets to see it. Write decisions into `DECISIONS.md` as you make them: `references/decisions.md`.
+
 ## Pick the path first
 
 | Situation | Path |
@@ -73,9 +86,12 @@ If nobody can answer (unattended run), write the card and your assumptions into 
 4. **Follow the file of the process** in `makeable:designing-for-process`, printed parts `makeable:designing-for-fdm`, and run its check. Visible parts: read `references/appearance.md` before the form is fixed.
 5. **Attack and calculate again on the finished model.** Radii, walls and ribs move edges, and new features break old principles.
 6. **More than one part:** run `makeable:checking-assembly`. Three or more modules that can be built separately: `makeable:building-in-teams`.
-7. **Before showing anything:** run `makeable:verifying-designs`.
-8. **Uncertain fit:** a small test piece with several sizes first, then the real part.
-9. **After it is made, ask** what fits, what jams and how it feels. Write measured values into the project so the next part starts from them.
+7. **Refine it:** follow `references/refining.md`. Freeze function and making, look at every end and transition, change, measure again. Always for visible parts, one short round for others.
+8. **Before showing anything:** run `makeable:verifying-designs` and `checklist.py status`.
+9. **Uncertain fit:** a small test piece with several sizes first, then the real part.
+10. **After it is made, ask** what fits, what jams and how it feels. Write measured values into the project so the next part starts from them.
+
+**Say in the answer:** the two or three decisions that shaped the part and what nearly won, the best improvement still open, what is not checked.
 
 A new wish about function during stage 2 goes back to the concept. A wish about edges or looks goes straight into the build.
 
@@ -86,6 +102,7 @@ A new wish about function during stage 2 goes back to the concept. A wish about 
 | "The request is clear, I can model it right away" | You know the shape they named, not how they use it |
 | "I will polish the concept a bit so it looks better" | Polish hides open questions and gets thrown away |
 | "I will just add the fillets to the concept model" | That is how a 2.4 mm wall becomes 1.7 mm in the corner |
+| "Only a bit of polish, the checks passed before" | They passed for another shape. Measure again |
 | "The calculation passes, so the shape is fine" | The calculation says it holds, not that it is good. A bad principle with enough material passes too |
 | "This shape is standard for that" | It came to mind first. Which principle does it break? |
 | "The tool does not reach there, so I move the joint" | Solve the access. The joint stays where it carries best |

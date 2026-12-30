@@ -45,6 +45,8 @@ slope ends. Look for a point where a slope should run out, one sharp corner next
 9. Assembly order written down, tools reach everything?
 10. Time and material stated?
 
+If the part has a `checklist.json`, enter each result there with `checklist.py` of `makeable:designing-parts`. It opens a check again when the model changes.
+
 ## 4. Report
 
 State what passed, what failed and what nobody checked. An open point that is named is fine. An open point that is hidden costs a print.

@@ -15,7 +15,7 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 
 | Skill | Does |
 |---|---|
-| `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. Then builds the real part from nothing |
+| `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. Then builds the real part from nothing, refines it and records its decisions |
 | `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks for sheet, milling and moulding |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
@@ -34,6 +34,16 @@ The plugin also brings two agents. `module-builder` builds one module to the con
 
 The check scripts run with [uv](https://docs.astral.sh/uv/), which fetches the Python packages on first use. For modelling, the
 [text-to-cad](https://github.com/earthtojake/text-to-cad) plugin fits well, but plain build123d or CadQuery works too.
+
+## The checklist
+
+```
+uv run skills/designing-parts/scripts/checklist.py start --process mould --visible
+uv run skills/designing-parts/scripts/checklist.py status
+```
+
+Every part gets a list of about 25 points for its process, kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
+again. So a last small beauty change cannot slip past the checks. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
 
 ## The assembly check
 
@@ -67,6 +77,7 @@ Every table names its origin: a source with link, common practice or a house val
 uv run tests/test_assembly_check.py
 uv run tests/test_contract_check.py
 uv run tests/test_process_check.py
+uv run tests/test_checklist.py
 claude plugin eval . --allow-tools Bash Write Edit --scaffold
 ```
 
