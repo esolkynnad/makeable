@@ -1,0 +1,8 @@
+{
+  "name": "makeable",
+  "version": "0.1.0",
+  "description": "A design process for physical parts: agree on a concept first, build it cleanly from nothing, prove that it can be assembled and printed before anyone sees it.",
+  "author": { "name": "makeable authors" },
+  "license": "MIT",
+  "keywords": ["mechanical-engineering", "cad", "3d-printing", "assembly", "dfm", "build123d"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "makeable",
+  "description": "Design process and checks for physical parts",
+  "owner": { "name": "makeable authors" },
+  "plugins": [
+    { "name": "makeable", "source": "./", "description": "Concept, clean rebuild, assembly check and acceptance for physical parts" }
+  ]
+}
