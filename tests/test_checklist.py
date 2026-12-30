@@ -91,7 +91,7 @@ def test_empty_words_and_missing_proof_are_refused(do):
 def test_points_follow_the_job(do):
     assert "assembly*" not in do("start", "--level", "own", "--process", "cast")[1]
     out = do("start", "--level", "own", "--process", "cast", "--parts", "3", "--force")[1]
-    assert "assembly*" in out and "allowance*" in out and "options" not in out and "dossier" not in out
+    assert "assembly*" in out and "allowance*" in out and "evaluation" not in out and "dossier" not in out
     assert do("start", "--level", "own", "--process", "cast")[0] != 0
 
 

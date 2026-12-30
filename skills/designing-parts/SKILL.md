@@ -15,7 +15,7 @@ Say in one sentence which level you take and why. Ask only if you cannot tell. T
 | Level | When | What happens |
 |---|---|---|
 | **try** | "I just want to test ...", a trial piece, an idea, an adapter to given sizes | Aim, limits of the process, print or cut it, look at the result. No concept card, no documents. Start with the build |
-| **own** | One piece for the person | Short concept with a yes, clean build, the checks. Decisions in the answer, no files |
+| **own** | One piece for the person | Two or three rough concepts in a small table, a yes, clean build, the checks. Decisions in the answer, no files |
 | **product** | For other people, a small batch, several modules, or money is spent on it | Requirements, principles compared, refining, making gone through, aids, guide in pictures, cost. `makeable:documenting-designs` |
 | **series** | Tools are bought, many pieces | Also tolerance chains, inspection plan, pilot pieces |
 
@@ -51,7 +51,7 @@ Goal: the person can decide in two minutes whether function, use and basic form 
 3. **Draw the flows before any shape**: force, motion, the hand, whatever goes through the part. Read `references/principles.md` now, every time. You know its content.
    The step is to apply it.
 4. **Look at how existing products solve it** before choosing a form.
-5. **Compare two or three really different principles**, not the same box with other corners. Recommend one. Process and material are part of each principle:
+5. **Compare really different principles with `makeable:choosing-concepts`**: first feasible or not, then weighed by criteria the person agrees with, then how sure the result is. Process and material are part of each principle:
    read `makeable:designing-for-process` and `makeable:choosing-materials` before the shape is fixed, also when the process is already given.
 6. **Rough model** with correct main dimensions, contents in place, and a finger or hand as a body where someone grips.
    The main curve and the silhouette are part of the concept, so they are real already. Edge fillets, chamfers and production files are not.
@@ -64,6 +64,7 @@ Goal: the person can decide in two minutes whether function, use and basic form 
 | Concept card | |
 |---|---|
 | Idea | one sentence, and the form in one sentence |
+| Why this concept | what else was compared, what was out and why, the strongest argument against it |
 | Why this shape | the first shape, what was wrong with it by which principle, what it became |
 | How you use it | the steps from point 1 |
 | Size and parts | outer size, number of parts, what fits in |

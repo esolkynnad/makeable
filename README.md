@@ -17,6 +17,7 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 |---|---|
 | `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. Then builds the real part from nothing, refines it and records its decisions |
 | `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks and simulations of bending, milling, demoulding and freezing |
+| `choosing-concepts` | Finds different principles, sorts out what is not feasible, weighs the rest and says how sure the result is |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
@@ -43,7 +44,7 @@ uv run skills/designing-parts/scripts/checklist.py start --level product --proce
 uv run skills/designing-parts/scripts/checklist.py next
 ```
 
-The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours about 14, `product` about 30, `series` a few more. `next` shows only the current stage, so you
+The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours about 15, `product` about 30, `series` a few more. `next` shows only the current stage, so you
 are led through one step at a time. The state is kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
 again. So a last small beauty change cannot slip past the checks. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
 
@@ -92,6 +93,7 @@ uv run tests/test_assembly_check.py
 uv run tests/test_contract_check.py
 uv run tests/test_process_check.py
 uv run tests/test_checklist.py
+uv run tests/test_concepts.py
 uv run tests/test_simulate_bending.py
 uv run tests/test_simulate_milling.py
 uv run tests/test_simulate_moulding.py

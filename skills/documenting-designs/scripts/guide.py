@@ -62,16 +62,23 @@ def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H)):
         top[front], who[front] = far[front], i
     solid = who >= 0
     z = np.where(solid, top, top[solid].min() if solid.any() else 0)
-    edge = np.zeros((w, h), bool)
+    edge, fold = np.zeros((w, h), bool), np.zeros((w, h), bool)
     shade = np.ones((w, h))
     for axis in (0, 1):
         slope = np.arctan(np.diff(z, axis=axis, append=z[-1:] if axis == 0 else z[:, -1:]) / px)
         jump = np.abs(slope) > math.radians(86)
         bend = np.abs(slope - np.roll(slope, 2, axis)) > math.radians(17)
         other = who != np.roll(who, -1, axis)
-        edge |= (other | jump | bend) & (solid | np.roll(solid, -1, axis))
+        near = solid | np.roll(solid, -1, axis)
+        edge |= (other | jump) & near
+        fold |= bend & near
         shade *= 1 - .09 * np.abs(np.sin(slope))
-    edge = ndimage.binary_dilation(edge, iterations=1)
+    # small roundings give specks instead of a line: drop short pieces and everything right beside an outline
+    fold &= ~ndimage.binary_dilation(edge, iterations=5 * FINE)
+    marks, _ = ndimage.label(fold, np.ones((3, 3)))
+    long = np.bincount(marks.ravel()) >= 45 * FINE
+    long[0] = False
+    edge = ndimage.binary_dilation(edge | long[marks], iterations=1)
     colour = np.full((w, h, 3), 255.)
     names = list(meshes)
     for i, n in enumerate(names):

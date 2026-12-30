@@ -1,5 +1,7 @@
 # Record of decisions and improvements
 
+The choice between whole concepts stands in `CONCEPTS.md` (`makeable:choosing-concepts`), here only its result and the runner-up.
+
 `DECISIONS.md` lies beside the model. It is written while you decide, not afterwards from memory. Someone who was not there can follow it, and can object at the right place.
 
 ```
