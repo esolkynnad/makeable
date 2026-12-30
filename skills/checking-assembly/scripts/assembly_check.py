@@ -104,18 +104,17 @@ def spans(first, last, size):
     return row, first[row] + np.arange(len(row)) - np.repeat(np.cumsum(n) - n, n)
 
 
-def depth_maps(m, frame, origin, shape, px):
-    """Per pixel the first entry and the last exit of the part along the third axis of the frame."""
+def crossings(m, frame, origin, shape, px):
+    """Every place where a line along the third axis of the frame through a pixel centre meets the surface: pixel, height, triangle."""
     v = m.vertices @ frame.T
     t = v[m.faces]
     uv, w = (t[:, :, :2] - origin) / px - .5, t[:, :, 2]
-    near, far = np.full(shape, np.inf), np.full(shape, -np.inf)
     d1, d2 = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]
     det = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]
     keep = np.abs(det) > 1e-9                       # faces parallel to the path show up through their neighbours
-    uv, w, d1, d2, det = uv[keep], w[keep], d1[keep], d2[keep], det[keep]
+    uv, w, d1, d2, det, face = uv[keep], w[keep], d1[keep], d2[keep], det[keep], np.flatnonzero(keep)
     if not len(uv):
-        return near, far
+        return (np.zeros(0, int),) * 2 + (np.zeros(0), np.zeros(0, int))
     # one row per triangle and pixel column, then one row per pixel between the lower and upper edge of that column
     k, i = spans(np.ceil(uv[:, :, 0].min(1) - 1e-6), np.floor(uv[:, :, 0].max(1) + 1e-6), shape[0])
     low, high = np.full(len(k), np.inf), np.full(len(k), -np.inf)
@@ -133,6 +132,13 @@ def depth_maps(m, frame, origin, shape, px):
     k, i = k[row], i[row]
     q0, q1 = i - uv[k, 0, 0], j - uv[k, 0, 1]
     z = w[k, 0] + (q0 * d2[k, 1] - q1 * d2[k, 0]) / det[k] * (w[k, 1] - w[k, 0]) + (d1[k, 0] * q1 - d1[k, 1] * q0) / det[k] * (w[k, 2] - w[k, 0])
+    return i, j, z, face[k]
+
+
+def depth_maps(m, frame, origin, shape, px):
+    """Per pixel the first entry and the last exit of the part along the third axis of the frame."""
+    near, far = np.full(shape, np.inf), np.full(shape, -np.inf)
+    i, j, z, _ = crossings(m, frame, origin, shape, px)
     np.minimum.at(near, (i, j), z)
     np.maximum.at(far, (i, j), z)
     return near, far

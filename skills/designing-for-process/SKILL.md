@@ -70,7 +70,26 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/process_check.py" mill part.step --setups 0,
 uv run "${CLAUDE_SKILL_DIR}/scripts/process_check.py" sheet part.step --k 0.42
 ```
 
-## 4. Let the process shape the part
+## 4. Prove that it can be made
+
+The check in section 3 looks at the finished shape. From level `product` on, also **go through the making step by step**, with the tools and in the order that are planned:
+
+| Process | Simulation | Shows |
+|---|---|---|
+| Sheet metal | `simulate_bending.py bend.json --find-order --picture bend.png` | each bend with punch, die, ram and the bends before it, order, force, short flanges, holes near bends |
+| Milling | `simulate_milling.py mill.json --picture mill.png` | chips per tool, what stays, holder and clamps in the way, pieces that come loose, rough time |
+| Moulding, casting | `simulate_moulding.py open part.step --half ... --half ... --eject ...` | halves, slides and part move apart, the tool closes without gap |
+| Moulding, casting | `simulate_moulding.py freeze part.step --gate X,Y,Z --material pp` | thick places cut off from gate or feeder, cooling time, clamping force |
+| Filament, powder, resin | the real slicer: layers, supports, time, mass | walls that vanish, islands, seams |
+| Cast blank | `open` and `freeze` for the blank, then `simulate_milling.py` with the blank as `blank` | both halves of the job |
+| Others | calculate or sketch each step: what holds it, what moves, what comes out | |
+
+All in `${CLAUDE_SKILL_DIR}/scripts/`, each explains its input with `--help`. A result is worth as much as its input: take tools, press data and clamps from the shop, mark assumed ones.
+**A simulation that passes at the first try with invented tools proves little.** Try the step you fear most first. If a step fails, change the part before you ask for a special tool.
+
+Then ask for each step which aid makes it safe, `references/aids.md` of `makeable:documenting-designs`.
+
+## 5. Let the process shape the part
 
 Do not start from an existing model. Go back to the flows and `principles.md` of `makeable:designing-parts`, and ask again how this process would carry the load:
 

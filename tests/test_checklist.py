@@ -49,7 +49,7 @@ def finish(do):
 
 
 def test_whole_way(do):
-    assert do("start", "--process", "mould", "--visible")[0] == 0
+    assert do("start", "--level", "product", "--process", "mould", "--visible")[0] == 0
     assert do("status")[0] == 1
     finish(do)
     code, out = do("status")
@@ -57,26 +57,26 @@ def test_whole_way(do):
 
 
 def test_changed_model_opens_checks_again(do):
-    do("start", "--process", "fdm")
+    do("start", "--level", "product", "--process", "fdm")
     finish(do)
     model(do, "#1=BOX;", "11:30")
     assert do("status")[0] == 0, "only the time in the header is new"
     model(do, "#1=SPHERE;")
     code, out = do("status")
-    assert code == 1 and "AGAIN making-again*" in out and "OK    flows" in out, out
+    assert code == 1 and "AGAIN process-check*" in out and "OK    flows" in out, out
 
 
 def test_failed_check_stays_open_until_reason(do):
-    do("start", "--process", "sheet")
+    do("start", "--level", "product", "--process", "sheet")
     model(do, "#1=BOX;")
     fail = ["--", sys.executable, "-c", "print('OPEN  draft: 12 mm2'); raise SystemExit(1)"]
-    assert "OPEN making-again" in do("run", "making-again", *fail)[1]
-    assert "OK making-again" in do("run", "making-again", "--accept", "12 mm2 lie on the hidden cut edge", *fail)[1]
+    assert "OPEN process-check" in do("run", "process-check", *fail)[1]
+    assert "OK process-check" in do("run", "process-check", "--accept", "12 mm2 lie on the hidden cut edge", *fail)[1]
     assert "accepted: 12 mm2" in do("status", "--report")[1]
 
 
 def test_empty_words_and_missing_proof_are_refused(do):
-    do("start", "--process", "mill")
+    do("start", "--level", "product", "--process", "mill")
     assert do("note", "flows", "done")[0] != 0
     assert do("skip", "flows", "no")[0] != 0
     assert "belongs to the model" in do("note", "strength", "safety is 3.1 now")[1]
@@ -89,10 +89,25 @@ def test_empty_words_and_missing_proof_are_refused(do):
 
 
 def test_points_follow_the_job(do):
-    assert "assembly*" not in do("start", "--process", "cast", "--direct")[1]
-    out = do("start", "--process", "cast", "--parts", "3", "--force")[1]
-    assert "assembly*" in out and "allowance*" in out and "options" in out
-    assert do("start", "--process", "cast")[0] != 0
+    assert "assembly*" not in do("start", "--level", "own", "--process", "cast")[1]
+    out = do("start", "--level", "own", "--process", "cast", "--parts", "3", "--force")[1]
+    assert "assembly*" in out and "allowance*" in out and "options" not in out and "dossier" not in out
+    assert do("start", "--level", "own", "--process", "cast")[0] != 0
+
+
+def test_a_quick_test_stays_short(do):
+    out = do("start", "--level", "try", "--process", "fdm")[1]
+    assert "0 of 3 done. Open: aim, process, mesh-edges" in out and "LATER result" in out, out
+    out = do("next")[1]
+    assert "Need (1 of 4)" in out and "process" not in out, out
+
+
+def test_growing_up_keeps_what_is_done(do):
+    do("start", "--level", "try", "--process", "fdm")
+    do("note", "aim", "clip holds 20 closings")
+    do("add", "smell", "Does not smell when warm")
+    code, out = do("level", "series")
+    assert "OK    aim" in out and "stack-up*" in out and "dossier*" in out and "smell" in out, out
 
 
 if __name__ == "__main__":

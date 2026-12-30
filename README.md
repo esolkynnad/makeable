@@ -16,11 +16,12 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 | Skill | Does |
 |---|---|
 | `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. Then builds the real part from nothing, refines it and records its decisions |
-| `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks for sheet, milling and moulding |
+| `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks and simulations of bending, milling, demoulding and freezing |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
 | `verifying-designs` | Mesh, overhang, tipping, uneven walls, kinks and slivers, measured before you see the part |
+| `documenting-designs` | Requirements with proof, part sheets, parts list, cost per quantity, assembly time, aids and templates, and an assembly guide in pictures |
 | `building-in-teams` | For assemblies with several modules: one contract with fixed interfaces, one builder per module, a different agent as checker |
 
 The plugin also brings two agents. `module-builder` builds one module to the contract. `module-checker` measures work that somebody else built and changes nothing.
@@ -38,11 +39,12 @@ The check scripts run with [uv](https://docs.astral.sh/uv/), which fetches the P
 ## The checklist
 
 ```
-uv run skills/designing-parts/scripts/checklist.py start --process mould --visible
-uv run skills/designing-parts/scripts/checklist.py status
+uv run skills/designing-parts/scripts/checklist.py start --level product --process mould --visible
+uv run skills/designing-parts/scripts/checklist.py next
 ```
 
-Every part gets a list of about 25 points for its process, kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
+The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours about 14, `product` about 30, `series` a few more. `next` shows only the current stage, so you
+are led through one step at a time. The state is kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
 again. So a last small beauty change cannot slip past the checks. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
 
 ## The assembly check
@@ -65,7 +67,19 @@ uv run skills/designing-for-process/scripts/process_check.py sheet part.step
 ```
 
 `mould` finds undercuts, missing draft and thick places. `mill` finds faces and corners that the cutter does not reach from the given sides. `sheet` checks one thickness and the bend radii and
-gives the flat length of each bend. It does not simulate clamping, flow, sink marks, spring-back or collisions with the press brake.
+gives the flat length of each bend. 
+Four simulations go through the making itself:
+
+- `simulate_bending.py` folds the flat pattern bend by bend between punch, die and ram, and finds an order that works.
+- `simulate_milling.py` cuts the part out of its block with tools, holder and clamps, and shows what stays.
+- `simulate_moulding.py open` moves mould halves, slides and part apart. `freeze` finds thick places that are cut off from the gate.
+
+They are geometry, not physics: no forces on thin walls, no flow, no spring-back. The shop has the last word.
+
+## Documents
+
+`dossier.py` writes requirements, part sheets, cost and assembly times from one file and names what is missing. `guide.py` draws an assembly guide as line art from the STEP files, and checks that each part
+really goes in from the side the picture shows.
 
 ## Where the numbers come from
 
@@ -78,6 +92,11 @@ uv run tests/test_assembly_check.py
 uv run tests/test_contract_check.py
 uv run tests/test_process_check.py
 uv run tests/test_checklist.py
+uv run tests/test_simulate_bending.py
+uv run tests/test_simulate_milling.py
+uv run tests/test_simulate_moulding.py
+uv run tests/test_dossier.py
+uv run tests/test_guide.py
 claude plugin eval . --allow-tools Bash Write Edit --scaffold
 ```
 

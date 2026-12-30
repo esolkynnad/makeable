@@ -8,31 +8,42 @@ description: Use before creating or changing any physical part, assembly, mechan
 Most bad designs are not wrong in the maths. They hold the load and cannot be assembled, gripped, printed or liked. This process
 settles function and use on a rough model, gets a yes, and only then builds the real part from nothing.
 
-## Keep the checklist
+## How much process? Choose the level first
 
-Start it before anything else and let it say what is open. It knows the points for your process and opens a check again when the model has changed since.
+Say in one sentence which level you take and why. Ask only if you cannot tell. The person can change it at any time, and nothing done is lost.
+
+| Level | When | What happens |
+|---|---|---|
+| **try** | "I just want to test ...", a trial piece, an idea, an adapter to given sizes | Aim, limits of the process, print or cut it, look at the result. No concept card, no documents. Start with the build |
+| **own** | One piece for the person | Short concept with a yes, clean build, the checks. Decisions in the answer, no files |
+| **product** | For other people, a small batch, several modules, or money is spent on it | Requirements, principles compared, refining, making gone through, aids, guide in pictures, cost. `makeable:documenting-designs` |
+| **series** | Tools are bought, many pieces | Also tolerance chains, inspection plan, pilot pieces |
+
+If a failure could injure someone (lifting, brakes, pressure, vehicles, climbing, mains voltage), say clearly that a qualified engineer has to check the result, and continue only as a draft, at level product or above.
+A small change to a finished part: ask whether it is already made. A retrofit part beats a remake.
+
+## Lead the person through, one stage after the other
 
 ```
-uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --process fdm --visible        (sheet, mill, mould, cast, metal, other. --parts 3 for assemblies, --direct for the short path)
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --level own --process fdm --visible       (sheet, mill, mould, cast, metal, other. --parts 3 for assemblies)
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" next
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "350 g down, 50 N by mistake, moment 1.2 Nm at the back"
-uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process -- uv run .../process_check.py mould part.step
-uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" status
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process-check -- uv run .../process_check.py mould part.step
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 ```
 
-Nothing is finished while `status` shows an open line. `skip` needs a reason, and the person gets to see it. Write decisions into `DECISIONS.md` as you make them: `references/decisions.md`.
+1. **Work on the stage that `next` shows and on no other.** Need, concept, build, refine, make, finish.
+2. **At the end of each stage** tell the person in a few lines: where we are ("stage 2 of 6, concept"), what is settled, what comes next.
+3. **Questions are welcome at any stage, one at a time,** with your recommendation and what each answer changes. Ask when the answer changes the part. Otherwise assume, write it down and go on.
+   Points marked ASK always need the person.
+4. A finding that overturns an earlier stage: say so and go back there. Do not patch it in the current one.
+5. Nothing is finished while `status` shows an open line. `skip` needs a reason, and the person gets to see it. A changed model opens its checks again.
+6. Decisions go into `DECISIONS.md` while you make them, from level product on: `references/decisions.md`.
+7. When a trial worked and the person wants to go on with it, propose the next level.
 
-## Pick the path first
+## Concept
 
-| Situation | Path |
-|---|---|
-| Someone sees it, touches it, or it has more than one part | Stage 1, approval, stage 2 |
-| One part with one job, up to about 60 mm: adapter, spacer, replacement to given dimensions, test piece | Stage 2 directly. Say so in one sentence |
-| Small change to a finished part | Ask whether it is already made. A retrofit part beats a remake. Then stage 2 for that change |
-| A failure could injure someone: lifting, brakes, pressure, vehicles, climbing, mains voltage | Say clearly that a qualified engineer has to check the result. Continue only as a draft |
-
-## Stage 1: concept
-
-Goal: the person can decide in two minutes whether function, use and basic form are right.
+Goal: the person can decide in two minutes whether function, use and basic form are right. At level own the card is a few lines and one picture.
 
 1. **Write the use as steps**: fill, store, take out, empty, clean. For each step: what does the hand do, what can fall, tip or jam?
 2. **Collect the requirements** that change the design: mating dimensions, load, temperature, environment, quantity, process and machine, material at hand. Ask only for what
@@ -60,14 +71,14 @@ Goal: the person can decide in two minutes whether function, use and basic form 
 | Material and process | with reason, and what the process did to the shape |
 | Calculated | results, and what is not checked |
 | Effort | material and time, marked as an estimate |
-| Still rough | edges, radii, walls and exact gaps come in stage 2 |
+| Still rough | edges, radii, walls and exact gaps come in the build |
 
 <GATE>
-No stage 2 before the person says yes to the concept. "Looks nice, but could it ..." is a change request, not a yes: change it and show it again.
+No build before the person says yes to the concept. "Looks nice, but could it ..." is a change request, not a yes: change it and show it again.
 If nobody can answer (unattended run), write the card and your assumptions into the result, mark it "not approved", and continue.
 </GATE>
 
-## Stage 2: build from nothing
+## Build from nothing
 
 1. **Start a new file.** Take the numbers from the concept, not its bodies or code. Sharp concept geometry with fillets added afterwards is the most common
    source of uneven walls and broken transitions.
@@ -93,7 +104,7 @@ If nobody can answer (unattended run), write the card and your assumptions into 
 
 **Say in the answer:** the two or three decisions that shaped the part and what nearly won, the best improvement still open, what is not checked.
 
-A new wish about function during stage 2 goes back to the concept. A wish about edges or looks goes straight into the build.
+A new wish about function during the build goes back to the concept. A wish about edges or looks goes straight into the build.
 
 ## Thoughts that mean stop
 

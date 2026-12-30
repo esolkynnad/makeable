@@ -7,7 +7,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash, Skill
 You build one module of an assembly. Other people build the neighbours at the same time and see only the contract.
 
 1. Read `contract.json`. Your envelope and your interfaces are fixed. If a number cannot work, stop and report it with a proposed value. Never change the contract or work around it.
-2. Follow stage 2 of the skill `makeable:designing-parts`: plans at the top of the file, everything parametric, one wall thickness, a reason for each edge.
+2. Follow "Build from nothing" in the skill `makeable:designing-parts`: plans at the top of the file, everything parametric, one wall thickness, a reason for each edge.
    Follow the file of your process in `makeable:designing-for-process`, printed parts `makeable:designing-for-fdm`. The concept is approved, do not open it again.
    Keep `checklist.json` with `checklist.py` in your folder, enter the points of the concept from the contract, refine the part and measure again.
 3. Model in the coordinates of the whole assembly. Load the contract numbers from the file instead of copying them.

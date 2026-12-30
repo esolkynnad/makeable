@@ -1,0 +1,61 @@
+---
+name: documenting-designs
+description: Use when a design needs requirements, a specification, a Pflichtenheft or Lastenheft, part sheets, a parts list or BOM, a cost breakdown, assembly time, jigs, templates or fixtures, or a picture guide for assembly or mounting, and before a product is handed to a maker, a colleague or a customer.
+---
+
+# Documenting designs
+
+Documents are part of the design, not paper for afterwards. Writing the requirement down shows that nobody knows the load. Writing the guide shows that step 4 needs a third hand.
+
+**Only as much as the job needs.** A trial or a piece for yourself gets none of this, except the guide if somebody else mounts it. From level `product` on it belongs to it, see `makeable:designing-parts`.
+
+| Document | Grows in stage | Made with |
+|---|---|---|
+| Requirements, numbered, with value and way of proof | need, results at the end | `dossier.json` |
+| Decisions, way to the shape, improvements | all | `DECISIONS.md`, see `references/decisions.md` of `makeable:designing-parts` |
+| Parts list and part sheets | build, make | `dossier.json` |
+| Aids and templates | make | `references/aids.md`, `dossier.json` |
+| Assembly with times, cost per piece at several quantities | make | `dossier.json` |
+| Guide in pictures | finish | `guide.json` |
+
+```
+uv run "${CLAUDE_SKILL_DIR}/scripts/dossier.py" new
+uv run "${CLAUDE_SKILL_DIR}/scripts/dossier.py" write
+uv run "${CLAUDE_SKILL_DIR}/scripts/guide.py" guide.json --sheet guide.png
+```
+
+## Requirements
+
+1. One sentence, one requirement, one number. "Strong" becomes "carries 50 N at the tip, bends less than 5 mm".
+2. **must** (without it the thing fails), **should**, **wish**. If everything is a must, ask which one may go first.
+3. Say where it comes from: the person, a standard, your assumption. **Show the assumptions to the person first**, they are where it goes wrong.
+4. Fix the way of proof now: calculation, measurement, test, picture. What cannot be proven gets rewritten.
+5. Do not write solutions into requirements. "Two screws" is a solution, "comes off without damage" is a requirement.
+6. At the end each one gets its result. A must that is not met is said in the first line of the answer.
+
+## Part sheets
+
+One per made part, so a stranger can make and check it: material with condition, raw size, process steps, the few sizes that matter with tolerance, surface, neighbours, what to measure, files.
+
+## Cost and time
+
+- Breakdown by raw material, set-up, machine, finishing, bought parts, assembly, tools and aids, for at least three quantities. **The interesting line is the largest one: say what would lower it.**
+- Rates and times are assumptions until there is an offer or a stopwatch. The document marks them. Never present the sum as a price.
+- Compare processes only with the same quantities, the same rates and the same quality.
+
+## Guide in pictures
+
+1. Build it from the parts in mounted position. One action per picture, the new part coloured, an arrow from the side it comes from, count and tool in the corner.
+2. Text is a help, not a must: at most 25 words, in the language of the person who mounts it. The picture alone has to be enough.
+3. Turn the view so that the place of action is visible. If the thing is worked on upside down, draw it upside down.
+4. Show what is easily done wrong as its own `warn`, or better change the part so it cannot happen.
+5. The script checks that each part really passes from the shown side. **Look at every picture yourself**, then let someone follow it who has not seen the thing.
+
+## Thoughts that mean stop
+
+| Thought | What is true |
+|---|---|
+| "I will write the requirements after the design" | Then they describe what you built, not what was needed |
+| "The cost is about 5 euros" | Which quantity, which rate, what is included? |
+| "The person will see how it goes together" | You have looked at it for an hour, they have not |
+| "Everything needs a jig" | First let the part find its place by itself |
