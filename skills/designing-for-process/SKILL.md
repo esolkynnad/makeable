@@ -80,7 +80,8 @@ The check in section 3 looks at the finished shape. From level `product` on, als
 | Milling | `simulate_milling.py mill.json --picture mill.png` | chips per tool, what stays, holder and clamps in the way, pieces that come loose, rough time |
 | Moulding, casting | `simulate_moulding.py open part.step --half ... --half ... --eject ...` | halves, slides and part move apart, the tool closes without gap |
 | Moulding, casting | `simulate_moulding.py freeze part.step --gate X,Y,Z --material pp` | thick places cut off from gate or feeder, cooling time, clamping force |
-| Filament, powder, resin | the real slicer: layers, supports, time, mass | walls that vanish, islands, seams |
+| Filament, resin | `simulate_printing.py part.stl --try-all`, then with `--up` for the chosen side | places that start in the air, overhang, hold on the bed, tipping |
+| Filament, powder, resin | the real slicer, for filament with and without supports if both are possible | time, mass, walls that vanish, warnings |
 | Cast blank | `open` and `freeze` for the blank, then `simulate_milling.py` with the blank as `blank` | both halves of the job |
 | Others | calculate or sketch each step: what holds it, what moves, what comes out | |
 

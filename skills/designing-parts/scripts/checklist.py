@@ -63,7 +63,7 @@ POINTS = [
     (AFTER, "try", "result", "ASK: does it do what it should, what fits, jams or feels wrong? Measured values kept", 0, "", None),
 ]
 PROCESS = {
-    "fdm": [("orientation", "Print orientation, visible side, load along the layers"), ("supports", "No supports, or where and why they come off"), ("holes", "Holes, screws and first layer: bridges, drop shape, elephant foot")],
+    "fdm": [("orientation", "Print orientation, visible side, load along the layers"), ("supports", "Variant without supports thought through. Chosen: none, or supports on purpose with reason, faces, removal, extra time and mass"), ("holes", "Holes, screws and first layer: bridges, drop shape, elephant foot")],
     "sheet": [("flat", "Flat pattern does not overlap, area and length agree with the part"), ("bends", "simulate_bending.py: order, each bend clears punch, die and ram, shortest flange"),
               ("near-bends", "Holes far enough from bends, relief cuts where a bend ends in an edge"), ("sharp", "Sharp edges at hand and contents made safe")],
     "mill": [("blank", "Stock size named, share that is removed"), ("setups", "Each setup: clamping faces, datum, direction, cutters with reach"), ("corners", "Inner corners fit the cutter, outer edges as chamfer or with reason")],

@@ -69,11 +69,13 @@ uv run skills/designing-for-process/scripts/process_check.py sheet part.step
 
 `mould` finds undercuts, missing draft and thick places. `mill` finds faces and corners that the cutter does not reach from the given sides. `sheet` checks one thickness and the bend radii and
 gives the flat length of each bend. 
-Four simulations go through the making itself:
+Five simulations go through the making itself:
 
 - `simulate_bending.py` folds the flat pattern bend by bend between punch, die and ram, and finds an order that works.
 - `simulate_milling.py` cuts the part out of its block with tools, holder and clamps, and shows what stays.
 - `simulate_moulding.py open` moves mould halves, slides and part apart. `freeze` finds thick places that are cut off from the gate.
+
+- `simulate_printing.py` builds the part layer by layer, finds what starts in the air, and compares six orientations.
 
 They are geometry, not physics: no forces on thin walls, no flow, no spring-back. The shop has the last word.
 
@@ -97,6 +99,7 @@ uv run tests/test_concepts.py
 uv run tests/test_simulate_bending.py
 uv run tests/test_simulate_milling.py
 uv run tests/test_simulate_moulding.py
+uv run tests/test_simulate_printing.py
 uv run tests/test_dossier.py
 uv run tests/test_guide.py
 claude plugin eval . --allow-tools Bash Write Edit --scaffold
