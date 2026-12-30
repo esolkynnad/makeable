@@ -10,7 +10,7 @@ mill.json: {"part": "part.step", "blank": "blank.step" or [x0, y0, z0, x1, y1, z
   "setups": [{"name": "outline", "from": [1, 0, 0], "clamps": [[x0, y0, z0, x1, y1, z1], ...], "down_to": 12,
               "tools": [{"d": 10, "reach": 35, "holder": 40}, {"d": 6, "reach": 25, "holder": 32, "type": "ball"}, {"d": 4.5, "reach": 40, "holder": 30, "type": "drill", "at": [[x, y, z]]}]}]}
 from = side the spindle is on, only along x, y or z. reach = free length below the holder. holder = its diameter. clamps = boxes of jaws or fixture in part coordinates, they belong to this setup.
-down_to = the tool stays above this coordinate along the spindle axis. at = drill places in part coordinates. Optional "mrr" cm3/min per tool, "feed" mm/min, "change_s" 8, "setup_min" 5 for loading.
+down_to = the tool stays above this coordinate along the spindle axis. type countersink with "angle" 90. at = places of drills and countersinks in part coordinates. Optional "mrr" cm3/min per tool, "feed" mm/min, "change_s" 8, "setup_min" 5 for loading.
 
 How: part, block and clamps become small cubes. Each tool goes over all places as deep as part, clamps and holder allow, and takes the material. That repeats while the holder gets free.
 Times are rough: volume by removal rate, skin by feed, defaults for aluminium on a small machine [P]. Not covered: forces, bending of thin walls or cutters, chatter, real tool paths, tolerances
@@ -60,14 +60,18 @@ def tops(a):
 
 def cut(stock, wall, floor, tool, px, centres=None):
     """Takes material from stock (a view, changed in place). wall: height of what must stay. Returns removed cubes and whether the holder kept it from going deeper."""
-    shape, r = disc(tool["d"], px)
-    lift = np.where(shape, 0., -np.inf)
-    if tool.get("type") == "ball":
+    # a drill is as wide as its hole, so it gets the slack that the cubes need
+    shape, r = disc(tool["d"] - (1.5 * px if tool.get("type") == "drill" else 0), px)
+    lift, kind = np.where(shape, 0., -np.inf), tool.get("type")
+    if kind == "ball":
         R = tool["d"] / 2
         lift = np.where(shape, -(R - np.sqrt(np.maximum(R * R - np.minimum(r, R) ** 2, 0))) / px, -np.inf)
+    elif kind == "countersink":
+        lift = np.where(shape, -r / np.tan(np.radians(tool.get("angle", 90) / 2)) / px, -np.inf)
+    shaped = kind in ("ball", "countersink")
     room = int(max(tool.get("holder", tool["d"]) / 2 / px, tool["d"] / 2 / px)) + 2
     stay = np.pad(np.maximum(wall, floor), room, constant_values=floor)
-    free = ndimage.grey_dilation(stay, footprint=shape, structure=np.where(shape, lift, 0)) if tool.get("type") == "ball" else ndimage.maximum_filter(stay, footprint=shape)
+    free = ndimage.grey_dilation(stay, footprint=shape, structure=np.where(shape, lift, 0)) if shaped else ndimage.maximum_filter(stay, footprint=shape)
     holder = disc(tool.get("holder", tool["d"]), px)[0]
     taken, held = 0, False
     for _ in range(12):
@@ -79,7 +83,7 @@ def cut(stock, wall, floor, tool, px, centres=None):
             for i, j in centres:
                 keep[i + room, j + room] = True
             tip, held = np.where(keep, tip, 1e6), held & keep
-        low = ndimage.grey_erosion(tip, footprint=shape, structure=np.where(shape, lift, 0)) if tool.get("type") == "ball" else ndimage.minimum_filter(tip, footprint=shape)
+        low = ndimage.grey_erosion(tip, footprint=shape, structure=np.where(shape, lift, 0)) if shaped else ndimage.minimum_filter(tip, footprint=shape)
         low = low[room:-room, room:-room]
         gone = stock & (np.arange(stock.shape[2])[None, None] >= np.round(low)[:, :, None])
         n = int(gone.sum())
@@ -127,13 +131,13 @@ def main():
         floor = max(level(s["down_to"]), 0) if "down_to" in s else 0
         for t in s["tools"]:
             centres = None
-            if t.get("type") == "drill":
+            if t.get("type") in ("drill", "countersink"):
                 other = [k for k in range(3) if k != side.axis]
                 centres = [tuple(np.floor((np.array(p)[other] - g.lo[other]) / px).astype(int)) for p in t["at"]]
             taken, held = cut(view, wall, floor, t, px, centres)
             vol = taken * cm3
             feed = t.get("feed", 800)
-            rate = t.get("mrr", .25 * t["d"] ** 2 * 1500 / 1000 if t.get("type") != "drill" else .785 * t["d"] ** 2 * 200 / 1000)
+            rate = t.get("mrr", min(.25 * t["d"] ** 2 * 1.5, 60) if centres is None else .785 * t["d"] ** 2 * .2)
             fresh = ndimage.binary_dilation(stock_before & ~stock) & target
             time = vol / rate + (fresh.sum() * px * px / (.5 * t["d"] * feed) if t is s["tools"][-1] and centres is None else 0) + t.get("change_s", 8) / 60
             minutes += time

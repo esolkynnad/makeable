@@ -16,12 +16,12 @@ RATES = {"work": 45, "fdm": 3, "laser": 90, "press brake": 80, "mill": 75, "lath
 WORDS = {
     "en": dict(req="Requirements", id="No.", text="Requirement", value="Value", priority="Priority", source="Source", proof="Proof", result="Result", parts="Parts list", name="Name", quantity="Pieces", material="Material",
                process="Process", mass="Mass", sheets="Part sheets", raw="Raw material", size="Size", tolerances="Sizes that matter", surface="Surface", interfaces="Touches", inspect="Measure", files="Files", making="Making",
-               aids="Aids and templates", purpose="For", saves="Saves", cost="Cost", decision="Decision", assembly="Assembly", step="Step", tool="Tool", time="Time", costs="Cost per piece", pieces="pieces", setup="Set-up",
+               aids="Aids and templates", purpose="For", saves="Saves", cost="Cost", decision="Decision", assembly="Assembly", step="Step", used="Parts", tool="Tool", time="Time", costs="Cost per piece", pieces="pieces", setup="Set-up",
                machine="Machine and hand time", finishing="Finishing", bought="Bought", assembling="Assembly", tooling="Tools and aids", surcharge="Surcharge", total="Total", batch="Whole batch", risks="Open points and risks",
                decisions="Decisions and improvements", made="made", assumed="Assumption, no offer", ok="met", bad="NOT met", none="open", total_time="Assembly time for one piece", rates="Rates per hour", must="must", should="should", wish="wish"),
     "de": dict(req="Pflichtenheft", id="Nr.", text="Anforderung", value="Wert", priority="Priorität", source="Herkunft", proof="Nachweis", result="Ergebnis", parts="Stückliste", name="Name", quantity="Stück", material="Werkstoff",
                process="Verfahren", mass="Masse", sheets="Teileblätter", raw="Rohmaterial", size="Größe", tolerances="Wichtige Maße", surface="Oberfläche", interfaces="Berührt", inspect="Messen", files="Dateien", making="Fertigung",
-               aids="Vorrichtungen und Schablonen", purpose="Wofür", saves="Spart", cost="Kosten", decision="Entscheidung", assembly="Montage", step="Schritt", tool="Werkzeug", time="Zeit", costs="Kosten je Stück", pieces="Stück",
+               aids="Vorrichtungen und Schablonen", purpose="Wofür", saves="Spart", cost="Kosten", decision="Entscheidung", assembly="Montage", step="Schritt", used="Teile", tool="Werkzeug", time="Zeit", costs="Kosten je Stück", pieces="Stück",
                setup="Rüsten", machine="Maschinen- und Handzeit", finishing="Nacharbeit", bought="Zukauf", assembling="Montage", tooling="Werkzeuge und Vorrichtungen", surcharge="Aufschlag", total="Summe", batch="Ganze Menge",
                risks="Offene Punkte und Risiken", decisions="Entscheidungen und Verbesserungen", made="Eigenteil", assumed="Annahme, kein Angebot", ok="erfüllt", bad="NICHT erfüllt", none="offen",
                total_time="Montagezeit für ein Stück", rates="Stundensätze", must="Muss", should="Soll", wish="Wunsch"),
@@ -119,7 +119,7 @@ def write(d, folder):
     if d.get("aids"):
         o += [head(w["name"], w["purpose"], w["saves"], w["cost"], w["decision"])] + [row(a["name"], a.get("for"), a.get("saves"), f"{a.get('cost', 0):g} {cur}", a.get("decision")) for a in d["aids"]]
     total, known = 0, True
-    o += ["", f"## 5. {w['assembly']}", "", head(w["step"], "", w["parts"], w["tool"], w["time"])]
+    o += ["", f"## 5. {w['assembly']}", "", head(w["step"], "", w["used"], w["tool"], w["time"])]
     names = {p["id"]: p["name"] for p in d["parts"]}
     for i, s in enumerate(d.get("assembly", []), 1):
         t, measured = seconds(s)

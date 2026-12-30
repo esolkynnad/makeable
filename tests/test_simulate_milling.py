@@ -60,6 +60,18 @@ def test_clamp_in_the_way_and_clamp_in_the_air(mill):
     assert "does not touch" in mill(STEP, [{**TOP, "clamps": [[100, 0, 0, 110, 40, 10]]}])[1]
 
 
+def test_screw_hole_with_countersink(mill):
+    hole = trimesh.creation.cylinder(2.25, 60, transform=at([30.2, 20.3, 0]))
+    cone = trimesh.creation.cone(5, 5, transform=at([30.2, 20.3, 10]) @ np.diag([1, 1, -1, 1]))
+    plate, places = trimesh.boolean.difference([box((0, 0, 0), (60, 40, 10)), hole, cone]), [[30.2, 20.3, 0]]
+    drill, sink = ({"d": d, "reach": 40, "holder": 20, "type": t, "at": places} for d, t in ((4.5, "drill"), (10, "countersink")))
+    run = lambda *tools: mill(plate, [{"from": [0, 0, 1], "tools": tools}], blank=(0, 0, 0, 60, 40, 10), voxel=.5)
+    code, out = run(drill, sink)
+    assert code == 0, out
+    code, out = run(drill)
+    assert code == 1 and "mm3 stay" in out, out
+
+
 def test_island_comes_loose(mill):
     ring = trimesh.boolean.difference([box((0, 0, 0), (60, 40, 30)), box((10, 8, -1), (50, 32, 31))])
     island = {**TOP, "tools": [{"d": 4, "reach": 60, "holder": 4, "type": "drill", "at": [[x, y, 0] for x in np.arange(12.2, 48, .5) for y in (10.2, 29.8)] + [[x, y, 0] for y in np.arange(10.2, 30, .5) for x in (12.2, 47.8)]}]}

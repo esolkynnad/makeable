@@ -5,9 +5,11 @@
 """Opens the mould and lets the part freeze. For injection moulding and casting.
 
   uv run simulate_moulding.py open part.step --half cavity.step:0,0,1 --half core.step:0,0,-1 [--slide slide.step:1,0,0] --eject 0,0,1
+  uv run simulate_moulding.py open part.step --parting 1,0,0@0 --eject 1,0,0
   uv run simulate_moulding.py freeze part.step --gate X,Y,Z [--material abs|pc|pp|pa|pom|alu] [--pressure 40]
 
 open    The halves and slides leave one after the other in the given order along their direction, then the part leaves the last half along --eject. The whole path is checked, not single positions.
+        --parting DIRECTION@PLACE makes two halves with a flat parting plane by itself, for example 1,0,0@0 for the plane x = 0.
         It also checks that the tool closes: halves do not cut into the part or into each other, and there is no gap between tool and part.
 freeze  Thick places that are cut off from the gate or feeder by a thinner one: they shrink without getting more material, so sink marks or cavities appear there. Plastic: cooling time from the thickest
         wall and clamping force from the shadow area. The gate goes to the place that freezes last.
@@ -58,8 +60,22 @@ def open_mould(a, part):
         for g in given:
             path, _, way = g.rpartition(":")
             tools.append((f"{kind} {pathlib.Path(path).stem}", one(path), np.array([float(v) for v in way.split(",")])))
-    if len(tools) < 2:
-        sys.exit("At least two --half with their direction")
+    if a.parting:
+        way, _, place = a.parting.partition("@")
+        n = np.array([float(v) for v in way.split(",")]) / np.linalg.norm([float(v) for v in way.split(",")])
+        block = trimesh.creation.box(part.extents + 20, trimesh.transformations.translation_matrix(part.bounds.mean(0)))
+        room = trimesh.boolean.difference([block, part, *[m for _, m, _ in tools]])
+        # the half on the far side leaves first, the part stays in the other one and leaves it towards --eject
+        for side in sorted((n, -n), key=lambda v: float(v @ a.eject), reverse=True):
+            half = solid(room).split_by_plane(side.tolist(), float(place or 0) * float(side @ n))[0]
+            pieces = [p.volume() for p in half.decompose() if p.volume() > 1]
+            name = "half " + ",".join(f"{v + 0:g}" for v in side)
+            if len(pieces) > 1:
+                say(False, f"{name} falls into {len(pieces)} pieces, the smallest {min(pieces):.0f} mm3. A slide or another parting line is needed")
+            raw = half.to_mesh()
+            tools.append((name, trimesh.Trimesh(raw.vert_properties[:, :3], raw.tri_verts), side))
+    if len([t for t in tools if t[0].startswith("half")]) < 2:
+        sys.exit("At least two --half with their direction, or --parting")
     bodies = [("part", solid(part))] + [(n, solid(m)) for n, m, _ in tools]
     for n, b in bodies:
         if b is None:
@@ -144,6 +160,7 @@ def main():
     a.add_argument("part")
     a.add_argument("--half", action="append")
     a.add_argument("--slide", action="append")
+    a.add_argument("--parting", help="flat parting plane, DIRECTION@PLACE")
     a.add_argument("--eject", type=vec, default=np.array([0, 0, 1.]))
     a.add_argument("--pull", type=vec, default=np.array([0, 0, 1.]))
     a.add_argument("--gate", type=vec)

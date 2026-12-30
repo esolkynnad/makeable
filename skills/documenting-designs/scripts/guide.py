@@ -187,22 +187,22 @@ section{{border:2px solid #191919;border-radius:6px;padding:14px 18px;margin:0 0
     if a.sheet:
         cols = min(len(pages), 2 if len(pages) < 5 else 3)
         rows = math.ceil(len(pages) / cols)
-        big = Image.new("RGB", (cols * (W + 20) + 20, rows * (H + 100) + 90), "white")
+        big = Image.new("RGB", (cols * (W + 20) + 20, rows * (H + 170) + 90), "white")
         pen = ImageDraw.Draw(big)
         pen.text((24, 18), d["title"], fill=LINE, font=font(44))
         for k, (i, img, kinds, s) in enumerate(pages):
-            x, y = 20 + k % cols * (W + 20), 80 + k // cols * (H + 100)
-            big.paste(img, (x, y + 20))
-            pen.rectangle([x, y, x + W, y + H + 84], outline=LINE, width=3)
-            pen.text((x + 18, y + 8), str(i), fill=LINE, font=font(64))
+            x, y = 20 + k % cols * (W + 20), 80 + k // cols * (H + 170)
+            big.paste(img, (x, y + 78))
+            pen.rectangle([x, y, x + W, y + H + 154], outline=LINE, width=3)
+            pen.text((x + 18, y + 5), str(i), fill=LINE, font=font(64))
             note = "   ".join([f"{len(n)}x {m}" for m, n in kinds.items()] + ([f"[{s['tool']}]"] if s.get("tool") else []))
-            pen.text((x + W - 18, y + 14), note, fill=LINE, font=font(24), anchor="ra")
+            pen.text((x + W - 18, y + 26), note, fill=LINE, font=font(24), anchor="ra")
             words, lines = s.get("text", "").split(), [""]
             for w in words:
                 if pen.textlength(lines[-1] + " " + w, font=font(25)) > W - 40:
                     lines.append("")
                 lines[-1] = (lines[-1] + " " + w).strip()
-            pen.text((x + 18, y + H + 12), "\n".join(lines[:2]), fill=LINE, font=font(25))
+            pen.text((x + 18, y + H + 86), "\n".join(lines[:2]), fill=LINE, font=font(25))
         big.save(a.sheet, optimize=True)
     print(f"{a.out} written, {len(pages)} steps. " + (f"{opened} open" if opened else "Nothing open. Now let someone follow it who has not seen the thing"))
     sys.exit(bool(opened))

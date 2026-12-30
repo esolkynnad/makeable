@@ -56,6 +56,14 @@ def test_gap_and_overlap(run):
     assert "OPEN  part and half cavity overlap" in out and "OPEN  tool touches" in out, out
 
 
+def test_flat_parting_makes_its_own_halves(run):
+    bar = plus([box((0, 0, 0), (40, 30, 10)), box((10, 10, -10), (30, 20, 1))])
+    code, out = run("open", "part.stl", "--parting", "0,0,1@0", "--eject", "0,0,1", part=bar)
+    assert code == 0, out
+    code, out = run("open", "part.stl", "--parting", "0,0,1@0", "--eject", "0,0,1", part=minus([bar, box((-1, 10, 4), (8, 20, 7))]))
+    assert code == 1 and "tears at part" in out, out
+
+
 def test_lump_far_from_the_gate(run):
     plate, lump = box((0, 0, 0), (60, 30, 2)), box((45, 10, 0), (55, 20, 10))
     part = plus([plate, lump])
