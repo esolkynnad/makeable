@@ -47,19 +47,22 @@ def camera(view, up):
     return np.array([right, np.cross(d, right), d])
 
 
-def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H)):
-    """Line drawing. meshes: name -> mesh already in its place in this picture. new: names to colour. arrows: (tail, head) in space."""
+def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H), seen=None):
+    """Line drawing. meshes: name -> mesh already in its place in this picture. new: names to colour. seen: dict that gets the visible share of each new part. arrows: (tail, head) in space."""
     f = camera(view, up)
     pts = np.vstack([m.vertices for n, m in meshes.items() if focus is None or n in focus] + [np.array(a) for a in arrows]) @ f.T
     lo, hi = pts[:, :2].min(0), pts[:, :2].max(0)
     w, h = size[0] * FINE, size[1] * FINE
     px = max((hi - lo) / [w * .88, h * .86])
     origin = (lo + hi) / 2 - np.array([w, h]) * px / 2
-    top, who = np.full((w, h), -np.inf), np.full((w, h), -1)
+    top, who, own = np.full((w, h), -np.inf), np.full((w, h), -1), {}
     for i, m in enumerate(meshes.values()):
         far = depth_maps(m, f, origin, (w, h), px)[1]
         front = far > top
         top[front], who[front] = far[front], i
+        own[i] = np.isfinite(far).sum()
+    if seen is not None:
+        seen.update({n: (who == i).sum() / max(own[i], 1) for i, n in enumerate(meshes) if n in new})
     solid = who >= 0
     z = np.where(solid, top, top[solid].min() if solid.any() else 0)
     edge, fold = np.zeros((w, h), bool), np.zeros((w, h), bool)
@@ -168,7 +171,11 @@ def main():
             kinds.setdefault(names[n], []).append(n)
             count.setdefault(names[n], []).append(n)
         focus = [n for n in shown if n in s["look_at"] or n in s.get("add", [])] if s.get("look_at") else None
-        pages.append((i, draw(shown, s.get("add", []), view, up, focus, arrows, s.get("turn", False)), kinds, s))
+        seen = {}
+        pages.append((i, draw(shown, s.get("add", []), view, up, focus, arrows, s.get("turn", False), seen=seen), kinds, s))
+        hidden = [f"{n} ({v * 100:.0f} % visible)" for n, v in seen.items() if v < .35]
+        if hidden:
+            report(False, f"step {i}: hidden behind other parts: {', '.join(hidden)}. Choose another view, a larger distance, or one step for each")
     left = [n for n in mesh if n not in placed]
     report(not left, "every part has its step" if not left else f"never used: {', '.join(left)}")
 

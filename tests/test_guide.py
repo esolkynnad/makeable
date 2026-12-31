@@ -47,6 +47,12 @@ def test_wrong_order_and_forgotten_part(make):
     assert "block runs into cup" in out and "never used: lid" in out, out
 
 
+def test_hidden_part_is_reported(make):
+    steps = [{"add": ["cup"]}, {"add": ["block"], "from": down, "distance": 1, "view": [0, -1, 0.05]}, {"add": ["lid"], "from": down}]
+    code, out = make(steps)
+    assert code == 1 and "step 2: hidden behind other parts: block" in out, out
+
+
 def test_new_part_is_coloured_and_the_view_is_not_mirrored():
     left, right = trimesh.creation.box((10, 10, 10), at((-20, 0, 0))), trimesh.creation.box((10, 10, 10), at((20, 0, 0)))
     img = guide.draw({"l": left, "r": right}, ["r"], [0, -1, 0], [0, 0, 1], size=(200, 100))
