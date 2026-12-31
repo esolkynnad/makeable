@@ -8,7 +8,9 @@ description: Use when a part will be bent, laser cut, milled, turned, injection 
 The process is part of the concept, not a step after it. So is the material: `makeable:choosing-materials`. The same job leads to a different shape in sheet metal, in a mould and under a cutter. **A shape carried over from another process is a
 fault, even if it can be made.**
 
-## 1. Choose the process before the shape
+## 1. Know the process before the shape
+
+**Given by the person: take it** and go to section 2. Only a material class given: propose one process of that class in one sentence. Open: compare as follows.
 
 Ask what is not known: **how many, by when, which material and load, which machines or suppliers**. Then compare two or three, with the reason.
 

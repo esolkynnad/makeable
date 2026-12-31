@@ -22,6 +22,18 @@ Say in one sentence which level you take and why. Ask only if you cannot tell. T
 If a failure could injure someone (lifting, brakes, pressure, vehicles, climbing, mains voltage), say clearly that a qualified engineer has to check the result, and continue only as a draft, at level product or above.
 A small change to a finished part: ask whether it is already made. A retrofit part beats a remake.
 
+## Which direction? Most people know it already
+
+| The person says | Do |
+|---|---|
+| **a process** ("3D print it", "from sheet metal") | It is settled. No comparison of processes. Compare two or three shapes or principles **inside** this process |
+| **only a material class** ("plastic", "metal") | Propose one process of this class from quantity, load and machines at hand, in one sentence with the reason. Go on unless they object |
+| **"I do not know yet"** | Only now compare processes: `makeable:choosing-concepts` |
+| nothing about it | Ask once, with your recommendation: print, other plastic, metal, wood, or not decided yet? If their machines and quantity leave one answer, assume it and say so |
+
+A given direction is a decision, not a suggestion. Object only if it fails a must (does not hold, too hot, far too expensive at this quantity): **once, before the concept, with a number** and the nearest way that works. Then the person decides.
+Quantity or use changes later: say in one sentence if the direction no longer fits.
+
 ## Lead the person through, one stage after the other
 
 ```
@@ -51,8 +63,8 @@ Goal: the person can decide in two minutes whether function, use and basic form 
 3. **Draw the flows before any shape**: force, motion, the hand, whatever goes through the part. Read `references/principles.md` now, every time. You know its content.
    The step is to apply it.
 4. **Look at how existing products solve it** before choosing a form.
-5. **Compare really different principles with `makeable:choosing-concepts`**: first feasible or not, then weighed by criteria the person agrees with, then how sure the result is. Process and material are part of each principle:
-   read `makeable:designing-for-process` and `makeable:choosing-materials` before the shape is fixed, also when the process is already given.
+5. **Compare really different principles with `makeable:choosing-concepts`**: first feasible or not, then weighed by criteria the person agrees with, then how sure the result is. With a given process all of them use this process.
+   Process and material shape each principle: read `makeable:designing-for-process` and `makeable:choosing-materials` before the shape is fixed, also when the process is already given.
 6. **Rough model** with correct main dimensions, contents in place, and a finger or hand as a body where someone grips.
    The main curve and the silhouette are part of the concept, so they are real already. Edge fillets, chamfers and production files are not.
 7. **Attack your own design** with all questions in `principles.md` and change it until a full pass changes nothing that matters. Only then calculate it.

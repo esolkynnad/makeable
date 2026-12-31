@@ -14,11 +14,14 @@ sure the result is. **Rough on purpose:** sketches, blocks and one-line calculat
 | own | two or three concepts, feasibility and four or five criteria in a small table in the answer. Ten minutes |
 | product, series | three to six concepts, `concepts.json` with the script, `CONCEPTS.md`, rough models of the best two or three |
 
+**What is already decided stays out of the comparison.** If the person named the process, material or principle, all concepts keep it and differ in what is still open: where the force goes, how it stands or is fixed, number of parts, motion.
+Compare processes only if the person has not decided, or the given one fails a must.
+
 ## 1. Find really different ways
 
 1. **Name the functions** without the solution: "holds 350 g within reach", not "hook with two screws".
 2. **Two or three ways for each function**, side by side in a table. Different means another way of the force, motion, energy, joint, material class or process, not another size.
-3. Combine them to three to six whole concepts. Among them: the simplest one, one that existing products use, one that drops a part or a function, one for another process.
+3. Combine them to three to six whole concepts. Among them: the simplest one, one that existing products use, one that drops a part or a function. If the process is open, also one for another process.
 4. Each gets one sentence, a rough picture and the main sizes. Give all the same care, or the pet idea wins.
 
 ## 2. Feasible? Out, in or unknown
