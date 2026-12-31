@@ -13,7 +13,7 @@ Copy the model as `before.step`. Write the list with numbers, from the plans and
 
 ## 2. Look where faults hide
 
-Render close-ups, not only the whole part. One picture for each of these places:
+Render close-ups, not only the whole part. `studio.py scene.json --quick` draws them in one sheet, one view with `look_at` and `width` for each of these places:
 
 | Place | Clean | Not clean |
 |---|---|---|

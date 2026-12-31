@@ -35,7 +35,8 @@ The plugin also brings two agents. `module-builder` builds one module to the con
 /plugin install makeable@makeable
 ```
 
-The photo-like design pictures need [Blender](https://www.blender.org) (free). Without it the plugin draws lines. The check scripts run with [uv](https://docs.astral.sh/uv/), which fetches the Python packages on first use. For modelling, the
+Studio pictures take about two seconds each with [Sculta](https://github.com/wrong-nebula/sculta) (a few MB, GPL-3.0 in version 0.5.1, not part of this plugin, needs Node.js):
+`npm install --ignore-scripts --prefix ~/.local/share/sculta sculta-3d@0.5.1`. Pictures with real light and printed layers need [Blender](https://www.blender.org) (free, 1 GB). Without both the plugin draws lines. The check scripts run with [uv](https://docs.astral.sh/uv/), which fetches the Python packages on first use. For modelling, the
 [text-to-cad](https://github.com/earthtojake/text-to-cad) plugin fits well, but plain build123d or CadQuery works too.
 
 ## The checklist
@@ -113,6 +114,7 @@ uv run tests/test_calc.py
 uv run tests/test_proof.py
 uv run tests/test_pictures.py
 uv run tests/test_studio.py
+uv run tests/test_quick.py
 uv run tests/test_workshop.py
 uv run tests/test_dossier.py
 uv run tests/test_guide.py

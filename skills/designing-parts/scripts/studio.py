@@ -2,9 +2,12 @@
 # requires-python = ">=3.11,<3.14"
 # dependencies = ["numpy", "scipy", "trimesh", "networkx", "pillow>=10.1", "manifold3d>=3.0", "cadquery-ocp-novtk>=7.8"]
 # ///
-"""Photo-like pictures of design variants: same camera, same light, real colours, next to the thing they are for. Needs Blender (free, blender.org), 3.6 or newer.
+"""Photo-like pictures of design variants: same camera, same light, real colours, next to the thing they are for. Two ways, one scene file.
 
-  uv run studio.py scene.json [--out design.png] [--draft]          --draft = small and grainy, to try the camera
+  uv run studio.py scene.json --quick [--out design.png]            seconds: clean studio look with soft shadow. Needs Sculta, a few MB
+  uv run studio.py scene.json [--draft] [--out design.png]          minutes: real light, printed layers. Needs Blender 3.6 or newer, 1 GB. --draft = small and grainy
+
+Without Blender it takes the quick way by itself.
 
 scene.json: {"surfaces": {"body": {"color": "#2b2d30", "kind": "matte print", "layers": [0, 0, 1]}, "line": {"color": "#c8452e", "kind": "satin plastic"}},
   "context": [["headphones.stl", {"color": "#d8d8d6", "kind": "satin plastic"}]],                            the same in every variant
@@ -40,19 +43,21 @@ def outside():
     from PIL import Image, ImageDraw
     root = pathlib.Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(root / "documenting-designs/scripts")]
-    import guide, trimesh
+    import guide, quick, trimesh
     sys.stdout.reconfigure(encoding="utf-8")
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("scene", type=pathlib.Path)
     a.add_argument("--out", type=pathlib.Path, default=pathlib.Path("design.png"))
-    a.add_argument("--draft", action="store_true")
+    a.add_argument("--draft", action="store_true"), a.add_argument("--quick", action="store_true")
     a = a.parse_args()
     d = json.loads(a.scene.read_text("utf-8"))
     if bad := check(d):
         sys.exit("\n".join(bad))
-    blender = find_blender()
-    if not blender:
-        sys.exit("Blender not found. Ask the person whether to install it (blender.org), or set BLENDER to its path. Until then pictures.py of choosing-concepts draws the variants as lines")
+    blender, sculta = None if a.quick else find_blender(), quick.find_sculta()
+    if not blender and not sculta:
+        sys.exit(f"Sculta not found{'' if a.quick else ', Blender neither'}. Ask the person whether to install Sculta, it needs Node.js and a few MB: {quick.INSTALL}\nUntil then pictures.py of choosing-concepts draws the variants as lines")
+    if not blender and not a.quick:
+        print("INFO  no Blender here, so this is the quick way")
     here = a.scene.resolve().parent
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
@@ -61,15 +66,22 @@ def outside():
             for entry in group:
                 m = trimesh.util.concatenate(list(guide.load([here / entry[0]]).values()))
                 lo, hi, n = np.minimum(lo, m.bounds[0]), np.maximum(hi, m.bounds[1]), n + 1
-                m.export(t / f"{n}.stl")
-                entry[0] = str(t / f"{n}.stl")
+                if blender:
+                    m.export(t / f"{n}.stl")
+                    entry[0] = str(t / f"{n}.stl")
+                else:
+                    entry[:] = [m, entry[1], pathlib.Path(entry[0]).name]
         views = d.setdefault("views", {"as you see it": {"from": [1, -1.3, .5]}, "back": {"from": [-1, 1.2, .5]}})
         size = d.get("size", 800) // (2 if a.draft else 1)
-        d |= {"bounds": [lo.tolist(), hi.tolist()], "size": size, "samples": 12 if a.draft else d.get("samples", 32), "to": str(t), "kinds": KINDS}
-        (t / "job.json").write_text(json.dumps(d), "utf-8")
-        r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", __file__, "--", str(t / "job.json")], capture_output=True, text=True, encoding="utf-8", errors="replace")
-        if r.returncode:
-            sys.exit("Blender failed:\n" + (r.stdout + r.stderr)[-1500:])
+        if blender:
+            d |= {"bounds": [lo.tolist(), hi.tolist()], "size": size, "samples": 12 if a.draft else d.get("samples", 32), "to": str(t), "kinds": KINDS}
+            (t / "job.json").write_text(json.dumps(d), "utf-8")
+            r = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1", "-P", __file__, "--", str(t / "job.json")], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode:
+                sys.exit("Blender failed:\n" + (r.stdout + r.stderr)[-1500:])
+        else:
+            for i, j, im in quick.tiles(sculta, {"surfaces": {}, **d, "size": size}, KINDS, t):
+                im.save(t / f"{i}_{j}.png")
         head = size // 11
         sheet = Image.new("RGB", (size * len(d["variants"]), (size + 6) * len(views) + head), "#efefec")
         pen = ImageDraw.Draw(sheet)

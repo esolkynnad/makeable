@@ -30,7 +30,7 @@ More than one part: `makeable:checking-assembly` as well.
 ## 2. Look at it
 
 Measuring finds broken geometry, not ugly or useless geometry. Render the visible side, one section, and a close-up of **every** opening, corner, grip and place where a rib or
-slope ends. Look for a point where a slope should run out, one sharp corner next to round ones, a fillet that has no job.
+slope ends: `studio.py --quick` of `makeable:designing-parts`, one entry with `look_at` and `width` for each place. Look for a point where a slope should run out, one sharp corner next to round ones, a fillet that has no job.
 
 ## 3. Work through the list
 

@@ -62,7 +62,7 @@ POINTS = [
     (FINISH, "own", "fits", "Each fit with its gap, worst case, stop in every direction", 1, "", None),
     (FINISH, "own", "assembly", "assembly_check.py on all parts", 1, "run", many),
     (FINISH, "product", "hand", "Fingers, screwdriver and the thing itself reach their place, tried with bodies", 1, "", None),
-    (FINISH, "own", "picture", "Picture with several views, one in use, looked at", 1, "file", None),
+    (FINISH, "own", "picture", "Picture with several views, one in use, close-ups of the ends and corners (studio.py --quick), looked at", 1, "file", None),
     (FINISH, "own", "as-designed", "Finished model in the same view as the chosen design (studio.py), differences named", 1, "file", seen),
     (FINISH, "own", "size-picture", "How big is it: width, depth, height beside something known (size_card.py of documenting-designs), shown with the concept and at the end", 1, "file", printed),
     (FINISH, "own", "drawing", "Workshop drawing (drawing.py of documenting-designs): material, tolerances with a reason, cuts, flat pattern. Every page read as a stranger. DRAFT until a person has read it", 1, "file", shop),
