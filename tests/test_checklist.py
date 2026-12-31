@@ -3,7 +3,7 @@
 # dependencies = ["pytest"]
 # ///
 """uv run tests/test_checklist.py"""
-import os, pathlib, sys, time
+import json, os, pathlib, sys, time
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "skills/designing-parts/scripts"))
@@ -14,7 +14,10 @@ STEP = "ISO-10303-21;\nHEADER;\nFILE_NAME('part','{}');\nENDSEC;\nDATA;\n{}\nEND
 
 @pytest.fixture
 def do(tmp_path, monkeypatch, capsys):
-    monkeypatch.chdir(tmp_path)
+    (tmp_path / "work").mkdir()
+    monkeypatch.chdir(tmp_path / "work")
+    monkeypatch.setenv("MAKEABLE_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "me")
 
     def run(*args):
         monkeypatch.setattr(sys, "argv", ["checklist.py", *args])
@@ -26,7 +29,7 @@ def do(tmp_path, monkeypatch, capsys):
             if isinstance(e.code, str):
                 print(e.code)
         return code, capsys.readouterr().out
-    run.dir = tmp_path
+    run.dir = tmp_path / "work"
     return run
 
 
@@ -34,13 +37,24 @@ def model(do, content, stamp="10:00"):
     (do.dir / "part.step").write_text(STEP.format(stamp, content))
 
 
+def items(do):
+    return json.loads((do.dir / "checklist.json").read_text("utf-8"))["items"]
+
+
+def before(do, name):
+    """Skips all points of the stages before the one of this point, for a yes also those of its own stage."""
+    stage = next(i["stage"] for i in items(do) if i["id"] == name)
+    for i in items(do):
+        if checklist.STAGES.index(i["stage"]) < checklist.STAGES.index(stage) + name.endswith("yes") and i["id"] != name:
+            do("skip", i["id"], "not needed in this test")
+
+
 def finish(do):
     model(do, "#1=BOX;")
     time.sleep(.05)
     (do.dir / "p.png").write_text("x")
     (do.dir / "DECISIONS.md").write_text("x")
-    import json
-    for i in json.loads((do.dir / "checklist.json").read_text("utf-8"))["items"]:
+    for i in items(do):
         if i["needs"] == "run":
             code, out = do("run", i["id"], "--", sys.executable, "-c", "print('Nothing open')")
         else:
@@ -70,6 +84,7 @@ def test_changed_model_opens_checks_again(do):
 def test_failed_check_stays_open_until_reason(do):
     do("start", "--level", "product", "--process", "sheet")
     model(do, "#1=BOX;")
+    before(do, "process-check")
     fail = ["--", sys.executable, "-c", "print('OPEN  draft: 12 mm2'); raise SystemExit(1)"]
     assert "OPEN process-check" in do("run", "process-check", *fail)[1]
     assert "OK process-check" in do("run", "process-check", "--accept", "12 mm2 lie on the hidden cut edge", *fail)[1]
@@ -78,6 +93,8 @@ def test_failed_check_stays_open_until_reason(do):
 
 def test_empty_words_and_missing_proof_are_refused(do):
     do("start", "--level", "product", "--process", "mill")
+    assert "is a point of the stage Concept. First: aim" in do("note", "flows", "3 N down, no moment")[1]
+    before(do, "picture")
     assert do("note", "flows", "done")[0] != 0
     assert do("skip", "flows", "no")[0] != 0
     assert "belongs to the model" in do("note", "strength", "safety is 3.1 now")[1]
@@ -90,14 +107,18 @@ def test_empty_words_and_missing_proof_are_refused(do):
 
 
 def test_points_follow_the_job(do):
-    assert "assembly*" not in do("start", "--level", "own", "--process", "cast")[1]
-    out = do("start", "--level", "own", "--process", "cast", "--parts", "3", "--force")[1]
+    do("start", "--level", "own", "--process", "cast")
+    assert "assembly*" not in do("status")[1]
+    do("start", "--level", "own", "--process", "cast", "--parts", "3", "--force")
+    out = do("status")[1]
     assert "assembly*" in out and "allowance*" in out and "evaluation" not in out and "dossier" not in out
     assert do("start", "--level", "own", "--process", "cast")[0] != 0
 
 
 def test_a_quick_test_stays_short(do):
     out = do("start", "--level", "try", "--process", "fdm")[1]
+    assert "aim" in out and "mesh-edges" not in out, "the start shows the first stage only"
+    out = do("status")[1]
     assert "0 of 3 done. Open: aim, process, mesh-edges" in out and "LATER result" in out, out
     out = do("next")[1]
     assert "Need (1 of 4)" in out and "process" not in out, out
@@ -112,9 +133,11 @@ def test_growing_up_keeps_what_is_done(do):
 
 
 def test_process_open_first_then_decided(do):
-    out = do("start", "--level", "own", "--process", "open")[1]
+    do("start", "--level", "own", "--process", "open")
+    out = do("status")[1]
     assert "supports" not in out and "process:" in out, out
     assert do("note", "process", "maybe printed or bent sheet")[0] != 0
+    before(do, "flows")
     do("note", "flows", "3.5 N down, moment 0.2 Nm at the wall")
     assert "assembly" in do("parts", "2")[1]
     out = do("process", "fdm")[1]
@@ -123,6 +146,7 @@ def test_process_open_first_then_decided(do):
 
 def test_missing_yes_stays_visible(do):
     do("start", "--level", "own", "--process", "fdm")
+    before(do, "yes")
     do("note", "yes", "not approved, nobody could answer")
     out = do("status")[1]
     assert "ASKED yes" in out and "NOT approved: concept" in out, out
@@ -130,6 +154,7 @@ def test_missing_yes_stays_visible(do):
 
 def test_weak_place_comes_before_the_proof(do):
     do("start", "--level", "own", "--process", "fdm")
+    before(do, "proof")
     (do.dir / "proof.png").write_text("x")
     os.utime(do.dir / "proof.png", (1, 1))
     proof = ["note", "proof", "2.1 mm, safety 2.4, 120 g", "--file", "proof.png"]
@@ -146,6 +171,28 @@ def test_only_visible_parts_get_a_design_stage(do):
     do("start", "--level", "own", "--process", "fdm", "--visible", "--force")
     out = do("status")[1]
     assert out.index("form-idea") < out.index("directions") < out.index("design-yes") < out.index("holes")
+
+
+def test_later_stages_wait(do):
+    do("start", "--level", "own", "--process", "fdm")
+    model(do, "#1=BOX;")
+    assert "is a point of the stage Finish" in do("run", "mesh-edges", "--", sys.executable, "-c", "raise SystemExit('must not run')")[1]
+    do("note", "aim", "fan blows out a candle")
+    assert "Concept (2 of" in do("note", "requirements", "240 mm high, one hand")[1], "the next stage appears by itself"
+    assert "First: flows" in do("note", "yes", "not approved, nobody could answer")[1]
+
+
+def test_models_in_a_folder(do):
+    do("start", "--level", "try", "--process", "fdm", "--model", "parts")
+    for i in ("aim", "process"):
+        do("note", i, "clear and settled here")
+    check = ["run", "mesh-edges", "--", sys.executable, "-c", "print('Nothing open')"]
+    assert "not complete yet" in do(*check)[1]
+    (do.dir / "parts").mkdir()
+    (do.dir / "parts/a.step").write_text(STEP.format("1", "#1=BOX;"))
+    assert do(*check)[0] == 0 and do("status")[0] == 0
+    (do.dir / "parts/b.step").write_text(STEP.format("1", "#1=BOX;"))
+    assert "AGAIN mesh-edges" in do("status")[1], "a new part opens the checks"
 
 
 if __name__ == "__main__":

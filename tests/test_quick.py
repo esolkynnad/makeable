@@ -81,6 +81,27 @@ def test_too_many_triangles_are_reduced(tmp_path, monkeypatch):
     assert x1 - x0 == pytest.approx(300 / 1.14, abs=5)
 
 
+@there
+def test_more_parts_than_files(tmp_path, monkeypatch):
+    """An assembly has more parts than Sculta takes files. All of them have to be in the picture."""
+    parts = []
+    for i in range(quick.FILES + 8):
+        m = trimesh.creation.box((4, 4, 4))
+        m.apply_translation((i % 8 * 6, 0, i // 8 * 6))
+        m.export(tmp_path / f"{i}.stl")
+        parts.append([f"{i}.stl", "red" if i % 2 else "blue"])
+    p = shot(tmp_path, monkeypatch, {"surfaces": {"red": {"color": "#c01010"}, "blue": {"color": "#1020c0"}}, "size": 400, "variants": {"A": parts}, "views": {"front": {"from": [0, -1, 0]}}})[400 // 11:].astype(int)
+    assert ((p[..., 0] - p[..., 2]) > 70).sum() == pytest.approx(((p[..., 2] - p[..., 0]) > 70).sum(), rel=.1)
+    assert ((p[..., 0] - p[..., 2]) > 70).sum() == pytest.approx(20 * (4 * 400 / 1.14 / 46) ** 2, rel=.15)
+
+
+def test_files_are_shared_only_within_one_look():
+    g = quick.packs(["a", "b"] * 30, list(range(1, 61)))
+    assert len(g) == quick.FILES and sorted(sum(g, [])) == list(range(60)) and all(len({i % 2 for i in x}) == 1 for x in g)
+    with pytest.raises(SystemExit):
+        quick.packs(list(range(40)), [1] * 40)
+
+
 def test_without_any_program_it_says_how_to_get_one(tmp_path, monkeypatch):
     monkeypatch.setattr(quick, "find_sculta", lambda: None)
     with pytest.raises(SystemExit) as stop:

@@ -1,6 +1,20 @@
 ---
 name: designing-parts
 description: Use before creating or changing any physical part, assembly, mechanism, enclosure, bracket, holder, fixture or product, before the first line of CAD code and before opening a CAD tool. Also when someone says "design", "model", "build me a", "make it fit", or hands over a sketch, photo or broken part to replace.
+hooks:
+  PreToolUse:
+    - matcher: "Bash|PowerShell|Write"
+      hooks:
+        - type: command
+          shell: bash
+          timeout: 60
+          command: 'grep -qs ^early "${MAKEABLE_HOME:-$HOME/.makeable}/open/$CLAUDE_CODE_SESSION_ID"-* || exit 0; r="${CLAUDE_PLUGIN_ROOT}"; [ -d "$r/skills" ] && r="$r/skills/designing-parts"; exec uv run --no-project -q "$r/scripts/gate.py"'
+  Stop:
+    - hooks:
+        - type: command
+          shell: bash
+          timeout: 60
+          command: 'grep -qs . "${MAKEABLE_HOME:-$HOME/.makeable}/open/$CLAUDE_CODE_SESSION_ID"-* || exit 0; r="${CLAUDE_PLUGIN_ROOT}"; [ -d "$r/skills" ] && r="$r/skills/designing-parts"; exec uv run --no-project -q "$r/scripts/gate.py"'
 ---
 
 # Designing parts
@@ -49,12 +63,17 @@ Direction still open: stop and wait for the answer. Direction known: do not wait
 
 ## Lead the person through, one stage after the other
 
+**First command after the level is chosen: `start`.** It shows the first stage only. Do its points, note each result, and the next stage appears. No CAD code for the finished part before need, concept and design are done: rough models for them go into the folders `concept/` and `directions/`.
+In Claude Code two hooks hold you to this: they refuse the finished model while an earlier stage is open, and they send you back when you want to stop with open points. Do the open points then, do not look for a way around them.
+Something the person has to answer first: `checklist.py wait "the question"`, ask, stop. The list stays in the folder until nothing is open, it is the evidence of the work.
+
 ```
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --level own --process fdm --visible
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" next
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "50 N down on top, moment 0 at the tip, 1.8 Nm at the upper bend, 3.6 Nm from the lower bend into the foot"
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process-check -- uv run .../process_check.py mould part.step
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" process fdm        when it was open at the start
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" model parts        where the finished STEP files are, a folder or file names
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 ```
 
@@ -110,7 +129,7 @@ Goal: the person can decide in two minutes whether function, use and basic form 
 
 <GATE>
 No design stage and no build before the person says yes to the concept. "Looks nice, but could it ..." is a change request, not a yes: change it and show it again.
-If nobody can answer (unattended run), write the card and your assumptions into the result, note `yes` as "not approved", and continue. In a chat somebody can answer: stop there.
+If nobody can answer (unattended run), write the card and your assumptions into the result, note `yes` as "not approved", and continue. The stages stay the same, only the answers are missing: compare, calculate, look at pictures and choose yourself. In a chat somebody can answer: stop there.
 </GATE>
 
 ## Design: only for parts people see
@@ -148,7 +167,7 @@ The chosen picture is the target of the build. At the end put the same view of t
 5. **Attack and calculate again on the finished model.** Radii, walls and ribs move edges, and new features break old principles. The final model becomes the last column of the proof picture.
 6. **More than one part:** run `makeable:checking-assembly`. Three or more modules that can be built separately: `makeable:building-in-teams`.
 7. **Refine it:** follow `references/refining.md`. Freeze function and making, look at every end and transition, change, measure again. Always for visible parts, one short round for others.
-8. **Before showing anything:** run `makeable:verifying-designs` and `checklist.py status`.
+8. **Before showing anything:** run `makeable:verifying-designs` and `checklist.py status`. Put its last line into the answer, with every point you skipped.
 9. **Uncertain fit:** a small test piece with several sizes first, then the real part.
 10. **After it is made, ask** what fits, what jams and how it feels. Keep measured values with `workshop.py measured`, so the next part starts from them.
 

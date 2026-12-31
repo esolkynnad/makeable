@@ -11,6 +11,7 @@ INSTALL = f"npm install --ignore-scripts --prefix ~/.local/share/sculta sculta-3
 EYE = math.atan(.55)                                                    # height of the camera, measured
 FULL, FIT, MIDDLE = 2048, (1760, 1738), (1024, 1035)                    # picture, room for the model, its centre: pixels, measured
 MOST = 190_000                                                          # triangles Sculta accepts per part, with a reserve
+FILES = 32                                                              # files Sculta accepts per picture, measured. One more, and it finds none of them
 
 
 def find_sculta():
@@ -73,10 +74,25 @@ def crop(m, middle, half):
     return trimesh.Trimesh(g.vert_properties[:, :3], g.tri_verts) if len(g.tri_verts) else None
 
 
+def packs(looks, sizes):
+    """Which parts share a file: each its own as long as there is room, otherwise the smallest ones of the same look together."""
+    out = [[i] for i in range(len(looks))]
+    size = lambda g: sum(sizes[i] for i in g)
+    while len(out) > FILES:
+        out.sort(key=size)
+        pair = next(((a, b) for j, b in enumerate(out) for a in out[:j] if looks[a[0]] == looks[b[0]] and size(a) + size(b) <= MOST), None)
+        if not pair:
+            raise SystemExit(f"{len(looks)} parts do not fit into {FILES} files. Use fewer surfaces, or leave out what is hidden")
+        out.remove(pair[0]), out.remove(pair[1]), out.append(sorted(pair[0] + pair[1]))
+    return sorted(out)
+
+
 def picture(command, parts, middle, half, size, where):
     """One tile: parts = [(turned mesh, colour, roughness, metal)], middle and half = the window in mm."""
-    lines, seen = ['units("mm")'], []
-    for i, (m, colour, rough, metal) in enumerate(parts):
+    import trimesh
+    lines, seen, groups = ['units("mm")'], [], packs([p[1:] for p in parts], [len(p[0].faces) for p in parts])
+    for i, g in enumerate(groups):
+        m, colour, rough, metal = parts[g[0]] if len(g) == 1 else (trimesh.util.concatenate([parts[k][0] for k in g]), *parts[g[0]][1:])
         m.export(where / f"p{i}.stl")
         seen.append(screen(m.vertices))
         rgb = ", ".join(f"{int(colour.lstrip('#')[k:k + 2], 16) / 255:.3f}" for k in (0, 2, 4))
@@ -100,7 +116,7 @@ def picture(command, parts, middle, half, size, where):
         rim = np.minimum(np.arange(FULL), np.arange(FULL)[::-1]) / 110
         im = (plain + (im - plain) * np.clip(np.minimum(rim[:, None], rim), 0, 1)[..., None]).astype(np.uint8)
         im = np.pad(im, ((more, more), (more, more), (0, 0)), "edge")
-    return Image.fromarray(im).crop(tuple(int(b) + more for b in box)).resize((size, size), Image.LANCZOS), {i for i in range(len(parts)) if f"'p{i}' has a self-intersecting" in said}
+    return Image.fromarray(im).crop(tuple(int(b) + more for b in box)).resize((size, size), Image.LANCZOS), {g[0] for i, g in enumerate(groups) if len(g) == 1 and f"'p{i}' has a self-intersecting" in said}
 
 
 def tiles(command, scene, kinds, where):

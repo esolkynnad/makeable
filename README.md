@@ -48,7 +48,8 @@ uv run skills/designing-parts/scripts/checklist.py next
 
 The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 14 to 20, `product` about 30, `series` a few more. `next` shows only the current stage, so you
 are led through one step at a time. The state is kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
-again. So a last small beauty change cannot slip past the checks. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
+again. In Claude Code two hooks make the list binding: the finished model is refused while need, concept or design are open, and the session is sent back when it wants to stop with open points. They
+start with the skill `designing-parts` and only look at lists of the running session, noted in `~/.makeable/open` for 30 days. So a last small beauty change cannot slip past the checks. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
 
 ## What you have
 

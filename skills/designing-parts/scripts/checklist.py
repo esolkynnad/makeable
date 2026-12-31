@@ -3,7 +3,7 @@
 # ///
 """The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 14 to 20, a product about 30.
 
-  uv run checklist.py start --level own --process fdm --visible [--parts 3] [--model part.step]
+  uv run checklist.py start --level own --process fdm --visible [--parts 3] [--model part.step | folder with all parts]
   uv run checklist.py next                                 the current stage only: what is open now, and whether the person has to be asked
   uv run checklist.py status [--report]                    everything, exit code 1 while something is open. --report prints a table for the person
   uv run checklist.py note ID "what was found, with numbers" [--file picture.png]
@@ -12,12 +12,16 @@
   uv run checklist.py add ID "text" [--model-bound]        a point of your own
   uv run checklist.py process fdm                          the process is decided now: adds its points
   uv run checklist.py parts 2                              it became an assembly: adds order and assembly check
+  uv run checklist.py model parts                          where the finished model is: STEP or STL files, or a folder of them
+  uv run checklist.py wait "what the person has to answer" stop here and ask. Without it the session is sent back to the open points (gate.py)
+  uv run checklist.py restore                              brings back a list of this session that was removed
   uv run checklist.py level product                        the project has grown up: adds what is missing, keeps what is done
 
 Levels: try (does it work at all?), own (one for me), product (for others, or a small batch), series (tools are bought, many pieces).
 Processes: fdm, sheet, mill, mould, cast, metal, other, or open as long as it is not decided. --visible = people see the part. The state is in checklist.json in the current folder.
+The stages are done in order: a point of a later stage is refused while an earlier stage was never finished.
 Points marked (--file) want a picture or document: note ID "..." --file x.png. Points marked * belong to the model: they open again when the STEP or STL file gets another content."""
-import argparse, hashlib, json, pathlib, re, subprocess, sys, time
+import argparse, hashlib, json, os, pathlib, re, subprocess, sys, time
 
 STATE = pathlib.Path("checklist.json")
 LEVELS = ["try", "own", "product", "series"]
@@ -88,11 +92,22 @@ PROCESS = {
 }
 
 
-def fingerprint(files):
+def model_files(names):
+    """The files behind the names. A folder stands for all STEP and STL files in it."""
+    out = []
+    for p in map(pathlib.Path, names):
+        out += sorted(f for f in p.iterdir() if f.suffix.lower() in (".step", ".stp", ".stl")) if p.is_dir() else [p]
+    return out
+
+
+def absent(names):
+    return [n for n in names if not (files := model_files([n])) or not all(f.exists() for f in files)]
+
+
+def fingerprint(names):
     """Content of the models. STEP files carry the time in their header, so only the data part counts."""
     h = hashlib.sha256()
-    for f in files:
-        p = pathlib.Path(f)
+    for p in model_files(names):
         data = p.read_bytes() if p.exists() else b""
         if p.suffix.lower() in (".step", ".stp"):
             data = data[max(data.find(b"DATA;"), 0):]
@@ -108,6 +123,32 @@ def load():
 
 def save(s):
     STATE.write_text(json.dumps(s, indent=1, ensure_ascii=False), "utf-8")
+    remember(s)
+
+
+def open_lists():
+    """Folder with one note per list and session. gate.py reads it, so that nobody forgets a list, also when a finished model changes again."""
+    return pathlib.Path(os.environ.get("MAKEABLE_HOME") or pathlib.Path.home() / ".makeable") / "open"
+
+
+def remember(s):
+    session = re.sub(r"[^\w-]", "", os.environ.get("CLAUDE_CODE_SESSION_ID", ""))
+    if not session:
+        return
+    here = STATE.resolve()
+    f = open_lists() / f"{session}-{hashlib.sha256(str(here).encode()).hexdigest()[:8]}"
+    left = still_open(s)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    for old in f.parent.glob("*-*"):
+        if old.stat().st_mtime < time.time() - 30 * 86400:
+            old.unlink(missing_ok=True)
+    early = left and STAGES.index(left[0]["stage"]) < STAGES.index(BUILD)
+    f.write_text(("early" if early else "late") + "\n" + json.dumps({"list": str(here), "state": s}, ensure_ascii=False), "utf-8")
+
+
+def still_open(s):
+    now = fingerprint(s["models"])
+    return [i for i in s["items"] if state_of(s, i, now)[0] in ("OPEN", "AGAIN")]
 
 
 def points(o):
@@ -142,7 +183,7 @@ def state_of(s, i, now):
 
 def status(s, report=False, only_next=False):
     now = fingerprint(s["models"])
-    missing = [m for m in s["models"] if not pathlib.Path(m).exists()]
+    missing = absent(s["models"])
     rows = [(i, *state_of(s, i, now)) for i in s["items"]]
     stages = [g for g in STAGES if any(i["stage"] == g for i, *_ in rows)]
     left = [i for i, st, _ in rows if st in ("OPEN", "AGAIN")]
@@ -172,6 +213,14 @@ def status(s, report=False, only_next=False):
     return bool(left or missing or waiting)
 
 
+def in_order(s, i):
+    """Later stages wait until each point of the earlier ones was done once. Points a changed model opened again do not hold up."""
+    last = i["id"] in ("yes", "design-yes")                             # the answer is about everything else in its stage
+    before = [k["id"] for k in s["items"] if STAGES.index(k["stage"]) < STAGES.index(i["stage"]) + last and k["id"] not in (i["id"], *s["done"])]
+    if before and not i.get("own"):
+        sys.exit(f"{i['id']} is a point of the stage {i['stage']}. First: {', '.join(before)}. See checklist.py next")
+
+
 def item(s, name):
     for i in s["items"]:
         if i["id"] == name:
@@ -195,7 +244,9 @@ def main():
     p.add_argument("--level", choices=LEVELS, required=True)
     p.add_argument("--model", nargs="+", default=["part.step"])
     p.add_argument("--force", action="store_true", help="throw an existing list away")
-    c.add_parser("next")
+    c.add_parser("next"), c.add_parser("restore")
+    c.add_parser("wait").add_argument("text")
+    c.add_parser("model").add_argument("model", nargs="+")
     p = c.add_parser("level")
     p.add_argument("level", choices=LEVELS)
     p = c.add_parser("process")
@@ -223,13 +274,35 @@ def main():
         o = {k: getattr(a, k) for k in ("level", "process", "parts", "visible")}
         s = {**o, "models": a.model, "done": {}, "items": points(o)}
         save(s)
-        status(s)
+        status(s, only_next=True)
+        print(f"{len(s['items'])} points in all, one stage after the other. After each stage: checklist.py next")
         return
+    if a.do == "restore":
+        for f in open_lists().glob("*"):
+            kept = json.loads(f.read_text("utf-8").split("\n", 1)[1])
+            if pathlib.Path(kept["list"]) == STATE.resolve() and not STATE.exists():
+                save(kept["state"])
+                print("The list is back")
+                sys.exit(status(kept["state"], only_next=True) and 0)
+        sys.exit("Nothing to bring back here")
     s = load()
+    if s.pop("wait", None):
+        save(s)
     if a.do == "status":
         sys.exit(status(s, a.report))
     if a.do == "next":
-        sys.exit(status(s, only_next=True))
+        status(s, only_next=True)
+        return
+    if a.do == "wait":
+        s["wait"] = words(a.text)
+        save(s)
+        print("Ask the person now and stop. The next command on this list ends the waiting")
+        return
+    if a.do == "model":
+        s["models"] = a.model
+        save(s)
+        print(f"Model: {', '.join(a.model)}" + (", not there yet" if absent(a.model) else ""))
+        return
     if a.do in ("level", "process", "parts"):
         s[a.do] = getattr(a, a.do)
         known = points(s)
@@ -246,8 +319,8 @@ def main():
     if a.id == "process" and s["process"] == "open":
         sys.exit("The process is still open. When it is decided: checklist.py process fdm (or another one), then this note")
     i, now = item(s, a.id), fingerprint(s["models"])
-    if a.do != "skip" and i["model"] and any(not pathlib.Path(m).exists() for m in s["models"]):
-        sys.exit(f"{a.id} belongs to the model, and {', '.join(s['models'])} is not complete yet")
+    if a.do != "skip" and i["model"] and absent(s["models"]):
+        sys.exit(f"{a.id} belongs to the model, and {', '.join(s['models'])} is not complete yet. Is it somewhere else? checklist.py model FILES or folder")
     entry = {"how": a.do, "model": now, "when": time.strftime("%Y-%m-%d %H:%M"), "at": time.time()}
     if a.id == "proof" and a.do == "note" and any(k["id"] == "weak-place" for k in s["items"]):
         w = s["done"].get("weak-place")
@@ -267,13 +340,15 @@ def main():
             f = pathlib.Path(a.file)
             if not f.exists():
                 sys.exit(f"{a.file} does not exist")
-            newest = max((pathlib.Path(m).stat().st_mtime for m in s["models"] if pathlib.Path(m).exists()), default=0)
+            newest = max((m.stat().st_mtime for m in model_files(s["models"]) if m.exists()), default=0)
             if i["model"] and f.stat().st_mtime < newest:
                 sys.exit(f"{a.file} is older than the model. Make it again and look at it")
             entry["file"] = a.file
+        in_order(s, i)
     else:
         if not command:
             sys.exit("What shall run? checklist.py run ID -- command ...")
+        in_order(s, i)
         r = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
         out = (r.stdout + r.stderr).strip()
         print(out)
@@ -286,6 +361,10 @@ def main():
     s["done"][a.id] = entry
     save(s)
     print(f"{state_of(s, i, entry['model'])[0]} {a.id}")
+    left = still_open(s)
+    if left and STAGES.index(left[0]["stage"]) > STAGES.index(i["stage"]):
+        print(f"\n{i['stage']} is done. Now:")
+        status(s, only_next=True)
 
 
 if __name__ == "__main__":
