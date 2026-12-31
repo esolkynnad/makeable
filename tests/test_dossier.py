@@ -39,13 +39,31 @@ def test_cost_by_hand(d):
     assert c["setup"] == pytest.approx(5 / 60 * 45 / 50)
     assert c["machine"] == pytest.approx(.5 / 60 * 90)
     assert c["bought"] == pytest.approx(.10) and c["finishing"] == 3 and c["tooling"] == pytest.approx(1 / 50)
-    assert c["assembling"] == pytest.approx((3 + 30 + 9 + 24) / 3600 * 45)
+    assert c["assembling"] == 0                                     # both steps are done by the user
+    for s in d["assembly"]:
+        s.pop("who")
+    assert dossier.cost(d, 50)["assembling"] == pytest.approx((3 + 30 + 9 + 24) / 3600 * 45)
+
+
+def test_own_machine_costs_material_and_power(d):
+    d["parts"][0] |= {"raw_mass_g": 30, "price_kg": 22, "finish_each": 0, "making": [{"do": "print", "rate": "fdm", "setup_min": 5, "run_min": 54, "hand_min": 2}]}
+    d |= {"own_machines": {"fdm": .05}, "aids": []}
+    assert sum(dossier.cost(d, 1).values()) == pytest.approx(.66 + .045 + .10)
+    text = dossier.write(d, d["folder"])[0]
+    assert "30 g x 22 EUR/kg" in text and "about 7 minutes of your own work" in text and "Not included: packaging" in text
+
+
+def test_tools_are_a_block_of_their_own(d):
+    d["parts"][0]["tooling"] = 5000
+    c = dossier.cost(d, 1000)
+    assert c["tooling"] == pytest.approx(5 + 1 / 1000)
+    assert "Tools, shared by the quantity" in dossier.write(d, d["folder"])[0]
 
 
 def test_german_document(d):
     d["language"] = "de"
     text, prices, time = dossier.write(d, d["folder"])
-    assert "## 1. Pflichtenheft" in text and "Montagezeit für ein Stück: 1.1 min" in text and "Annahme, kein Angebot" in text
+    assert "## 1. Pflichtenheft" in text and "Montagezeit für ein Stück: 1.1 min" in text and "Annahme, kein Angebot" in text and "Werkzeugkosten" in text
     assert prices[0] > prices[1] > prices[2]
 
 

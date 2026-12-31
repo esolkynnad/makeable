@@ -15,10 +15,11 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 
 | Skill | Does |
 |---|---|
-| `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. Then builds the real part from nothing, refines it and records its decisions |
+| `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. What people see gets a design stage of its own: two or three directions as photo-like pictures, and you choose. Then builds the real part from nothing, refines it and records its decisions |
 | `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks and simulations of bending, milling, demoulding and freezing |
 | `choosing-concepts` | Finds different principles, sorts out what is not feasible, weighs the rest and says how sure the result is |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
+| `calculating-parts` | Loads, what may fail, how much reserve. Shows bending, stress and tipping of the real model as a picture, one column per round of improvement. Beams, screws and sections in one command each, and when full FEA is worth it |
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
 | `verifying-designs` | Mesh, overhang, tipping, uneven walls, kinks and slivers, measured before you see the part |
@@ -34,7 +35,7 @@ The plugin also brings two agents. `module-builder` builds one module to the con
 /plugin install makeable@makeable
 ```
 
-The check scripts run with [uv](https://docs.astral.sh/uv/), which fetches the Python packages on first use. For modelling, the
+The photo-like design pictures need [Blender](https://www.blender.org) (free). Without it the plugin draws lines. The check scripts run with [uv](https://docs.astral.sh/uv/), which fetches the Python packages on first use. For modelling, the
 [text-to-cad](https://github.com/earthtojake/text-to-cad) plugin fits well, but plain build123d or CadQuery works too.
 
 ## The checklist
@@ -44,9 +45,13 @@ uv run skills/designing-parts/scripts/checklist.py start --level product --proce
 uv run skills/designing-parts/scripts/checklist.py next
 ```
 
-The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours about 15, `product` about 30, `series` a few more. `next` shows only the current stage, so you
+The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 14 to 20, `product` about 30, `series` a few more. `next` shows only the current stage, so you
 are led through one step at a time. The state is kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
 again. So a last small beauty change cannot slip past the checks. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
+
+## What you have
+
+`workshop.py` keeps machines, materials, prices, measured gaps and wishes over all projects in `~/.makeable/workshop.json`, so you are asked once. The file stays on your computer.
 
 ## The assembly check
 
@@ -100,6 +105,11 @@ uv run tests/test_simulate_bending.py
 uv run tests/test_simulate_milling.py
 uv run tests/test_simulate_moulding.py
 uv run tests/test_simulate_printing.py
+uv run tests/test_calc.py
+uv run tests/test_proof.py
+uv run tests/test_pictures.py
+uv run tests/test_studio.py
+uv run tests/test_workshop.py
 uv run tests/test_dossier.py
 uv run tests/test_guide.py
 claude plugin eval . --allow-tools Bash Write Edit --scaffold

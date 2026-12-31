@@ -110,5 +110,30 @@ def test_growing_up_keeps_what_is_done(do):
     assert "OK    aim" in out and "stack-up*" in out and "dossier*" in out and "smell" in out, out
 
 
+def test_process_open_first_then_decided(do):
+    out = do("start", "--level", "own", "--process", "open")[1]
+    assert "supports" not in out and "process:" in out, out
+    assert do("note", "process", "maybe printed or bent sheet")[0] != 0
+    do("note", "flows", "3.5 N down, moment 0.2 Nm at the wall")
+    assert "assembly" in do("parts", "2")[1]
+    out = do("process", "fdm")[1]
+    assert "supports" in out and "OK    flows" in out, out
+
+
+def test_missing_yes_stays_visible(do):
+    do("start", "--level", "own", "--process", "fdm")
+    do("note", "yes", "not approved, nobody could answer")
+    out = do("status")[1]
+    assert "ASKED yes" in out and "NOT approved: concept" in out, out
+
+
+def test_only_visible_parts_get_a_design_stage(do):
+    do("start", "--level", "own", "--process", "fdm")
+    assert "design-yes" not in do("status")[1]
+    do("start", "--level", "own", "--process", "fdm", "--visible", "--force")
+    out = do("status")[1]
+    assert out.index("form-idea") < out.index("directions") < out.index("design-yes") < out.index("holes")
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, *sys.argv[1:], "-q", "-p", "no:cacheprovider"]))

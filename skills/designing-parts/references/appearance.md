@@ -11,6 +11,33 @@ design practice, not measured limits.
 
 The basic form comes from the function, see `principles.md`. The rules here come on top.
 
+## What makes it look premium
+
+It is rarely more shape. It is fewer things, each one resolved. Work through this in the design stage:
+
+| Source | What to do | What makes it look cheap |
+|---|---|---|
+| **Proportion** | Decide which part is large and calm and which is small. Make differences clear: 1 to 3, not 1 to 1.2 | everything about the same thickness, height equal to width by accident |
+| **It belongs to the thing** | Take up its corner radius, its lines and its axis, keep the same distance all round. The thing is the star, the part its frame | its own radii and angles next to a well-made product |
+| **One gesture** | One curve, fold or shell carries the look and can be drawn with one line | three ideas in one part |
+| **Joints as lines** | Put them where a line would be drawn anyway, all round, one width. A colour break belongs there | a joint across a calm face, steps between parts |
+| **It stands light** | Base set back 2 to 3 mm, so that a shadow line runs below. Edges look thin through a chamfer, the wall stays | a block that sits flat on the table |
+| **Technology disappears** | Screws from below, cable through a channel at the back, feet let in | screw heads, ribs, cable out of the side |
+| **Surface** | One matte main colour and one accent at most, where the hand goes or where a joint runs. A second material where it is touched: felt, cork, rubber, wood, metal | glossy filament, many colours, patterns to fill a face |
+| **Touch** | Edge where the finger lands is soft, the movement has a clear end, nothing rattles, the weight sits low | sharp rim, wobbling, too light |
+| **Precision** | Gaps equal, faces flush or clearly offset by 1 mm or more | almost flush, almost parallel |
+
+Take one of these as far as it goes instead of all of them a little. Which one it is depends on the thing, so do not repeat the same black shell with a coloured line on every part.
+
+**Judge before the person sees it.** Look at the picture small, then at the close-up:
+
+1. Can the idea be named without explanation?
+2. Does it look as if the same maker had built part and thing?
+3. Would it stand in a good shop between bought products, or would people ask who printed it?
+4. What can go without being missed?
+5. Is there one detail that invites the hand or the eye? One, not three.
+6. Does it look the same when it is really made: layers, seam, orientation, tolerance of the joints?
+
 ## Rules
 
 1. One calm basic form instead of boxes stuck together.

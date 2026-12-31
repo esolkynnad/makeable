@@ -39,7 +39,11 @@ One per made part, so a stranger can make and check it: material with condition,
 
 ## Cost and time
 
-- Breakdown by raw material, set-up, machine, finishing, bought parts, assembly, tools and aids, for at least three quantities. **The interesting line is the largest one: say what would lower it.**
+- **Three blocks, never mixed:** material (raw, bought) · making (machine, hand work, finishing, assembly, set-up shared by the order) · tools, paid once and shared by the quantity. Say the tool sum as a whole too, that is the money somebody risks.
+- **Every line shows its calculation:** 30 g x 14 EUR/kg = 0.42. A sum nobody can follow is worth nothing. At least three quantities. **The interesting line is the largest one: say what would lower it.**
+- **For yourself on your own machine** (`"own_machines": "workshop"`, or `{"fdm": 0.05}`): material and power are money, your own time is named in minutes. With a workshop rate the same printed hook costs ten times as much, and nobody believes the number.
+- Steps the user does at home (`"who": "user"`) are time, not cost.
+- Not included, and the document says so: packaging, freight, development, sales, profit, tax. From level series on, ask whether somebody takes care of them.
 - Rates and times are assumptions until there is an offer or a stopwatch. The document marks them. Never present the sum as a price.
 - Compare processes only with the same quantities, the same rates and the same quality.
 

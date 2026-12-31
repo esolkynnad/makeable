@@ -6,9 +6,12 @@
   uv run dossier.py new                       writes an example dossier.json to fill in
   uv run dossier.py write [--out DOSSIER.md]  checks it, writes requirements, part sheets, aids, assembly times and cost. Exit code 1 while something is open
 
-Cost per piece = raw material + set-up shared by the batch + machine and hand time + finishing + bought parts + assembly + tools and aids shared by the quantity.
+Cost per piece = material (raw + bought) + making (machine, hand work, finishing, assembly, set-up shared by the order) + tools shared by the quantity. Every line shows its calculation and origin.
+own_machines {"fdm": 0.05} or "workshop" = the person makes it on machines they own: those cost power and wear, own work is named in minutes, not in money. Assembly steps with "who": "user" never cost money.
 Times and rates that are not from an offer or a measurement are assumptions, and the document says so. It covers no tax, freight, development or profit unless "surcharge" holds it."""
 import argparse, json, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "designing-parts/scripts"))
 
 # seconds per action by hand, assumptions for small parts at a tidy bench. Replace with a measured time as soon as there is one
 ACTIONS = {"take": 3, "place": 3, "turn": 3, "insert": 5, "align": 6, "press": 6, "snap": 4, "screw": 12, "screw by hand": 25, "nut": 12, "drill": 25, "mark": 15, "clean": 20, "glue": 25, "solder": 20, "plug": 5, "check": 8, "pack": 20}
@@ -17,12 +20,16 @@ WORDS = {
     "en": dict(req="Requirements", id="No.", text="Requirement", value="Value", priority="Priority", source="Source", proof="Proof", result="Result", parts="Parts list", name="Name", quantity="Pieces", material="Material",
                process="Process", mass="Mass", sheets="Part sheets", raw="Raw material", size="Size", tolerances="Sizes that matter", surface="Surface", interfaces="Touches", inspect="Measure", files="Files", making="Making",
                aids="Aids and templates", purpose="For", saves="Saves", cost="Cost", decision="Decision", assembly="Assembly", step="Step", used="Parts", tool="Tool", time="Time", costs="Cost per piece", pieces="pieces", setup="Set-up",
-               machine="Machine and hand time", finishing="Finishing", bought="Bought", assembling="Assembly", tooling="Tools and aids", surcharge="Surcharge", total="Total", batch="Whole batch", risks="Open points and risks",
+               machine="Machine time", work="Hand work", how="How one piece adds up", block="Kind", item="For", calc="Calculation", each="per piece", once="once", from_rates="rate and time, see below", assumption="assumption", by_quantity="By quantity",
+               sum_material="Material", sum_making="Making", sum_tooling="Tools, shared by the quantity", largest="Largest item", rates_note="Rates and times", mine="On top about {} minutes of your own work, not counted as money.",
+               excluded="Not included: packaging, freight, development, sales, profit and tax. Mounting by the user is time, not cost", finishing="Finishing", bought="Bought", assembling="Assembly", tooling="Tools and aids", surcharge="Surcharge", total="Total", batch="All pieces together", risks="Open points and risks",
                decisions="Decisions and improvements", made="made", assumed="Assumption, no offer", ok="met", bad="NOT met", none="open", total_time="Assembly time for one piece", rates="Rates per hour", must="must", should="should", wish="wish"),
     "de": dict(req="Pflichtenheft", id="Nr.", text="Anforderung", value="Wert", priority="Priorität", source="Herkunft", proof="Nachweis", result="Ergebnis", parts="Stückliste", name="Name", quantity="Stück", material="Werkstoff",
                process="Verfahren", mass="Masse", sheets="Teileblätter", raw="Rohmaterial", size="Größe", tolerances="Wichtige Maße", surface="Oberfläche", interfaces="Berührt", inspect="Messen", files="Dateien", making="Fertigung",
                aids="Vorrichtungen und Schablonen", purpose="Wofür", saves="Spart", cost="Kosten", decision="Entscheidung", assembly="Montage", step="Schritt", used="Teile", tool="Werkzeug", time="Zeit", costs="Kosten je Stück", pieces="Stück",
-               setup="Rüsten", machine="Maschinen- und Handzeit", finishing="Nacharbeit", bought="Zukauf", assembling="Montage", tooling="Werkzeuge und Vorrichtungen", surcharge="Aufschlag", total="Summe", batch="Ganze Menge",
+               setup="Rüsten", machine="Maschinenzeit", work="Handarbeit", how="So setzt sich ein Stück zusammen", block="Art", item="Wofür", calc="Rechnung", each="je Stück", once="einmalig", from_rates="Satz und Zeit, siehe unten", assumption="Annahme", by_quantity="Nach Stückzahl",
+               sum_material="Materialkosten", sum_making="Fertigungskosten", sum_tooling="Werkzeugkosten, auf die Menge verteilt", largest="Größter Posten", rates_note="Stundensätze und Zeiten", mine="Dazu kommen rund {} Minuten eigene Arbeit, nicht als Geld gerechnet.",
+               excluded="Nicht enthalten: Verpackung, Versand, Entwicklung, Vertrieb, Gewinn und Steuer. Die Montage beim Nutzer ist Zeit, kein Geld", finishing="Nacharbeit", bought="Zukauf", assembling="Montage", tooling="Werkzeuge und Vorrichtungen", surcharge="Aufschlag", total="Summe", batch="Alle Stücke zusammen",
                risks="Offene Punkte und Risiken", decisions="Entscheidungen und Verbesserungen", made="Eigenteil", assumed="Annahme, kein Angebot", ok="erfüllt", bad="NICHT erfüllt", none="offen",
                total_time="Montagezeit für ein Stück", rates="Stundensätze", must="Muss", should="Soll", wish="Wunsch"),
 }
@@ -31,11 +38,11 @@ EXAMPLE = {
     "requirements": [{"id": "R1", "text": "Carries the load", "value": "3.5 N always, 50 N by mistake", "priority": "must", "source": "person", "proof": "calculation", "result": "", "ok": None}],
     "parts": [{"id": "P1", "name": "Bracket", "quantity": 1, "kind": "made", "material": "EN AW-5754 H111", "process": "laser, press brake", "raw": "sheet 2 mm, 150 x 80", "size": "74 x 62 x 68 mm", "mass_g": 60,
                "tolerances": ["hole distance 40 +-0.2"], "surface": "powder coat", "interfaces": "P2, desk", "inspect": ["hole distance"], "files": ["part.step"],
-               "making": [{"do": "cut", "rate": "laser", "setup_min": 5, "run_min": 0.5}], "raw_mass_g": 90, "price_kg": 6, "finish_each": 3, "tooling": 0},
+               "making": [{"do": "cut", "rate": "laser", "setup_min": 5, "run_min": 0.5}], "raw_mass_g": 90, "price_kg": 6, "price_source": "", "finish_each": 3, "tooling": 0},
               {"id": "P2", "name": "Wood screw 4 x 20", "quantity": 2, "kind": "bought", "material": "steel, zinc plated", "price": 0.05}],
     "aids": [{"name": "Drill template", "for": "marks both holes under the desk", "saves": "2 minutes and one crooked hole", "cost": 1, "decision": "yes, printed, comes with it"}],
-    "assembly": [{"do": "Mark the holes with the template", "parts": [], "tool": "pencil", "actions": {"take": 1, "mark": 2}}, {"do": "Screw it on", "parts": ["P1", "P2"], "tool": "screwdriver PZ2", "actions": {"take": 3, "screw": 2}}],
-    "quantities": [1, 50, 1000], "rates": {}, "rates_source": "", "surcharge_percent": 0, "risks": ["Nobody has loaded a real piece yet"],
+    "assembly": [{"do": "Mark the holes with the template", "parts": [], "tool": "pencil", "who": "user", "actions": {"take": 1, "mark": 2}}, {"do": "Screw it on", "parts": ["P1", "P2"], "tool": "screwdriver PZ2", "who": "user", "actions": {"take": 3, "screw": 2}}],
+    "quantities": [1, 50, 1000], "own_machines": {}, "rates": {}, "rates_source": "", "surcharge_percent": 0, "risks": ["Nobody has loaded a real piece yet"],
 }
 
 
@@ -48,25 +55,71 @@ def seconds(step):
     return sum(ACTIONS[a] * n for a, n in step.get("actions", {}).items()), False
 
 
-def cost(d, n):
-    """Cost of one piece in a quantity of n, by kind."""
-    rate = {**RATES, **d.get("rates", {})}
-    c = dict.fromkeys(("material", "setup", "machine", "finishing", "bought", "assembling", "tooling"), 0.0)
+def num(v, d, form="g"):
+    return f"{v:{form}}".replace(".", "," if d.get("language") == "de" else ".")
+
+
+def lines(d):
+    """Every cost line with its calculation: block, item, how, each (per piece), once (per order or for good), source. And the minutes the person works without pay."""
+    rate, cur, out, mine = {**RATES, **d.get("rates", {})}, d.get("currency", "EUR"), [], 0
+    own, x = machines(d), lambda v: num(v, d)
+    add = lambda block, item, how, each=0, once=0, source="": out.append(dict(block=block, item=item, how=how, each=each, once=once, source=source))
     for p in d["parts"]:
         q = p.get("quantity", 1)
+        name, times = f"{p['id']} {p['name']}", f"{q} x " if q > 1 else ""
         if p.get("kind") == "bought":
-            c["bought"] += q * p.get("price", 0)
+            add("bought", name, f"{times}{x(p.get('price', 0))} {cur}", each=q * p.get("price", 0), source=p.get("price_source"))
             continue
-        c["material"] += q * p.get("raw_mass_g", p.get("mass_g", 0)) / 1000 * p.get("price_kg", 0)
+        g = p.get("raw_mass_g", p.get("mass_g", 0))
+        add("material", f"{name}: {p.get('material', '')}", f"{times}{x(g)} g x {x(p.get('price_kg', 0))} {cur}/kg", each=q * g / 1000 * p.get("price_kg", 0), source=p.get("price_source"))
         for m in p.get("making", []):
-            if m["rate"] not in rate:
-                sys.exit(f"{p['id']}: no rate for {m['rate']}. Add it to rates")
-            c["setup"] += m.get("setup_min", 0) / 60 * rate["work"] / n
-            c["machine"] += q * m.get("run_min", 0) / 60 * rate[m["rate"]] + q * m.get("hand_min", 0) / 60 * rate["work"]
-        c["finishing"] += q * p.get("finish_each", 0)
-        c["tooling"] += p.get("tooling", 0) / n
-    c["tooling"] += sum(a.get("cost", 0) for a in d.get("aids", [])) / n
-    c["assembling"] = sum(seconds(s)[0] for s in d.get("assembly", [])) / 3600 * rate["work"]
+            r = m["rate"]
+            if r not in rate and r not in own:
+                sys.exit(f"{p['id']}: no rate for {r}. Add it to rates")
+            t, h, u = m.get("run_min", 0), m.get("hand_min", 0), m.get("setup_min", 0)
+            price = own.get(r, rate.get(r))
+            if t:
+                add("machine", f"{name}: {m['do']}", f"{times}{x(t)} min x {x(price)} {cur}/h ({r})", each=q * t / 60 * price, source=m.get("source"))
+            if r in own:
+                mine += q * h + u
+                continue
+            if h:
+                add("work", f"{name}: {m['do']}", f"{times}{x(h)} min x {x(rate['work'])} {cur}/h", each=q * h / 60 * rate["work"], source=m.get("source"))
+            if u:
+                add("setup", f"{name}: {m['do']}", f"{x(u)} min x {x(rate['work'])} {cur}/h", once=u / 60 * rate["work"], source=m.get("source"))
+        if p.get("finish_each"):
+            add("finishing", f"{name}: {p.get('surface', '')}", f"{times}{x(p['finish_each'])} {cur}", each=q * p["finish_each"], source=p.get("finish_source"))
+        if p.get("tooling"):
+            add("tooling", name, "", once=p["tooling"], source=p.get("tooling_source"))
+    for aid in d.get("aids", []):
+        if aid.get("cost"):
+            add("tooling", aid["name"], "", once=aid["cost"], source=aid.get("source"))
+    t = sum(seconds(s)[0] for s in d.get("assembly", []) if s.get("who") != "user") / 60
+    if own:
+        mine += t
+    elif t:
+        add("assembling", "", f"{num(t, d, '.1f')} min x {x(rate['work'])} {cur}/h", each=t / 60 * rate["work"])
+    return out, mine
+
+
+def machines(d):
+    """Machines the person owns, with their cost per hour. Work on them is free time, not money."""
+    own = d.get("own_machines") or {}
+    if own != "workshop":
+        return own
+    import workshop
+    own = {m["process"]: m.get("per_hour", 0) for m in workshop.load().get("machines", [])}
+    return own or sys.exit("own_machines says workshop, but there is no workshop.json with machines. See workshop.py of designing-parts")
+
+
+BLOCKS = ("material", "bought", "machine", "work", "finishing", "assembling", "setup", "tooling")
+
+
+def cost(d, n):
+    """Cost of one piece in a quantity of n, by kind."""
+    c = dict.fromkeys(BLOCKS, 0.0)
+    for x in lines(d)[0]:
+        c[x["block"]] += x["each"] + x["once"] / n
     c["surcharge"] = sum(c.values()) * d.get("surcharge_percent", 0) / 100
     return c
 
@@ -128,12 +181,24 @@ def write(d, folder):
     o += ["", f"**{w['total_time']}: {total / 60:.1f} min**" + ("" if known else f"  \n\\* {w['assumed']}")]
     q = d.get("quantities", [1])
     tables = [cost(d, n) for n in q]
-    o += ["", f"## 6. {w['costs']}", "", head("", *[f"{n} {w['pieces']}" for n in q])]
-    o += [row(w[k], *[f"{t[k]:.2f}" for t in tables]) for k in tables[0] if any(t[k] for t in tables)]
-    o += [row(f"**{w['total']}, {cur}**", *[f"**{sum(t.values()):.2f}**" for t in tables]), row(f"{w['batch']}, {cur}", *[f"{sum(t.values()) * n:.0f}" for t, n in zip(tables, q)])]
-    rate = {**RATES, **d.get("rates", {})}
-    used = {"work"} | {m["rate"] for p in d["parts"] for m in p.get("making", [])}
-    o += ["", f"{w['rates']}: " + ", ".join(f"{k} {rate[k]:g} {cur}" for k in sorted(used)) + f". {d.get('rates_source') or w['assumed']}"]
+    q = d.get("quantities", [1])
+    tables, (items, mine) = [cost(d, n) for n in q], lines(d)
+    two = lambda v: num(v, d, ".2f")
+    money = lambda v: two(v) if v else ""
+    o += ["", f"## 6. {w['costs']}", "", f"### {w['how']}", "", head(w["block"], w["item"], w["calc"], f"{w['each']}, {cur}", f"{w['once']}, {cur}", w["source"])]
+    o += [row(w[x["block"]], x["item"], x["how"], money(x["each"]), money(x["once"]), x["source"] or (w["from_rates"] if x["block"] in ("machine", "work", "setup", "assembling") else w["assumption"])) for x in items]
+    if mine:
+        o += ["", w["mine"].format(f"{mine:.0f}")]
+    o += ["", f"### {w['by_quantity']}", "", head(f"{w['each']}, {cur}", *[f"{n} {w['pieces']}" for n in q])]
+    for title, keys in ((w["sum_material"], BLOCKS[:2]), (w["sum_making"], BLOCKS[2:7])):
+        o.append(row(f"**{title}**", *[f"**{two(sum(t[k] for k in keys))}**" for t in tables]))
+        o += [row(f"- {w[k]}", *[two(t[k]) for t in tables]) for k in keys if any(t[k] for t in tables)]
+    o += [row(f"**{w['sum_tooling']}**", *[f"**{two(t['tooling'])}**" for t in tables])]
+    o += [row(w["surcharge"], *[two(t['surcharge']) for t in tables])] if d.get("surcharge_percent") else []
+    o += [row(f"**{w['total']}**", *[f"**{two(sum(t.values()))}**" for t in tables]), row(w["batch"], *[f"{sum(t.values()) * n:.0f}" for t, n in zip(tables, q)])]
+    top = [max(BLOCKS, key=lambda k: t[k]) for t in tables]
+    o += ["", f"{w['largest']}: " + (w[top[0]] if len(set(top)) == 1 else ", ".join(f"{w[k]} ({n} {w['pieces']})" for k, n in zip(top, q))) + "."]
+    o += [f"{w['rates_note']}: {d.get('rates_source') or w['assumed']}. {w['excluded']}"]
     o += ["", f"## 7. {w['risks']}", ""] + [f"- {r}" for r in d.get("risks", [])]
     if (folder / "DECISIONS.md").exists():
         o += ["", f"## 8. {w['decisions']}", "", "[DECISIONS.md](DECISIONS.md)"]

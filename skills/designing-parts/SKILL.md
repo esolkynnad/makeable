@@ -6,21 +6,28 @@ description: Use before creating or changing any physical part, assembly, mechan
 # Designing parts
 
 Most bad designs are not wrong in the maths. They hold the load and cannot be assembled, gripped, printed or liked. This process
-settles function and use on a rough model, gets a yes, and only then builds the real part from nothing.
+settles function and use on a rough model, gets a yes, gives visible parts a design of their own, and only then builds the real part from nothing.
 
 ## How much process? Choose the level first
 
-Say in one sentence which level you take and why. Ask only if you cannot tell. The person can change it at any time, and nothing done is lost.
+Say in one sentence, in the person's own language and words, how much process you take and why ("one piece for you: short concepts, your yes, then the clean build"). Ask only if you cannot tell. The person can change it at any time, and nothing done is lost.
 
 | Level | When | What happens |
 |---|---|---|
 | **try** | "I just want to test ...", a trial piece, an idea, an adapter to given sizes | Aim, limits of the process, print or cut it, look at the result. No concept card, no documents. Start with the build |
-| **own** | One piece for the person | Two or three rough concepts in a small table, a yes, clean build, the checks. Decisions in the answer, no files |
+| **own** | One piece for the person | Two or three rough concepts in a small table, a yes, a design stage if people will see it, clean build, the checks. Decisions in the answer, no files |
 | **product** | For other people, a small batch, several modules, or money is spent on it | Requirements, principles compared, refining, making gone through, aids, guide in pictures, cost. `makeable:documenting-designs` |
 | **series** | Tools are bought, many pieces | Also tolerance chains, inspection plan, pilot pieces |
 
-If a failure could injure someone (lifting, brakes, pressure, vehicles, climbing, mains voltage), say clearly that a qualified engineer has to check the result, and continue only as a draft, at level product or above.
+If a failure could injure someone (lifting, brakes, pressure, vehicles, climbing, the part itself touches mains voltage), say clearly that a qualified engineer has to check the result, and continue only as a draft, at level product or above.
 A small change to a finished part: ask whether it is already made. A retrofit part beats a remake.
+
+**Time belongs to the level** (experience, not measured): try a few minutes, own up to about an hour until the file for making is ready, product half a day. If a stage takes twice as long as it should, stop: say what holds it up, what you would leave out, and let the person choose.
+
+## What does the person have?
+
+Look first: `uv run "${CLAUDE_SKILL_DIR}/scripts/workshop.py" show`. It holds machines, materials, prices, measured gaps and wishes over all projects. Nothing there? Ask once for machine and material, and offer to keep the answer for all projects (`new`, then fill it in).
+Project files that already say it count as well. A measured gap beats every table. Something has to fit onto an existing thing, or you got a photo, a sketch or a broken part: `references/measuring.md`.
 
 ## Which direction? Most people know it already
 
@@ -34,19 +41,27 @@ A small change to a finished part: ask whether it is already made. A retrofit pa
 A given direction is a decision, not a suggestion. Object only if it fails a must (does not hold, too hot, far too expensive at this quantity): **once, before the concept, with a number** and the nearest way that works. Then the person decides.
 Quantity or use changes later: say in one sentence if the direction no longer fits.
 
+**The first message** holds one question with your recommendation: the direction if it is open, otherwise the one size or use that changes the part most. Add in the same message what the person has at hand (machine, material) and the exact model of the thing it has to fit,
+so you can look up its sizes. Everything else becomes an assumption in the concept.
+Direction still open: stop and wait for the answer. Direction known: do not wait, work out the concept with assumptions and send it together with the question, that saves a round.
+
 ## Lead the person through, one stage after the other
 
 ```
-uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --level own --process fdm --visible       (sheet, mill, mould, cast, metal, other. --parts 3 for assemblies)
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --level own --process fdm --visible
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" next
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "350 g down, 50 N by mistake, moment 1.2 Nm at the back"
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process-check -- uv run .../process_check.py mould part.step
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" process fdm        when it was open at the start
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 ```
 
-1. **Work on the stage that `next` shows and on no other.** Need, concept, build, refine, make, finish.
-2. **At the end of each stage** tell the person in a few lines: where we are ("stage 2 of 6, concept"), what is settled, what comes next.
-3. **Questions are welcome at any stage, one at a time,** with your recommendation and what each answer changes. Ask when the answer changes the part. Otherwise assume, write it down and go on.
+`--process`: fdm, sheet, mill, mould, cast, metal, other, or `open` while the direction is not decided. `--visible`: people will see it. `--parts 2` or more: an assembly, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
+Start the list in the folder of the part. It is a working file: at level own it is the only one, and the person need not read it.
+
+1. **Work on the stage that `next` shows and on no other.** Need, concept, design (only what people see), build, refine, make, finish, and after making the result.
+2. **At the end of each stage** tell the person in a few lines: where we are ("stage 2, concept"), what is settled, what comes next.
+3. **Questions are welcome at any stage, one topic at a time,** with your recommendation and what each answer changes. Ask when the answer changes the part. Otherwise assume, write it down and go on.
    Points marked ASK always need the person.
 4. A finding that overturns an earlier stage: say so and go back there. Do not patch it in the current one.
 5. Nothing is finished while `status` shows an open line. `skip` needs a reason, and the person gets to see it. A changed model opens its checks again.
@@ -55,23 +70,27 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 
 ## Concept
 
-Goal: the person can decide in two minutes whether function, use and basic form are right. At level own the card is a few lines and one picture.
+Goal: the person can decide in two minutes whether function, use and basic form are right. At level own the card is six lines and one picture with all concepts side by side.
 
 1. **Write the use as steps**: fill, store, take out, empty, clean. For each step: what does the hand do, what can fall, tip or jam?
 2. **Collect the requirements** that change the design: mating dimensions, load, temperature, environment, quantity, process and machine, material at hand. Ask only for what
    you cannot measure, look up or safely assume. State every assumption with its number.
-3. **Draw the flows before any shape**: force, motion, the hand, whatever goes through the part. Read `references/principles.md` now, every time. You know its content.
-   The step is to apply it.
-4. **Look at how existing products solve it** before choosing a form.
+3. **Draw the flows before any shape**: force, motion, the hand, whatever goes through the part. Read `references/principles.md` now, every time, also if it looks familiar:
+   answering its questions for this part is the step, not knowing them.
+4. **Look at how existing products solve it** before choosing a form. Then write down the shape everybody would build (for a stand: post on a plate). It may stay as concept A, to measure the others against. At least one other concept has **another idea**:
+   another path of the force, one continuous line instead of parts stuck together, one part that does two jobs, or a part left out.
+   People will see it: read `references/appearance.md` now, and give every concept its form idea in one sentence. No sentence, no concept. Its edge plan comes in the build.
 5. **Compare really different principles with `makeable:choosing-concepts`**: first feasible or not, then weighed by criteria the person agrees with, then how sure the result is. With a given process all of them use this process.
-   Process and material shape each principle: read `makeable:designing-for-process` and `makeable:choosing-materials` before the shape is fixed, also when the process is already given.
+   Process and material shape each principle. Read before the shape is fixed: printed with filament `makeable:designing-for-fdm`, any other process `makeable:designing-for-process`, and `makeable:choosing-materials` if the material is not given.
 6. **Rough model** with correct main dimensions, contents in place, and a finger or hand as a body where someone grips.
    The main curve and the silhouette are part of the concept, so they are real already. Edge fillets, chamfers and production files are not.
+   Shell or solid is decided here too: anything thicker than 5 mm, with infill too, needs a reason, it costs hours and grams. All concepts in one picture at the same scale: `pictures.py` of `makeable:choosing-concepts`.
+   Look at it as a stranger. Would you put it on your own desk? If not, change the idea, not the edges.
 7. **Attack your own design** with all questions in `principles.md` and change it until a full pass changes nothing that matters. Only then calculate it.
-8. **Calculate the function now**: load, deflection, tipping, motion. State what is not checked.
+8. **Calculate the function now** with `makeable:calculating-parts`: load, deflection, tipping, motion. Make the proof picture (`proof.py`), improve in one or two rounds, and show all rounds to the person. State what is not checked.
 9. **For more than one part: rough assembly order.** Which part is the base, from which side does each part come, what holds it, where does the
    screwdriver go? Changing this later means starting over.
-10. **Show the concept card** and stop.
+10. **Show the picture, the proof and the concept card** of your favourite, and stop. At level own: idea, why this one and the strongest argument against it, size and parts, material and process, calculated and not checked, effort. From product on the whole table.
 
 | Concept card | |
 |---|---|
@@ -87,9 +106,24 @@ Goal: the person can decide in two minutes whether function, use and basic form 
 | Still rough | edges, radii, walls and exact gaps come in the build |
 
 <GATE>
-No build before the person says yes to the concept. "Looks nice, but could it ..." is a change request, not a yes: change it and show it again.
-If nobody can answer (unattended run), write the card and your assumptions into the result, mark it "not approved", and continue.
+No design stage and no build before the person says yes to the concept. "Looks nice, but could it ..." is a change request, not a yes: change it and show it again.
+If nobody can answer (unattended run), write the card and your assumptions into the result, note `yes` as "not approved", and continue. In a chat somebody can answer: stop there.
 </GATE>
+
+## Design: only for parts people see
+
+The concept is settled: principle, size, how it is used. Now it gets the look of a product somebody would pay for. This is a stage of its own, because people judge function on a rough body and looks on a picture. Hidden parts, jigs and trials skip it.
+
+1. **Freeze** what the design must not touch: interfaces, load path, use, limits of the process.
+2. Read "What makes it look premium" in `references/appearance.md`. Write down where it stands, what stands next to it, and which lines, radii and colours the thing it belongs to already has.
+3. **Two or three design directions on the same concept.** They differ in character (calm shell, folded sheet, fine lines), not in the size of a radius. Each gets a name, one sentence, surface and colour, how the joints run, and the one detail people remember.
+   Model the visible faces properly: outline, joints, colour breaks, base. Hidden inside may stay rough.
+4. **Pictures like photos,** the same view, light and thing in use for every direction: `uv run "${CLAUDE_SKILL_DIR}/scripts/studio.py" scene.json --draft`, later without `--draft`. The colour is one the person has or can buy, and printed layers are shown. Always one view from the eye height of the user, one from behind, one close-up of the hardest place.
+5. **Judge them yourself first** with the list at the end of that section. What fails gets changed or thrown out. Never show three just to have three.
+6. Check that each one can still be made, and run `proof.py` for the one you recommend: a slimmer look changes bending and tipping. A premium look that needs supports on the visible side is not finished.
+7. **Show the picture, recommend one, say why, and stop for the yes.** At level own two directions are enough. Mixing is welcome ("the shell of A with the line of C"): show the mix again.
+
+The chosen picture is the target of the build. At the end put the same view of the finished model next to it.
 
 ## Build from nothing
 
@@ -107,24 +141,25 @@ If nobody can answer (unattended run), write the card and your assumptions into 
 
 3. **Build it parametric.** Every dimension is a named variable. If the `cad` skill of the text-to-cad plugin is installed, use it for modelling
    and viewing. Otherwise write build123d or CadQuery and export STEP and STL.
-4. **Follow the file of the process** in `makeable:designing-for-process`, printed parts `makeable:designing-for-fdm`, and run its check. Visible parts: read `references/appearance.md` before the form is fixed.
-5. **Attack and calculate again on the finished model.** Radii, walls and ribs move edges, and new features break old principles.
+4. **Follow the file of the process** in `makeable:designing-for-process`, printed parts `makeable:designing-for-fdm`, and run its check. Visible parts: the chosen design picture and the edge plan of `references/appearance.md` lead.
+5. **Attack and calculate again on the finished model.** Radii, walls and ribs move edges, and new features break old principles. The final model becomes the last column of the proof picture.
 6. **More than one part:** run `makeable:checking-assembly`. Three or more modules that can be built separately: `makeable:building-in-teams`.
 7. **Refine it:** follow `references/refining.md`. Freeze function and making, look at every end and transition, change, measure again. Always for visible parts, one short round for others.
 8. **Before showing anything:** run `makeable:verifying-designs` and `checklist.py status`.
 9. **Uncertain fit:** a small test piece with several sizes first, then the real part.
-10. **After it is made, ask** what fits, what jams and how it feels. Write measured values into the project so the next part starts from them.
+10. **After it is made, ask** what fits, what jams and how it feels. Keep measured values with `workshop.py measured`, so the next part starts from them.
 
 **Say in the answer:** the two or three decisions that shaped the part and what nearly won, the best improvement still open, what is not checked.
 
-A new wish about function during the build goes back to the concept. A wish about edges or looks goes straight into the build.
+A new wish about function during the build goes back to the concept. A wish about the look of the whole goes back to the design, one about a single edge straight into the build.
 
 ## Thoughts that mean stop
 
 | Thought | What is true |
 |---|---|
 | "The request is clear, I can model it right away" | You know the shape they named, not how they use it |
-| "I will polish the concept a bit so it looks better" | Polish hides open questions and gets thrown away |
+| "I will polish the concept a bit so it looks better" | Polish hides open questions and gets thrown away. Looks have their own stage |
+| "It is only a holder, it need not look good" | It stands in the open every day. People see it more often than they use it |
 | "I will just add the fillets to the concept model" | That is how a 2.4 mm wall becomes 1.7 mm in the corner |
 | "Only a bit of polish, the checks passed before" | They passed for another shape. Measure again |
 | "The calculation passes, so the shape is fine" | The calculation says it holds, not that it is good. A bad principle with enough material passes too |

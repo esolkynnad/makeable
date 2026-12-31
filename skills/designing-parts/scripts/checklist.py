@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself about 14, a product about 30.
+"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 14 to 20, a product about 30.
 
   uv run checklist.py start --level own --process fdm --visible [--parts 3] [--model part.step]
   uv run checklist.py next                                 the current stage only: what is open now, and whether the person has to be asked
@@ -10,25 +10,28 @@
   uv run checklist.py run ID [--accept "reason"] -- command ...     runs a check and keeps its result. --accept names why its open lines may stay
   uv run checklist.py skip ID "why it does not apply"
   uv run checklist.py add ID "text" [--model-bound]        a point of your own
+  uv run checklist.py process fdm                          the process is decided now: adds its points
+  uv run checklist.py parts 2                              it became an assembly: adds order and assembly check
   uv run checklist.py level product                        the project has grown up: adds what is missing, keeps what is done
 
 Levels: try (does it work at all?), own (one for me), product (for others, or a small batch), series (tools are bought, many pieces).
-Processes: fdm, sheet, mill, mould, cast, metal, other. The state is in checklist.json in the current folder.
-Points marked * belong to the model: they open again when the STEP or STL file gets another content."""
+Processes: fdm, sheet, mill, mould, cast, metal, other, or open as long as it is not decided. --visible = people see the part. The state is in checklist.json in the current folder.
+Points marked (--file) want a picture or document: note ID "..." --file x.png. Points marked * belong to the model: they open again when the STEP or STL file gets another content."""
 import argparse, hashlib, json, pathlib, re, subprocess, sys, time
 
 STATE = pathlib.Path("checklist.json")
 LEVELS = ["try", "own", "product", "series"]
-NEED, CONCEPT, BUILD, REFINE, MAKE, FINISH, AFTER = STAGES = ["Need", "Concept", "Build", "Refine", "Make", "Finish", "After making"]
+NEED, CONCEPT, DESIGN, BUILD, REFINE, MAKE, FINISH, AFTER = STAGES = ["Need", "Concept", "Design", "Build", "Refine", "Make", "Finish", "After making"]
 many, seen = lambda o: o["parts"] > 1, lambda o: o["visible"]
 # stage, from which level, id, text, bound to the model, proof ("" words, "run" a command, "file" a picture or document), condition
 POINTS = [
     (NEED, "try", "aim", "What it shall do or show, and how we see that it works", 0, "", None),
-    (NEED, "own", "requirements", "Mating sizes, loads with worst case, temperature, surroundings, quantity. Assumptions with number", 0, "", None),
+    (NEED, "own", "requirements", "Mating sizes measured, not guessed (measuring.md), loads with worst case, temperature, surroundings, quantity, machine and material at hand (workshop.py). Assumptions with number", 0, "", None),
     (NEED, "product", "spec", "Numbered requirements in dossier.json, each with value, priority and way of proof. ASK: the person agrees", 0, "", None),
     (CONCEPT, "product", "use", "Steps of use written down, with what can fall, tip or jam", 0, "", None),
     (CONCEPT, "own", "flows", "Force, motion and hand drawn before any shape, principles.md applied", 0, "", None),
     (CONCEPT, "own", "options", "Two or three really different principles, all in the given process if there is one, each feasible or out with a number, weighed by a few criteria. See choosing-concepts", 0, "", None),
+    (CONCEPT, "own", "form-idea", "Form idea of each concept in one sentence, one of them not the shape everybody builds. All in one picture at the same scale (pictures.py), looked at", 0, "file", seen),
     (CONCEPT, "product", "feasible", "Every must of every concept answered yes, no or unknown. Unknown points the choice depends on are tried out", 0, "", None),
     (CONCEPT, "product", "weights", "ASK: criteria and weights agreed before the scores", 0, "", None),
     (CONCEPT, "product", "evaluation", "concepts.py write without open lines, CONCEPTS.md shown, tipping points and strengths of the others looked at", 0, "", None),
@@ -36,8 +39,12 @@ POINTS = [
     (CONCEPT, "product", "material", "Material with condition and value used, neighbours checked", 0, "", None),
     (CONCEPT, "product", "attack", "Own design attacked with all questions of principles.md, what changed", 0, "", None),
     (CONCEPT, "product", "calculation", "Load, deflection, tipping calculated on the concept", 0, "", None),
+    (CONCEPT, "own", "proof", "Bending and tipping as a picture (proof.py of calculating-parts), improved in one or two rounds, all rounds side by side. Skip only if nothing carries and nothing stands loose", 0, "file", None),
     (CONCEPT, "own", "order", "Rough assembly order, joints and tool access", 0, "", many),
     (CONCEPT, "own", "yes", "ASK: the person said yes to the concept, in which words. Or: not approved, because nobody could answer", 0, "", None),
+    (DESIGN, "own", "directions", "Two or three design directions on the approved concept, different in character, in one photo-like picture with the thing in use (studio.py), judged with the six questions of appearance.md", 0, "file", seen),
+    (DESIGN, "product", "design-makeable", "Each direction shown can be made without marks on the visible side and still holds, with numbers", 0, "", seen),
+    (DESIGN, "own", "design-yes", "ASK: the person chose a design, in which words. Or: not approved, because nobody could answer", 0, "", seen),
     (BUILD, "product", "plans", "Plans for walls, edges, grip, fits and making at the top of the file", 0, "", None),
     (BUILD, "product", "clean-build", "Built from nothing, not on the bodies of the concept", 0, "", None),
     (REFINE, "product", "freeze", "What refining must not change: interfaces, load path, making, results, in numbers", 0, "", None),
@@ -49,11 +56,12 @@ POINTS = [
     (MAKE, "series", "stack-up", "Tolerance chains of all functions, worst case and statistical", 1, "", None),
     (MAKE, "series", "inspection", "What is measured on which piece, with which gauge", 1, "", None),
     (FINISH, "try", "mesh-edges", "accept.py or check_edges.py: mesh, walls, kinks, slivers, radii", 1, "run", None),
-    (FINISH, "own", "strength", "Stress, deflection and safety on the finished model, notch and sustained load included", 1, "", None),
+    (FINISH, "own", "strength", "Stress, deflection, safety and tipping on the finished model, notch and sustained load included. proof.py again, the picture goes to the person", 1, "file", None),
     (FINISH, "own", "fits", "Each fit with its gap, worst case, stop in every direction", 1, "", None),
     (FINISH, "own", "assembly", "assembly_check.py on all parts", 1, "run", many),
     (FINISH, "product", "hand", "Fingers, screwdriver and the thing itself reach their place, tried with bodies", 1, "", None),
     (FINISH, "own", "picture", "Picture with several views, one in use, looked at", 1, "file", None),
+    (FINISH, "own", "as-designed", "Finished model in the same view as the chosen design (studio.py), differences named", 1, "file", seen),
     (FINISH, "product", "guide", "Assembly and mounting guide in pictures, one step per picture", 1, "file", None),
     (FINISH, "own", "guide", "Order of assembly or mounting in short sentences", 1, "", many),
     (FINISH, "product", "delivery", "Everything the maker needs, as listed in the process file", 1, "", None),
@@ -63,6 +71,7 @@ POINTS = [
     (AFTER, "try", "result", "ASK: does it do what it should, what fits, jams or feels wrong? Measured values kept", 0, "", None),
 ]
 PROCESS = {
+    "open": [],                                                 # not decided yet: the stages until then are the same
     "fdm": [("orientation", "Print orientation, visible side, load along the layers"), ("supports", "Variant without supports thought through. Chosen: none, or supports on purpose with reason, faces, removal, extra time and mass"), ("holes", "Holes, screws and first layer: bridges, drop shape, elephant foot")],
     "sheet": [("flat", "Flat pattern does not overlap, area and length agree with the part"), ("bends", "simulate_bending.py: order, each bend clears punch, die and ram, shortest flange"),
               ("near-bends", "Holes far enough from bends, relief cuts where a bend ends in an edge"), ("sharp", "Sharp edges at hand and contents made safe")],
@@ -120,6 +129,8 @@ def state_of(s, i, now):
         return "OPEN", d["text"]
     if d.get("file") and not pathlib.Path(d["file"]).exists():
         return "OPEN", f"{d['file']} is missing"
+    if i["id"] in ("yes", "design-yes") and re.search(r"not approved|nobody", d["text"], re.I):
+        return "ASKED", d["text"]
     if i["needs"] == "file" and not d.get("file"):
         return "OPEN", "this level wants a file: " + d["text"]
     return "OK", d["text"] + (f" (accepted: {d['accept']})" if d.get("accept") else "")
@@ -142,18 +153,19 @@ def status(s, report=False, only_next=False):
             if here:
                 print(f"{g} ({stages.index(g) + 1} of {len(stages)})")
             for i, st, text in here:
-                print(f"  {st:5} {i['id']}{'*' if i['model'] else ''}: {i['text']}" + (f"\n          {text[:200]}" if text else ""))
+                print(f"  {st:5} {i['id']}{'*' if i['model'] else ''}{' (--file)' if i['needs'] == 'file' else ''}: {i['text']}" + (f"\n          {text[:200]}" if text else ""))
     if only_next:
         after = stages[stages.index(current) + 1:] if current in stages else []
         print(f"Next stage: {after[0]}" if after and left else "")
         return bool(left)
     skipped = [i["id"] for i, st, _ in rows if st == "SKIP"]
     counted = [r for r in rows if r[1] != "LATER"]
+    waiting = " and ".join(i["stage"].lower() for i, st, _ in rows if st == "ASKED")
     if missing:
         print(f"Model not there yet: {', '.join(missing)}")
     print(f"\nLevel {s['level']}: {len(counted) - len(left)} of {len(counted)} done. " + (f"Open: {', '.join(i['id'] for i in left)}" if left else "Nothing open.")
-          + (f" Skipped, tell the person: {', '.join(skipped)}" if skipped else ""))
-    return bool(left or missing)
+          + (f" Skipped, tell the person: {', '.join(skipped)}" if skipped else "") + (f" NOT approved: {waiting}. Say so in the first lines" if waiting else ""))
+    return bool(left or missing or waiting)
 
 
 def item(s, name):
@@ -182,6 +194,10 @@ def main():
     c.add_parser("next")
     p = c.add_parser("level")
     p.add_argument("level", choices=LEVELS)
+    p = c.add_parser("process")
+    p.add_argument("process", choices=[k for k in PROCESS if k != "open"])
+    p = c.add_parser("parts")
+    p.add_argument("parts", type=int)
     p = c.add_parser("status")
     p.add_argument("--report", action="store_true")
     p = c.add_parser("note")
@@ -210,8 +226,8 @@ def main():
         sys.exit(status(s, a.report))
     if a.do == "next":
         sys.exit(status(s, only_next=True))
-    if a.do == "level":
-        s["level"] = a.level
+    if a.do in ("level", "process", "parts"):
+        s[a.do] = getattr(a, a.do)
         known = points(s)
         s["items"] = known + [i for i in s["items"] if i.get("own") and i["id"] not in {k["id"] for k in known}]
         save(s)
@@ -223,6 +239,8 @@ def main():
         s["items"].append(dict(stage=FINISH, id=a.id, text=a.text, model=a.model_bound, needs="", own=True))
         save(s)
         return
+    if a.id == "process" and s["process"] == "open":
+        sys.exit("The process is still open. When it is decided: checklist.py process fdm (or another one), then this note")
     i, now = item(s, a.id), fingerprint(s["models"])
     if a.do != "skip" and i["model"] and any(not pathlib.Path(m).exists() for m in s["models"]):
         sys.exit(f"{a.id} belongs to the model, and {', '.join(s['models'])} is not complete yet")

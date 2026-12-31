@@ -44,7 +44,7 @@ Origin: **[F]** FAA Human Factors Design Standard, appendix B, table 2. **[M]** 
 
 ## 4. Standing still [H]
 
-- Tipping angle = arctan(distance from the centre of gravity to the tipping edge ÷ height of the centre of gravity). At least 15° in every direction, full and empty.
+- Tipping angle = arctan(distance from the centre of gravity to the tipping edge ÷ height of the centre of gravity). At least 15° in every direction, full and empty, and at least about 2 N of push at the top [P].
 - Pushing: force x height has to be smaller than weight x distance to the tipping edge.
 - Sliding: force has to be smaller than friction x weight. Empty prints usually slide before they tip.
 - Lowest part out of a stack: force = friction x (weight above + weight above + own weight), because it rubs on both sides.

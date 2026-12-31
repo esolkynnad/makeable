@@ -5,11 +5,11 @@ description: Use when a part will be 3D printed with filament (FDM/FFF), or when
 
 # Designing for FDM printing
 
-Values are starting points for a 0.4 mm nozzle. Your own measurement on the same printer and material always wins over a table.
+Values are starting points for a 0.4 mm nozzle. Your own measurement on the same printer and material always wins over a table: `workshop.py show --process fdm` from `makeable:designing-parts`.
 
 ## Rules
 
-1. **Load runs along the layers**, not across them. If it has to run across, calculate with the strength across the layers. PETG: 19 MPa, modulus 1711 MPa.
+1. **Load runs along the layers**, not across them. If it has to run across, calculate with the strength across the layers. PETG across the layers: 19 to 23 MPa, modulus about 1540 to 1710 MPa, depending on the brand. Along: `references/plastics.md` of `makeable:choosing-materials`.
 2. **One wall thickness per part, as an even number of lines:** 0.8, 1.6 or 2.4 mm. In between, the printer fills a gap line by line.
    Start with 1.6 mm, 2.4 mm where load is, 0.8 mm for unloaded dividers.
 3. **Inner radius = outer radius minus wall**, same centre. A sharp inner corner behind a round outer corner makes the wall thin exactly there.

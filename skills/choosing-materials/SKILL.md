@@ -8,6 +8,8 @@ description: Use when a physical part needs a material, when nobody has said wha
 Material, process and shape are one decision. A material that cannot be made into the shape is no candidate, and a shape made for another material wastes this one. **Start from what the part must do,
 not from what is familiar or lying around.** Stock on hand is a good reason only after the function is met.
 
+**Short cut:** a filament print for indoors, light load, below 60 °C: PETG. PLA if nothing loads it for long and it stays cool. Soft or gripping: TPU. Outside in the sun: ASA. Say it in one sentence and go on, the rest of this skill is for everything else.
+
 ## 1. From function to property
 
 Write down what the part must do and what would end its life. Each answer points to a property. Two or three of them decide, the rest are limits to meet.
