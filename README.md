@@ -23,7 +23,7 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
 | `verifying-designs` | Mesh, overhang, tipping, uneven walls, kinks and slivers, measured before you see the part |
-| `documenting-designs` | Requirements with proof, part sheets, parts list, cost per quantity, assembly time, aids and templates, and an assembly guide in pictures |
+| `documenting-designs` | Requirements with proof, part sheets, parts list, cost per quantity, assembly time, aids and templates, an assembly guide in pictures. A size picture for prints, a workshop drawing for parts a shop makes |
 | `building-in-teams` | For assemblies with several modules: one contract with fixed interfaces, one builder per module, a different agent as checker |
 
 The plugin also brings two agents. `module-builder` builds one module to the contract. `module-checker` measures work that somebody else built and changes nothing.
@@ -89,6 +89,10 @@ They are geometry, not physics: no forces on thin walls, no flow, no spring-back
 `dossier.py` writes requirements, part sheets, cost and assembly times from one file and names what is missing. `guide.py` draws an assembly guide as line art from the STEP files, and checks that each part
 really goes in from the side the picture shows.
 
+`size_card.py` shows width, depth and height of a print beside a can or a bank card. `drawing.py` makes a workshop drawing (PDF and DXF, first angle) from the STEP file: views, cuts, holes, threads, turned
+diameters, flat pattern with bend lines. It is drawn with `cad.eng_drawing` of [text-to-cad](https://github.com/earthtojake/text-to-cad) (MIT). It asks for a reason for every tolerance. It draws no form and
+position tolerances and no weld symbols, and it stays a draft until a person has read it.
+
 ## Where the numbers come from
 
 Every table names its origin: a source with link, common practice or a house value. House values come from a small number of prints on few machines. Your own measurement wins.
@@ -112,6 +116,8 @@ uv run tests/test_studio.py
 uv run tests/test_workshop.py
 uv run tests/test_dossier.py
 uv run tests/test_guide.py
+uv run tests/test_size_card.py
+uv run tests/test_drawing.py
 claude plugin eval . --allow-tools Bash Write Edit --scaffold
 ```
 

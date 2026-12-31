@@ -51,5 +51,21 @@ def test_picture_and_exit_code(beam, tmp_path, monkeypatch, capsys):
     assert e.value.code and "WEAK  1: in use: moves" in capsys.readouterr().out and (tmp_path / "p.png").exists()
 
 
+
+def test_comparison_round_does_not_count(beam, tmp_path, monkeypatch, capsys):
+    soft, stiff = {"part": str(beam)}, {"part": str(beam), "compare": True}
+    job = {"material": {"E": 2000, "limit": 30, "density": 1.2}, "fixed": [[-1, -1, -1], [0, 21, 6]], "loads": {"in use": {"force": [0, 0, -1], "at": [[99.99, -1, -1], [101, 21, 6]]}}}
+    monkeypatch.setattr(sys.stdout, "reconfigure", lambda **k: None, raising=False)
+    for limit, bad in ((.1, True), (50, False)):
+        (tmp_path / "p.json").write_text(json.dumps({**job, "bend_max": limit, "rounds": {"1": soft, "steel": stiff}}), "utf-8")
+        monkeypatch.setattr(sys, "argv", ["proof.py", str(tmp_path / "p.json"), "--out", str(tmp_path / "p.png")])
+        try:
+            proof.main()
+            code = 0
+        except SystemExit as e:
+            code = e.code
+        assert bool(code) == bad
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, *sys.argv[1:], "-q", "-p", "no:cacheprovider"]))

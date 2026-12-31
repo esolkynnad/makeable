@@ -17,11 +17,15 @@ Documents are part of the design, not paper for afterwards. Writing the requirem
 | Aids and templates | make | `references/aids.md`, `dossier.json` |
 | Assembly with times, cost per piece at several quantities | make | `dossier.json` |
 | Guide in pictures | finish | `guide.json` |
+| **Size picture**, for prints and everything you make yourself | with the concept, again at the end | `size_card.py` |
+| **Workshop drawing** as PDF and DXF, for everything a shop makes: milled, turned, sheet, cast, moulded, welded | finish | `drawing.json` |
 
 ```
 uv run "${CLAUDE_SKILL_DIR}/scripts/dossier.py" new
 uv run "${CLAUDE_SKILL_DIR}/scripts/dossier.py" write
 uv run "${CLAUDE_SKILL_DIR}/scripts/guide.py" guide.json --sheet guide.png
+uv run "${CLAUDE_SKILL_DIR}/scripts/size_card.py" part.step --with thing.stl --language de
+uv run "${CLAUDE_SKILL_DIR}/scripts/drawing.py" new mill
 ```
 
 ## Requirements
@@ -36,6 +40,18 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/guide.py" guide.json --sheet guide.png
 ## Part sheets
 
 One per made part, so a stranger can make and check it: material with condition, raw size, process steps, the few sizes that matter with tolerance, surface, neighbours, what to measure, files.
+
+## Size picture or drawing?
+
+A printer reads the model, nobody reads a drawing of a print. The person only wants to know **how big it is**: width, depth, height, beside a can or a bank card and with the thing it is for. Up to three more sizes that matter in use, such as free height.
+
+A shop needs a drawing, because the model does not say what matters:
+
+1. The script takes overall sizes, holes, threads and turned diameters from the model. You add what the model cannot know: **thread, fit, tolerance, finish, material with condition**.
+2. **A tolerance needs a reason** from the function: something fits, seats, seals or runs. No reason, no tolerance, the general tolerance does it. Do not invent one because the drawing looks empty.
+3. Fits come from the mating part and `makeable:checking-assembly`, not from habit. Too tight costs money, see what the process holds in `makeable:designing-for-process`.
+4. A cut where hidden lines tell nobody anything. Sheet metal always with flat pattern, bend lines and order.
+5. **Read every page as a stranger.** Could you make it without asking? The drawing stays DRAFT until a person has read it. Form and position tolerances and weld symbols are not drawn, tell that to the shop.
 
 ## Cost and time
 
@@ -62,4 +78,5 @@ One per made part, so a stranger can make and check it: material with condition,
 | "I will write the requirements after the design" | Then they describe what you built, not what was needed |
 | "The cost is about 5 euros" | Which quantity, which rate, what is included? |
 | "The person will see how it goes together" | You have looked at it for an hour, they have not |
+| "Plus minus 0.05 everywhere, to be safe" | Then the shop charges for every face, and nobody sees which one matters |
 | "Everything needs a jig" | First let the part find its place by itself |

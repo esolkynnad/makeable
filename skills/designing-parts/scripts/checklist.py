@@ -23,6 +23,7 @@ STATE = pathlib.Path("checklist.json")
 LEVELS = ["try", "own", "product", "series"]
 NEED, CONCEPT, DESIGN, BUILD, REFINE, MAKE, FINISH, AFTER = STAGES = ["Need", "Concept", "Design", "Build", "Refine", "Make", "Finish", "After making"]
 many, seen = lambda o: o["parts"] > 1, lambda o: o["visible"]
+printed, shop = lambda o: o["process"] == "fdm", lambda o: o["process"] not in ("fdm", "open")
 # stage, from which level, id, text, bound to the model, proof ("" words, "run" a command, "file" a picture or document), condition
 POINTS = [
     (NEED, "try", "aim", "What it shall do or show, and how we see that it works", 0, "", None),
@@ -39,7 +40,7 @@ POINTS = [
     (CONCEPT, "product", "material", "Material with condition and value used, neighbours checked", 0, "", None),
     (CONCEPT, "product", "attack", "Own design attacked with all questions of principles.md, what changed", 0, "", None),
     (CONCEPT, "product", "calculation", "Load, deflection, tipping calculated on the concept", 0, "", None),
-    (CONCEPT, "own", "proof", "Bending and tipping as a picture (proof.py of calculating-parts), improved in one or two rounds, all rounds side by side. Skip only if nothing carries and nothing stands loose", 0, "file", None),
+    (CONCEPT, "own", "proof", "Bending and tipping as a picture (proof.py of calculating-parts), improved in one or two rounds inside the chosen process, one change per round, all side by side. Other materials only as a marked comparison. Skip only if nothing carries and nothing stands loose", 0, "file", None),
     (CONCEPT, "own", "order", "Rough assembly order, joints and tool access", 0, "", many),
     (CONCEPT, "own", "yes", "ASK: the person said yes to the concept, in which words. Or: not approved, because nobody could answer", 0, "", None),
     (DESIGN, "own", "directions", "Two or three design directions on the approved concept, different in character, in one photo-like picture with the thing in use (studio.py), judged with the six questions of appearance.md", 0, "file", seen),
@@ -62,6 +63,8 @@ POINTS = [
     (FINISH, "product", "hand", "Fingers, screwdriver and the thing itself reach their place, tried with bodies", 1, "", None),
     (FINISH, "own", "picture", "Picture with several views, one in use, looked at", 1, "file", None),
     (FINISH, "own", "as-designed", "Finished model in the same view as the chosen design (studio.py), differences named", 1, "file", seen),
+    (FINISH, "own", "size-picture", "How big is it: width, depth, height beside something known (size_card.py of documenting-designs), shown with the concept and at the end", 1, "file", printed),
+    (FINISH, "own", "drawing", "Workshop drawing (drawing.py of documenting-designs): material, tolerances with a reason, cuts, flat pattern. Every page read as a stranger. DRAFT until a person has read it", 1, "file", shop),
     (FINISH, "product", "guide", "Assembly and mounting guide in pictures, one step per picture", 1, "file", None),
     (FINISH, "own", "guide", "Order of assembly or mounting in short sentences", 1, "", many),
     (FINISH, "product", "delivery", "Everything the maker needs, as listed in the process file", 1, "", None),

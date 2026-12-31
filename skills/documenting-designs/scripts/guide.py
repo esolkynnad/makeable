@@ -47,10 +47,11 @@ def camera(view, up):
     return np.array([right, np.cross(d, right), d])
 
 
-def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H), seen=None):
-    """Line drawing. meshes: name -> mesh already in its place in this picture. new: names to colour. seen: dict that gets the visible share of each new part. arrows: (tail, head) in space."""
+def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H), seen=None, dims=()):
+    """Line drawing. meshes: name -> mesh already in its place in this picture. new: names to colour. seen: dict that gets the visible share of each new part. arrows: (tail, head) in space.
+    dims: (from, to, offset, text) in space, drawn as dimension lines beside the part."""
     f = camera(view, up)
-    pts = np.vstack([m.vertices for n, m in meshes.items() if focus is None or n in focus] + [np.array(a) for a in arrows]) @ f.T
+    pts = np.vstack([m.vertices for n, m in meshes.items() if focus is None or n in focus] + [np.array(a) for a in arrows] + [np.array([p, q]) + o for p, q, o, _ in dims]) @ f.T
     lo, hi = pts[:, :2].min(0), pts[:, :2].max(0)
     w, h = size[0] * FINE, size[1] * FINE
     px = max((hi - lo) / [w * .88, h * .86])
@@ -107,6 +108,21 @@ def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H), 
             pen.arc([*(a - r), *(a + r)], 30, 320, fill=LINE, width=8)
             e = a + r * np.array([math.cos(math.radians(320)), math.sin(math.radians(320))])
             pen.polygon([tuple(e + p) for p in ((-4, -20), (20, 8), (-16, 14))], fill=LINE)
+    for p, q, o, text in dims:
+        o = np.asarray(o, float)
+        a, b, c, d = flat(p), flat(q), flat(p + o), flat(q + o)
+        for s, e in ((a, c), (b, d)):
+            over = (e - s) / max(np.linalg.norm(e - s), 1e-9) * 10
+            pen.line([tuple(s + over), tuple(e + over)], fill=(120, 120, 120), width=2)
+        along = (d - c) / max(np.linalg.norm(d - c), 1e-9)
+        side = np.array([-along[1], along[0]])
+        pen.line([tuple(c), tuple(d)], fill=LINE, width=3)
+        for tip, way in ((c, along), (d, -along)):
+            pen.polygon([tuple(tip), tuple(tip + way * 26 + side * 8), tuple(tip + way * 26 - side * 8)], fill=LINE)
+        letters = font(21 * FINE)
+        box = pen.textbbox(tuple((c + d) / 2), text, font=letters, anchor="mm")
+        pen.rectangle([box[0] - 8, box[1] - 6, box[2] + 8, box[3] + 6], fill="white")
+        pen.text(tuple((c + d) / 2), text, font=letters, fill=LINE, anchor="mm")
     return img.resize(size, Image.LANCZOS)
 
 

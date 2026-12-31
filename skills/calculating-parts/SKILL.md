@@ -53,7 +53,10 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/proof.py" proof.json --out proof.png
 It bends the real STEP model, colours it by how close it is to its limit, and shows centre of gravity, tipping angle and the push that throws it over, sideways and front to back, with the thing and empty. The format is in the head of the script.
 
 1. **First round:** the model as it is. Read the picture as a sceptic: where is it red, where is material that does nothing (blue and thick), which way does it fall?
-2. **One or two rounds of improvement,** each with one named change and its reason. In this order: change support or lever, change the section (curve, fold, rib), move weight down or out, and thicker walls last. Every round is a new column next to the old ones.
+2. **One or two rounds of improvement,** each with **exactly one** named change and its reason, otherwise nobody knows what helped. In this order: change support or lever, change the section (curve, fold, rib), move weight down or out, and thicker walls last. Every round is a new column next to the old ones.
+   - **Stay in the process and the material that were chosen.** A rib or rim works only if it runs through the loaded bend and ends where the force ends, in the foot or the plate. A rim that stops before the bend moves the weak place to its end. Against tipping: foot wider and longer, then heavier in the same material.
+   - **Foreign material is a comparison, not a round.** What would a steel plate bring? Take the shape of the last round, change only that, and mark it `"compare": true`. It stands grey beside the others and does not count. Plastic with a small foot against steel with a large one compares nothing.
+   - Name what got worse too: mass, print time, a lower tipping force.
 3. **Stop** when all limits are met, or when the next change costs more than it brings. A limit you cannot meet stays visible as WEAK, with one sentence why it is acceptable or what it would take.
 4. **The person gets the picture** with two or three sentences: what was weak, what you changed, what is still assumed. After a change of the look the proof runs again.
 

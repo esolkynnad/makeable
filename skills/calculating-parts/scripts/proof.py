@@ -13,7 +13,8 @@ proof.json: {"language": "en", "material": {"name": "PETG, printed", "E": 1810, 
   "bend_max": 2, "thing": ["headphones.stl", {"mass": 350}],                                       what it carries, for the picture and for tipping
   "stands": true, "tip_min": 15, "push_min": 2, "push_height": 213}
 
-mm, N, MPa, g/cm3, g. z is up, the user at -y. part = STEP, one solid. A round may have its own fixed, loads, material and thing. The first load shows how far it bends, the one that needs the most
+mm, N, MPa, g/cm3, g. z is up, the user at -y. part = STEP, one solid. A round may have its own fixed, loads, material and thing.
+"compare": true marks a round outside the chosen process, for example with a steel weight: same shape as the round before, last column, does not count. The first load shows how far it bends, the one that needs the most
 of the material shows the colours. stands = it stands loose: tipping over every edge of the feet, with and without the thing. Anything below its limit is printed as WEAK, exit code 1 if that is so in the last round.
 Linear calculation: small bends, tough material, no creep, held faces do not move, a print counts as solid along the layers. A check of the design, not a certificate."""
 import argparse, json, math, pathlib, sys
@@ -23,8 +24,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 G = 9.81
 WORDS = {
-    "en": {"bend": "Bending", "tip": "Tipping", "side": "to the side", "front": "to front or back", "moves": "moves", "shown": "shown {}x", "safety": "safety", "falls": "falls from", "push": "a push of", "empty": "empty", "ok": "OK", "weak": "WEAK", "limit": "limit", "mass": "mass", "low": "calm", "high": "at the limit"},
-    "de": {"bend": "Durchbiegung", "tip": "Kippen", "side": "zur Seite", "front": "nach vorn oder hinten", "moves": "gibt nach", "shown": "{}-fach gezeigt", "safety": "Sicherheit", "falls": "fällt ab", "push": "Druck oben von", "empty": "leer", "ok": "OK", "weak": "ZU WENIG", "limit": "Grenze", "mass": "Masse", "low": "ruhig", "high": "an der Grenze"}}
+    "en": {"bend": "Bending", "tip": "Tipping", "side": "to the side", "front": "to front or back", "moves": "moves", "shown": "shown {}x", "safety": "safety", "falls": "falls from", "push": "a push of", "empty": "empty", "ok": "OK", "weak": "WEAK", "limit": "limit", "mass": "mass", "low": "calm", "high": "at the limit", "compare": "only to compare"},
+    "de": {"bend": "Durchbiegung", "tip": "Kippen", "side": "zur Seite", "front": "nach vorn oder hinten", "moves": "gibt nach", "shown": "{}-fach gezeigt", "safety": "Sicherheit", "falls": "fällt ab", "push": "Druck oben von", "empty": "leer", "ok": "OK", "weak": "ZU WENIG", "limit": "Grenze", "mass": "Masse", "low": "ruhig", "high": "an der Grenze", "compare": "nur zum Vergleich"}}
 
 
 def tets(step, size):
@@ -210,7 +211,7 @@ def main():
     W, HEAD, BEND, TIP = 560, 60, 620, 430
     stands = d.get("stands", False)
     sheet = Image.new("RGB", (W * len(d["rounds"]) * 2, (HEAD + BEND + (2 * TIP if stands else 0) + 70) * 2), "white")
-    pen, weak = ImageDraw.Draw(sheet), 0
+    pen, final = ImageDraw.Draw(sheet), 0
 
     def say(x, y, parts, size=19):
         for text, good in parts:
@@ -235,6 +236,9 @@ def main():
     zoom = nice(.10 * span / max(max(np.linalg.norm(x[5][use]["u"], axis=1).max() for x in results), 1e-9))       # the same for all rounds, otherwise they cannot be compared
     for k, (name, r, mat, v, faces, res, part, others, thing) in enumerate(results):
         x0, weak = k * W, 0                                              # older rounds may be weak, the last one counts
+        if r.get("compare"):
+            pen.rectangle([2 * x0 + 4, 0, 2 * (x0 + W), sheet.height], fill="#f3f5f8")
+            say(x0 + 20, 46, [(T["compare"], None)], 15)
         say(x0 + 20, 16, [(name, None)], 26)
         # bending: colours from the load that needs most, movement from the first one
         need = {n: l.get("safety", 2) * res[n]["peak"] / mat["limit"] for n, l in r["loads"].items()}
@@ -264,6 +268,7 @@ def main():
         say(x0 + 190, y + 59, [(f"{T['low']} → {T['high']}", None)], 15)
         # tipping
         if not stands:
+            final = final if r.get("compare") else weak
             continue
         own = [(part, grams(part, r, mat["density"])), *((o, grams(o, look, mat["density"])) for o, look in others)]
         top = r.get("push_height", bounds[1][2])
@@ -309,11 +314,13 @@ def main():
             print(f"{'OK  ' if good else 'WEAK'}  {name}: tips {'sideways' if axis == 0 else 'to front or back'} from {s['angle']:.0f} degrees, a push of {s['push']:.2f} N at {top:.0f} mm is enough")
             print(f"{'OK  ' if ok_e else 'WEAK'}  {name}: empty from {e['angle']:.0f} degrees")
         say(x0 + 20, HEAD + BEND + 2 * TIP + 6, [(f"{T['mass']}: {empty['grams']:.0f} g", None)], 19)
+        if not r.get("compare"):
+            final = weak
     for k in range(1, len(results)):
         pen.line([(2 * k * W, 40), (2 * k * W, sheet.height - 40)], fill="#c8c8c8", width=3)
     sheet.resize((sheet.width // 2, sheet.height // 2), Image.LANCZOS).save(a.out)
-    print(f"{a.out} written, {len(results)} rounds. Last round: " + (f"{weak} WEAK points. Change the shape and add a round" if weak else "all limits met"))
-    sys.exit(bool(weak))
+    print(f"{a.out} written, {len(results)} rounds. Last round: " + (f"{final} WEAK points. Change the shape and add a round" if final else "all limits met"))
+    sys.exit(bool(final))
 
 
 if __name__ == "__main__":
