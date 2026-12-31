@@ -7,6 +7,9 @@
   calc.py section part.stl --at 0,0,20 --normal 0,0,1                       area, second moments and section moduli where a plane cuts the model
                                                                             printed with infill: add --wall 1.6 --infill 0.15
   calc.py beam --load 50 --length 60 --E 1700 --limit 45 --section 20,6 [--held one|both|clamped] [--notch 1.5]     section = width,height, height in load direction. Or --ring 20,16, or --IW 360,120
+  calc.py path --load 0,0,-50@0,0,206 --E 1810 --limit 34 0,20,206:70x4 0,40,200:70x4 0,72,30:70x4 0,65,6:70x4 0,30,2:70x4
+                                                                            where along the part does it give way? Points from the load to the held end, each with width x thickness (thickness in the direction it bends).
+                                                                            Curved or curled up shell: width x wall x overall height, as 70x4x12
   calc.py tip --mass 0.15@0,5 --mass 0.35@15,180 --feet -60,60 --push-at 200     masses at x,z. feet = tipping edges
   calc.py screws --pull 50@60 --edge -10 --screw 5 --screw 30                    force that pulls off the surface at x, edge = where the part presses on, screws at x
 
@@ -30,6 +33,30 @@ def tip(masses, feet, push_at):
     for name, arm in (("left", x - min(feet)), ("right", max(feet) - x)):
         out.append((name, total * 9.81 * arm, total * 9.81 * arm / push_at, math.degrees(math.atan2(arm, z))))
     return (x, z, total), out
+
+
+def shell(w, t, h=0):
+    """I, W, area of a rectangle, or of a shell bent into a shallow curve of the overall height h (parabola). A shell with curled up edges is at least about as stiff."""
+    s = max(h - t, 0)
+    I = w * t ** 3 / 12 + w * t * s * s * 4 / 45
+    return I, I / (s * 2 / 3 + t / 2), w * t
+
+
+def path(force, at, points, E, steps=40):
+    """Bending along a line of (x, y, z, width, thickness, overall height). Per stretch: longest arm mm, largest moment Nmm, stress MPa, share of the give, share of the material. Last value: give at the load in its direction, mm."""
+    size = math.sqrt(sum(f * f for f in force))
+    rows = []
+    for a, b in zip(points, points[1:]):
+        ds, give, vol, top, high = math.dist(a[:3], b[:3]) / steps, 0, 0, 0, 0
+        for k in range(steps):
+            x, y, z, *cut = (p + (q - p) * (k + .5) / steps for p, q in zip(a, b))
+            I, W, area = shell(*cut)
+            r = [at[0] - x, at[1] - y, at[2] - z]
+            m = math.hypot(r[1] * force[2] - r[2] * force[1], r[2] * force[0] - r[0] * force[2], r[0] * force[1] - r[1] * force[0])
+            give, vol, top, high = give + m * m / (E * I) * ds / size, vol + area * ds, max(top, m), max(high, m / W)
+        rows.append([top / size, top, high, give, vol])
+    total, all_ = sum(r[3] for r in rows), sum(r[4] for r in rows)
+    return [(*r[:3], r[3] / total, r[4] / all_) for r in rows], total
 
 
 def screws(pull, at, edge, places):
@@ -82,6 +109,8 @@ def main():
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--section", type=nums), g.add_argument("--ring", type=nums), g.add_argument("--IW", type=nums)
     p.add_argument("--held", choices=SUPPORT, default="one"), p.add_argument("--notch", type=float, default=1), p.add_argument("--need", type=float, default=2, help="safety wanted")
+    p = s.add_parser("path")
+    p.add_argument("--load", required=True), p.add_argument("--E", type=float, required=True), p.add_argument("--limit", type=float, required=True), p.add_argument("points", nargs="+")
     p = s.add_parser("tip")
     p.add_argument("--mass", type=placed, action="append", required=True), p.add_argument("--feet", type=nums, required=True), p.add_argument("--push-at", type=float, required=True)
     p = s.add_parser("screws")
@@ -110,6 +139,19 @@ def main():
             height = math.sqrt(a.need / safe)
             print(f"OPEN  safety under {a.need:g}. Shorter lever {a.length * safe / a.need:.0f} mm, or section {height:.2f} times as high, or {a.need / safe:.1f} times as wide")
             sys.exit(1)
+    elif a.do == "path":
+        force, at = (nums(x) for x in a.load.split("@"))
+        points = [(*nums(p.split(":")[0]), *(float(x) for x in p.split(":")[1].lower().split("x"))) for p in a.points]
+        points = [p if len(p) == 6 else (*p, p[4]) for p in points]
+        if len(points) < 3:
+            sys.exit("Give at least three points from the load to the held end, with one at each corner")
+        rows, total = path(force, at, points, a.E)
+        print("stretch            arm mm   moment Nmm   stress MPa   share of the give   share of the material")
+        for k, (arm, m, high, give, mass) in enumerate(rows, 1):
+            print(f"point {k} to {k + 1:<9}{arm:7.0f}{m:13.0f}{high:13.1f}{give * 100:17.0f} %{mass * 100:19.0f} %")
+        k = max(range(len(rows)), key=lambda k: rows[k][3] / rows[k][4] ** .5)
+        print(f"gives {total:.1f} mm at the load, highest stress {max(r[2] for r in rows):.1f} MPa of {a.limit:g}. Bending only, no notches, small bends")
+        print(f"START HERE  between point {k + 1} and {k + 2}: {rows[k][3] * 100:.0f} % of the give in {rows[k][4] * 100:.0f} % of the material. Twice as stiff only there: {rows[k][3] * 50:.0f} % less give")
     elif a.do == "tip":
         (x, z, total), sides = tip(a.mass, a.feet, a.push_at)
         print(f"{total:.2f} kg, centre of gravity at x {x:.0f}, z {z:.0f}")

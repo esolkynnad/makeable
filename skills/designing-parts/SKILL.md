@@ -39,7 +39,7 @@ Project files that already say it count as well. A measured gap beats every tabl
 | nothing about it | Ask once, with your recommendation: print, other plastic, metal, wood, or not decided yet? If their machines and quantity leave one answer, assume it and say so |
 
 A given direction is a decision, not a suggestion. Object only if it fails a must (does not hold, too hot, far too expensive at this quantity): **once, before the concept, with a number** and the nearest way that works. Then the person decides.
-**Improvements stay in the direction too.** Too soft or falls over, and it is a print? Then the answer is a print: carry the stiffening rim or rib through the bend and on into the foot, change the section, make the foot wider, longer or heavier in the same material.
+**Improvements stay in the direction too.** Too soft or falls over, and it is a print? Then the answer is a print: stiffen the place that gives way first (rim, rib or thicker edge across the loaded bend), change the section, make the foot wider, longer or heavier in the same material.
 A steel plate, a screw rod or another process is an idea, not the next version. Mention it in one sentence, and show it only as a marked comparison on the same shape, so the person sees what it would really bring.
 Quantity or use changes later: say in one sentence if the direction no longer fits.
 
@@ -52,7 +52,7 @@ Direction still open: stop and wait for the answer. Direction known: do not wait
 ```
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --level own --process fdm --visible
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" next
-uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "350 g down, 50 N by mistake, moment 1.2 Nm at the back"
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "50 N down on top, moment 0 at the tip, 1.8 Nm at the upper bend, 3.6 Nm from the lower bend into the foot"
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process-check -- uv run .../process_check.py mould part.step
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" process fdm        when it was open at the start
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
@@ -61,7 +61,8 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 `--process`: fdm, sheet, mill, mould, cast, metal, other, or `open` while the direction is not decided. `--visible`: people will see it. `--parts 2` or more: an assembly, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
 Start the list in the folder of the part. It is a working file: at level own it is the only one, and the person need not read it.
 
-1. **Work on the stage that `next` shows and on no other.** Need, concept, design (only what people see), build, refine, make, finish, and after making the result.
+1. **Write each note when you do the step, not all at the end.** `proof` is refused when `weak-place` came later.
+   **Work on the stage that `next` shows and on no other.** Need, concept, design (only what people see), build, refine, make, finish, and after making the result.
 2. **At the end of each stage** tell the person in a few lines: where we are ("stage 2, concept"), what is settled, what comes next.
 3. **Questions are welcome at any stage, one topic at a time,** with your recommendation and what each answer changes. Ask when the answer changes the part. Otherwise assume, write it down and go on.
    Points marked ASK always need the person.
@@ -77,7 +78,7 @@ Goal: the person can decide in two minutes whether function, use and basic form 
 1. **Write the use as steps**: fill, store, take out, empty, clean. For each step: what does the hand do, what can fall, tip or jam?
 2. **Collect the requirements** that change the design: mating dimensions, load, temperature, environment, quantity, process and machine, material at hand. Ask only for what
    you cannot measure, look up or safely assume. State every assumption with its number.
-3. **Draw the flows before any shape**: force, motion, the hand, whatever goes through the part. Read `references/principles.md` now, every time, also if it looks familiar:
+3. **Draw the flows before any shape**: force, motion, the hand, whatever goes through the part. For the force: how large is the moment at each corner and end, and **which place gives way first**? Read `references/principles.md` now, every time, also if it looks familiar:
    answering its questions for this part is the step, not knowing them.
 4. **Look at how existing products solve it** before choosing a form. Then write down the shape everybody would build (for a stand: post on a plate). It may stay as concept A, to measure the others against. At least one other concept has **another idea**:
    another path of the force, one continuous line instead of parts stuck together, one part that does two jobs, or a part left out.
@@ -88,7 +89,7 @@ Goal: the person can decide in two minutes whether function, use and basic form 
    The main curve and the silhouette are part of the concept, so they are real already. Edge fillets, chamfers and production files are not.
    Shell or solid is decided here too: anything thicker than 5 mm, with infill too, needs a reason, it costs hours and grams. All concepts in one picture at the same scale: `pictures.py` of `makeable:choosing-concepts`.
    Look at it as a stranger. Would you put it on your own desk? If not, change the idea, not the edges.
-7. **Attack your own design** with all questions in `principles.md` and change it until a full pass changes nothing that matters. Only then calculate it.
+7. **Attack your own design** with all questions in `principles.md` and change it until a full pass changes nothing that matters. Note `weak-place` before you model the favourite. The place that gives way first gets its stiffness from the shape, now, not in a repair round: rim, rib, fold, thicker edge or higher section **there**. Only then calculate it.
 8. **Calculate the function now** with `makeable:calculating-parts`: load, deflection, tipping, motion. Make the proof picture (`proof.py`), improve in one or two rounds, and show all rounds to the person. State what is not checked.
 9. **For more than one part: rough assembly order.** Which part is the base, from which side does each part come, what holds it, where does the
    screwdriver go? Changing this later means starting over.
@@ -167,7 +168,7 @@ A new wish about function during the build goes back to the concept. A wish abou
 | "The calculation passes, so the shape is fine" | The calculation says it holds, not that it is good. A bad principle with enough material passes too |
 | "This shape is standard for that" | It came to mind first. Which principle does it break? |
 | "The tool does not reach there, so I move the joint" | Solve the access. The joint stays where it carries best |
-| "Then I make it thicker" | Last answer. First lever, support, section |
+| "Then I make it thicker" | Last answer. First lever, support, then the section at the one place that gives way |
 | "It holds the load, so it works" | Assembly fails far more often than strength |
 | "They can work out the assembly order" | If you cannot write it down, it probably does not exist |
 | "The picture looks right" | Pictures hide trapped parts, open meshes and gaps. Measure |

@@ -44,6 +44,7 @@ def finish(do):
         if i["needs"] == "run":
             code, out = do("run", i["id"], "--", sys.executable, "-c", "print('Nothing open')")
         else:
+            (do.dir / "p.png").write_text("x")
             code, out = do("note", i["id"], "checked with 12 numbers", *(["--file", "p.png"] if i["needs"] == "file" else []))
         assert code == 0, out
 
@@ -125,6 +126,18 @@ def test_missing_yes_stays_visible(do):
     do("note", "yes", "not approved, nobody could answer")
     out = do("status")[1]
     assert "ASKED yes" in out and "NOT approved: concept" in out, out
+
+
+def test_weak_place_comes_before_the_proof(do):
+    do("start", "--level", "own", "--process", "fdm")
+    (do.dir / "proof.png").write_text("x")
+    os.utime(do.dir / "proof.png", (1, 1))
+    proof = ["note", "proof", "2.1 mm, safety 2.4, 120 g", "--file", "proof.png"]
+    assert "First the point weak-place" in do(*proof)[1]
+    do("note", "weak-place", "lower bend makes 60 % of the give, edge thicker there")
+    assert "older than the point" in do(*proof)[1]
+    (do.dir / "proof.png").write_text("new")
+    assert "OK proof" in do(*proof)[1]
 
 
 def test_only_visible_parts_get_a_design_stage(do):

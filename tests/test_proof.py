@@ -32,6 +32,14 @@ def test_cantilever_bends_like_the_formula(beam):
     assert r["end"]["stress"][middle].max() == pytest.approx(10 * 50 * 2.5 / I, rel=.12)
 
 
+def test_energy_adds_up_and_the_root_is_the_weak_place(beam):
+    p, t = proof.tets(beam, 5)
+    _, r = proof.bend(p, t, 2000, .3, [[-1, -1, -1], [0, 21, 6]], {"end": {"force": [0, 0, -10], "at": [[99.99, -1, -1], [101, 21, 6]]}})
+    w = r["end"]["where"]                                                      # a stretch of length a at the root makes 1 - (1 - a/L)^3 of the give
+    a = 2 * w["radius"]
+    assert w["at"][0] < 20 and w["share"] == pytest.approx(1 - (1 - a / 100) ** 3, abs=.1) and w["share"] > 1.7 * w["mass"]
+
+
 def test_block_tips_where_geometry_says():
     b = trimesh.creation.box((40, 80, 100))
     t = proof.tipping([(b, 500)], b.bounds[1][2])

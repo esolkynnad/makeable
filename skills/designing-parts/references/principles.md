@@ -7,7 +7,7 @@ that it holds. So this is not a list to know. It is a step to carry out.
 
 ## How to use it
 
-1. **Before any shape: draw the flows.** What goes in, through and out? Force and moment first, then motion, heat, fluid, cable, material, and the hand of the person. For each: where does it enter,
+1. **Before any shape: draw the flows.** For force that means a line through the part with the moment at three to five places on it, not one number for the whole part. What goes in, through and out? Force and moment first, then motion, heat, fluid, cable, material, and the hand of the person. For each: where does it enter,
    where does it leave, what is the most direct way between the two? Write it down in a few lines, with numbers.
 2. **Ask what the ideal would be** if access, process and cost did not matter. Then give up as little of it as possible. A restriction is a task to solve, not a reason to accept a worse principle.
 3. **Make the first design. Then attack it.** Go through all questions below against that design. Each "yes, it could" is a change of the principle or the shape. More material is the last
@@ -25,8 +25,8 @@ If you can start agents, give this file, the requirements and pictures of the de
 | 2 | Can bending become tension or compression? | Under tension all material works, in bending mostly the outer fibres. Torsion on open sections is worst |
 | 3 | Can forces cancel inside the part or the group? | Symmetry, two-sided support and closed loops keep load away from fasteners and bearings |
 | 4 | Are the holding points on both sides of the load and far apart? | Reaction = moment / distance. All on one side means the part levers itself off |
-| 5 | Is the material where the stress is? | Stiffness grows with the third power of the height, only linearly with the width: ribs, flanges, hollow and closed sections beat thickness |
-| 6 | Does the section follow the load along the part? | Constant section means either too weak at one end or wasted at the other |
+| 5 | Where does it give way first, and is it stiff there? | A large moment meets a weak section: bend, neck, root, cut-out. This place makes most of the give, so stiffen it first and only it. `calc.py path` of `makeable:calculating-parts` names it. Stiffness grows with the third power of the height, only linearly with the width: ribs, flanges, hollow and closed sections beat thickness |
+| 6 | Does the section follow the moment along the part, around every corner and into the foot or the plate? | A corner passes the moment on in full. Constant section means either too weak at one end or wasted at the other |
 | 7 | Does the force flow without sudden turns or jumps in section? | Stress piles up at notches, sharp loaded inner corners and where stiff meets soft |
 | 8 | Does the load tighten the joint instead of opening it? | Hooks, wedges, gravity and shoulders hold better the harder one pulls. Screws and glue are weak against peeling |
 | 9 | Is it strength, stiffness or stability that decides? | Each needs a different measure: material, height, or shorter free length |

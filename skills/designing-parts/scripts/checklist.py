@@ -31,6 +31,7 @@ POINTS = [
     (NEED, "product", "spec", "Numbered requirements in dossier.json, each with value, priority and way of proof. ASK: the person agrees", 0, "", None),
     (CONCEPT, "product", "use", "Steps of use written down, with what can fall, tip or jam", 0, "", None),
     (CONCEPT, "own", "flows", "Force, motion and hand drawn before any shape, principles.md applied", 0, "", None),
+    (CONCEPT, "own", "weak-place", "BEFORE the first model of the favourite: moment at every corner and end, the place that gives way first with its share of the give (calc.py path, closed loops with a quick proof.py), and how the shape stiffens this place from the start. Skip only if nothing carries", 0, "", None),
     (CONCEPT, "own", "options", "Two or three really different principles, all in the given process if there is one, each feasible or out with a number, weighed by a few criteria. See choosing-concepts", 0, "", None),
     (CONCEPT, "own", "form-idea", "Form idea of each concept in one sentence, one of them not the shape everybody builds. All in one picture at the same scale (pictures.py), looked at", 0, "file", seen),
     (CONCEPT, "product", "feasible", "Every must of every concept answered yes, no or unknown. Unknown points the choice depends on are tried out", 0, "", None),
@@ -247,7 +248,13 @@ def main():
     i, now = item(s, a.id), fingerprint(s["models"])
     if a.do != "skip" and i["model"] and any(not pathlib.Path(m).exists() for m in s["models"]):
         sys.exit(f"{a.id} belongs to the model, and {', '.join(s['models'])} is not complete yet")
-    entry = {"how": a.do, "model": now, "when": time.strftime("%Y-%m-%d %H:%M")}
+    entry = {"how": a.do, "model": now, "when": time.strftime("%Y-%m-%d %H:%M"), "at": time.time()}
+    if a.id == "proof" and a.do == "note" and any(k["id"] == "weak-place" for k in s["items"]):
+        w = s["done"].get("weak-place")
+        if not w:
+            sys.exit("First the point weak-place: which place gives way first, and how does the shape stiffen it? Then the proof")
+        if a.file and pathlib.Path(a.file).exists() and pathlib.Path(a.file).stat().st_mtime < w.get("at", 0) - 1:
+            sys.exit(f"{a.file} is older than the point weak-place. That point shapes the part, it is not written down afterwards. Does the first column already carry the stiffening? If not, change it. Then make the picture again")
     if a.do == "skip":
         entry["text"] = words(a.text)
     elif a.do == "note":

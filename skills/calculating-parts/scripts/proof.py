@@ -16,6 +16,7 @@ proof.json: {"language": "en", "material": {"name": "PETG, printed", "E": 1810, 
 mm, N, MPa, g/cm3, g. z is up, the user at -y. part = STEP, one solid. A round may have its own fixed, loads, material and thing.
 "compare": true marks a round outside the chosen process, for example with a steel weight: same shape as the round before, last column, does not count. The first load shows how far it bends, the one that needs the most
 of the material shows the colours. stands = it stands loose: tipping over every edge of the feet, with and without the thing. Anything below its limit is printed as WEAK, exit code 1 if that is so in the last round.
+It also finds the place that gives most: a WHERE line for each load, a ring in the picture for the first one. Stiffen there first.
 Linear calculation: small bends, tough material, no creep, held faces do not move, a print counts as solid along the layers. A check of the design, not a certificate."""
 import argparse, json, math, pathlib, sys
 import numpy as np
@@ -24,8 +25,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 G = 9.81
 WORDS = {
-    "en": {"bend": "Bending", "tip": "Tipping", "side": "to the side", "front": "to front or back", "moves": "moves", "shown": "shown {}x", "safety": "safety", "falls": "falls from", "push": "a push of", "empty": "empty", "ok": "OK", "weak": "WEAK", "limit": "limit", "mass": "mass", "low": "calm", "high": "at the limit", "compare": "only to compare"},
-    "de": {"bend": "Durchbiegung", "tip": "Kippen", "side": "zur Seite", "front": "nach vorn oder hinten", "moves": "gibt nach", "shown": "{}-fach gezeigt", "safety": "Sicherheit", "falls": "fällt ab", "push": "Druck oben von", "empty": "leer", "ok": "OK", "weak": "ZU WENIG", "limit": "Grenze", "mass": "Masse", "low": "ruhig", "high": "an der Grenze", "compare": "nur zum Vergleich"}}
+    "en": {"bend": "Bending", "tip": "Tipping", "side": "to the side", "front": "to front or back", "moves": "moves", "shown": "shown {}x", "safety": "safety", "falls": "falls from", "push": "a push of", "empty": "empty", "ok": "OK", "weak": "WEAK", "limit": "limit", "mass": "mass", "low": "calm", "high": "at the limit", "compare": "only to compare", "where": "{} % of the bending comes from {} % of the material (ring)"},
+    "de": {"bend": "Durchbiegung", "tip": "Kippen", "side": "zur Seite", "front": "nach vorn oder hinten", "moves": "gibt nach", "shown": "{}-fach gezeigt", "safety": "Sicherheit", "falls": "fällt ab", "push": "Druck oben von", "empty": "leer", "ok": "OK", "weak": "ZU WENIG", "limit": "Grenze", "mass": "Masse", "low": "ruhig", "high": "an der Grenze", "compare": "nur zum Vergleich", "where": "{} % der Biegung entstehen in {} % des Materials (Ring)"}}
 
 
 def tets(step, size):
@@ -48,6 +49,17 @@ def tets(step, size):
         return xyz.reshape(-1, 3)[used].T, t.reshape(-1, 4).T
     finally:
         gmsh.finalize()
+
+
+def weak_place(centres, volume, energy, radius):
+    """Load times give is twice the energy in the part, so the share of energy in a place is its share of the give. Finds the ball of this radius that holds most."""
+    from scipy.spatial import cKDTree
+    tree, best = cKDTree(centres), (0, None)
+    for c in centres[np.argsort(-energy / volume)[::max(len(centres) // 400, 1)]]:
+        inside = tree.query_ball_point(c, radius)
+        best = max(best, (energy[inside].sum(), tuple(inside)), key=lambda x: x[0])
+    k = list(best[1])
+    return dict(at=(centres[k] * energy[k, None]).sum(0) / energy[k].sum(), radius=radius, share=energy[k].sum() / energy.sum(), mass=volume[k].sum() / volume.sum())
 
 
 def bend(p, t, E, nu, fixed, loads):
@@ -86,6 +98,10 @@ def bend(p, t, E, nu, fixed, loads):
         b = fem.LinearForm(lambda v, w: sum(f[i] / area * v[i] for i in range(3))).assemble(fb)
         u = np.zeros(basis.N)
         u[free] = solve.solve(b[free])
+        g = basis.interpolate(u).grad
+        eps = (g + np.swapaxes(g, 0, 1)) / 2
+        energy = ((mu * np.einsum("ij...,ij...", eps, eps) + lam / 2 * np.einsum("ii...", eps) ** 2) * basis.dx).sum(1)
+        where = weak_place(p[:, t].mean(1).T, basis.dx.sum(1), energy, .12 * np.linalg.norm(np.ptp(p, axis=1)))
         g = corners.interpolate(u).grad
         eps = (g + np.swapaxes(g, 0, 1)) / 2
         s = 2 * mu * eps + lam * np.einsum("ii...", eps) * np.eye(3)[:, :, None, None]
@@ -94,7 +110,7 @@ def bend(p, t, E, nu, fixed, loads):
         v = np.zeros(m.nvertices)
         np.add.at(v, t.T, mises), np.add.at(n, t.T, 1)
         v /= np.maximum(n, 1)
-        out[name] = dict(u=u[basis.nodal_dofs].T, stress=v, peak=v[~near].max() if (~near).any() else v.max())
+        out[name] = dict(u=u[basis.nodal_dofs].T, stress=v, peak=v[~near].max() if (~near).any() else v.max(), where=where)
     return m.facets[:, outer].T, out
 
 
@@ -249,6 +265,15 @@ def main():
         outline(cam, sheet, [part], outline="#9a9a9a", width=3)
         cam.paint(pen, v + res[use]["u"] * zoom, faces, colour(res[hard]["stress"][faces].mean(1) * r["loads"][hard].get("safety", 2) / mat["limit"]))
         y = HEAD + BEND - 112
+        for n in r["loads"]:
+            spot = res[n]["where"]
+            pointed = spot["share"] > .35 and spot["share"] > 1.7 * spot["mass"]
+            if pointed and n == use:
+                q, wide = cam(spot["at"] + zoom * res[use]["u"][np.argmin(np.linalg.norm(v - spot["at"], axis=1))])[0], spot["radius"] * cam.s
+                pen.ellipse([*(q - wide), *(q + wide)], outline="#222222", width=5)
+                say(x0 + 20, y + 82, [(T["where"].format(round(spot["share"] * 100), round(spot["mass"] * 100)), None)], 16)
+            print(f"WHERE {name}: {n}: {spot['share'] * 100:.0f} % of the give comes from {spot['mass'] * 100:.0f} % of the material, within {spot['radius']:.0f} mm of {spot['at'].round().astype(int).tolist()}. "
+                  + (f"Stiffen there first: twice as stiff only there takes off {spot['share'] * 50:.0f} %" if pointed else "Spread out: no single place to stiffen"))
         say(x0 + 20, HEAD + 6, [(f"{T['bend']}  ({T['shown'].format(zoom)})", None)], 18)
         big = np.linalg.norm(res[use]["u"], axis=1).max()
         good = "bend_max" not in r or big <= r["bend_max"]

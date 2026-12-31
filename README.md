@@ -19,7 +19,7 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 | `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks and simulations of bending, milling, demoulding and freezing |
 | `choosing-concepts` | Finds different principles, sorts out what is not feasible, weighs the rest and says how sure the result is |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
-| `calculating-parts` | Loads, what may fail, how much reserve. Shows bending, stress and tipping of the real model as a picture, one column per round of improvement. Beams, screws and sections in one command each, and when full FEA is worth it |
+| `calculating-parts` | Loads, what may fail, how much reserve. Shows bending, stress and tipping of the real model as a picture, one column per round of improvement, with a ring at the place that gives way first. Beams, screws and sections in one command each, and when full FEA is worth it |
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
 | `verifying-designs` | Mesh, overhang, tipping, uneven walls, kinks and slivers, measured before you see the part |

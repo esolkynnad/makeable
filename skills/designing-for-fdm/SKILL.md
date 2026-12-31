@@ -19,7 +19,7 @@ Values are starting points for a 0.4 mm nozzle. Your own measurement on the same
 6. **Every joint gets a lead-in and a tolerance absorber:** crush ribs, a slot, a cone, a flexing arm. A press fit over the full surface never works reliably.
 7. **Round loaded inner corners** with at least half the wall thickness.
 8. **45° chamfer of 0.5 to 1 mm on the bed edge.** It hides the elephant foot and helps parts slide in.
-9. **Stiff through shape, not mass:** double rib height gives eight times the stiffness, double thickness only twice. Avoid solid blocks from 5 mm.
+9. **Stiff through shape, not mass:** double rib height gives eight times the stiffness, double rib thickness only twice. And only where the part gives way, `calc.py path` of `makeable:calculating-parts` names the place. Avoid solid blocks from 5 mm.
 10. **Material by temperature and sun**, see `references/geometry.md`. No PLA in cars, in the sun or under sustained load.
 
 ## Tools
