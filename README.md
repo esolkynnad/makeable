@@ -11,6 +11,13 @@ Claude can already draw a gearbox. In a 2026 benchmark with 20 machine design ta
 assembled, and 4 of 100 passed every check. A checklist of design rules raised the pass rate for design rules from 42 % to 73 %
 ([paper](https://arxiv.org/html/2612.26367)). What is missing is a process and a measurement, not more formulas.
 
+## Before and after
+
+[![A hand-cranked fan without and with makeable](examples/hand-fan/fan.jpg)](examples/hand-fan/README.md)
+
+Same task, same model, one run each. With makeable: about 220 g lighter, three times the air flow, half the stress in the gears. Without: a faster jet, a slightly easier crank and less than half the cost.
+[The whole comparison](examples/hand-fan/README.md) shows both, also what makeable did badly. Nothing has been printed.
+
 ## Skills
 
 | Skill | Does |
@@ -111,6 +118,7 @@ uv run tests/test_contract_check.py
 uv run tests/test_process_check.py
 uv run tests/test_checklist.py
 uv run tests/test_gate.py
+uv run tests/test_targets.py
 uv run tests/test_concepts.py
 uv run tests/test_simulate_bending.py
 uv run tests/test_simulate_milling.py
@@ -124,6 +132,8 @@ uv run tests/test_quick.py
 uv run tests/test_workshop.py
 uv run tests/test_dossier.py
 uv run tests/test_guide.py
+uv run tests/test_explode.py
+uv run tests/test_overview.py
 uv run tests/test_size_card.py
 uv run tests/test_drawing.py
 claude plugin eval . --allow-tools Bash Write Edit --scaffold
