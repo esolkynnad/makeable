@@ -1,6 +1,6 @@
 ---
 name: designing-for-process
-description: Use when a part will be bent, laser cut, milled, turned, injection moulded, cast, forged, welded, glued or printed in metal, when nobody has said how a part will be made, when someone asks which manufacturing process fits, wants the same part for another process or quantity, or asks about draft, flat pattern, tool access, blanks, tooling or machining allowance.
+description: Use when a part will be sawn from wood or panels, bent, laser cut, milled, turned, injection moulded, cast, forged, welded, glued or printed in metal, when nobody has said how a part will be made, when someone asks which manufacturing process fits, wants the same part for another process or quantity, or asks about draft, flat pattern, tool access, blanks, tooling or machining allowance.
 ---
 
 # Designing for a process
@@ -28,7 +28,7 @@ Ask what is not known: **how many, by when, which material and load, which machi
 | Vacuum forming, blow and rotational moulding | large thin shells and hollow bodies | only one exact side, uneven wall, trimming |
 | Fibre laminate, sandwich | stiffest for its weight, few to hundreds | hand work, mould, point loads need inserts |
 | Silicone mould and PU resin | about 20 to 500 with a moulded look | a mould lasts about 10 to 50 pieces, the resin only imitates the plastic |
-| Wood and panels, router or laser | flat parts, 1 to hundreds, today | swelling, weak edges, joints needed |
+| Wood and panels, by hand saw, in a shop, router or laser | furniture and large things, 1 to hundreds, today | swelling, weak edges, joints needed |
 
 Quantities are orders of magnitude [P]. A quote decides. Combinations are normal: cast and milled, bent and riveted, printed and with metal inserts.
 
@@ -44,7 +44,7 @@ Quantities are orders of magnitude [P]. A quote decides. Combinations are normal
 8. **What does the first piece cost, what does the hundredth?** Tooling, setup, changes.
 9. **What does the supplier need?** STEP, flat pattern, drawing with tolerances, material, surface, blank model.
 
-If a process is not in the table below, answer these nine from a good source first and write the numbers down like a table here.
+**There is no list of allowed processes.** Sewing, concrete, glass, rope, welding, laminating, clay: if it is not in the table below, answer these nine from a good source first and write the numbers down like a table here.
 
 ## 3. Read the file for the process
 
@@ -62,7 +62,7 @@ If a process is not in the table below, answer these nine from a good source fir
 | Vacuum forming, blow and rotational moulding | `references/thermoforming.md` | `mould --draft 3` on the tool side |
 | Fibre laminate, sandwich | `references/composites.md` | `mould --draft 2` |
 | Silicone mould and PU resin | `references/small-series-casting.md` | `mould` if injection moulding follows |
-| Wood and panels | `references/wood-and-panels.md` | none, make a test joint |
+| Wood and panels | `references/wood-and-panels.md` | `cut_list.py wood.json --picture cuts.png`, and a test joint |
 | Heat treatment, grinding, coating | `references/finishing.md` | sizes before and after on the drawing |
 | Screws, rivets, welds, glue | `references/joining.md` | `makeable:checking-assembly` |
 
@@ -71,6 +71,8 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/process_check.py" mould part.step --pull 0,0
 uv run "${CLAUDE_SKILL_DIR}/scripts/process_check.py" mill part.step --setups 0,0,1 0,0,-1 --tool 6
 uv run "${CLAUDE_SKILL_DIR}/scripts/process_check.py" sheet part.step --k 0.42
 ```
+
+**Several processes in one thing?** Read each file. Then look at every joint where two of them meet: swelling and heat (a long print or acrylic on wood needs a slotted hole), hardness (a screw pulls through the softer one), accuracy (the exact part takes up the error of the rough one), and who can be exchanged when it breaks.
 
 ## 4. Prove that it can be made
 
@@ -84,6 +86,7 @@ The check in section 3 looks at the finished shape. From level `product` on, als
 | Moulding, casting | `simulate_moulding.py freeze part.step --gate X,Y,Z --material pp` | thick places cut off from gate or feeder, cooling time, clamping force |
 | Filament, resin | `simulate_printing.py part.stl --try-all`, then with `--up` for the chosen side | places that start in the air, overhang, hold on the bed, tipping |
 | Filament, powder, resin | the real slicer, for filament with and without supports if both are possible | time, mass, walls that vanish, warnings |
+| Wood, panels | `cut_list.py wood.json --picture cuts.png` | every cut in order from edge to edge, sheets needed, waste, parts too small to hold |
 | Cast blank | `open` and `freeze` for the blank, then `simulate_milling.py` with the blank as `blank` | both halves of the job |
 | Others | calculate or sketch each step: what holds it, what moves, what comes out | |
 

@@ -19,7 +19,7 @@ hooks:
 
 # Designing parts
 
-Most bad designs are not wrong in the maths. They hold the load and cannot be assembled, gripped, printed or liked. This process
+Most bad designs are not wrong in the maths. They hold the load and cannot be assembled, gripped, made or liked. This process
 settles function and use on a rough model, gets a yes, gives visible parts a design of their own, and only then builds the real part from nothing.
 
 ## How much process? Choose the level first
@@ -61,7 +61,7 @@ The number of parts is not in there. A gear pair with two parts is harder than a
 
 | Level | When | What happens |
 |---|---|---|
-| **try** | "I just want to test ...", a trial piece, an idea, an adapter to given sizes | Aim, limits of the process, print or cut it, look at the result. No concept card, no documents. Start with the build |
+| **try** | "I just want to test ...", a trial piece, an idea, an adapter to given sizes | Aim, limits of the process, make it, look at the result. No concept card, no documents. Start with the build |
 | **own** | One piece for the person | Two or three rough concepts in a small table, a yes, a design stage if people will see it, clean build, the checks. Decisions in the answer, no files |
 | **product** | For other people, a small batch, several modules, or money is spent on it | Requirements, principles compared, refining, making gone through, aids, guide in pictures, cost. `makeable:documenting-designs` |
 | **series** | Tools are bought, many pieces | Also tolerance chains, inspection plan, pilot pieces |
@@ -83,12 +83,16 @@ Project files that already say it count as well. A measured gap beats every tabl
 | **a process** ("3D print it", "from sheet metal") | It is settled. No comparison of processes. Compare two or three shapes or principles **inside** this process |
 | **only a material class** ("plastic", "metal") | Propose one process of this class from quantity, load and machines at hand, in one sentence with the reason. Go on unless they object |
 | **"I do not know yet"** | Only now compare processes: `makeable:choosing-concepts` |
-| nothing about it | Ask once, with your recommendation: print, other plastic, metal, wood, or not decided yet? If their machines and quantity leave one answer, assume it and say so |
+| **several** ("cupboard from wood with printed clips") | All are settled. Decide per part, each part follows the rules of its own process, and the joints between them get the most care: different swelling, heat, hardness |
+| **tools** ("I have a jigsaw and a circular saw") | That is the process. Design what these tools do well, and name the one cheap aid or cut from a shop that would help most |
+| nothing about it | Ask once, with your recommendation from what it is for. A cabinet is not a print because a printer is there. Or not decided yet? If their machines and quantity leave one answer, assume it and say so |
 
 A given direction is a decision, not a suggestion. Object only if it fails a must (does not hold, too hot, far too expensive at this quantity): **once, before the concept, with a number** and the nearest way that works. Then the person decides.
 **Improvements stay in the direction too.** Too soft or falls over, and it is a print? Then the answer is a print: stiffen the place that gives way first (rim, rib or thicker edge across the loaded bend), change the section, make the foot wider, longer or heavier in the same material.
 A steel plate, a screw rod or another process is an idea, not the next version. Mention it in one sentence, and show it only as a marked comparison on the same shape, so the person sees what it would really bring.
 Quantity or use changes later: say in one sentence if the direction no longer fits.
+
+**Bigger than one thing?** A van conversion, a kitchen, a workshop: read `references/big-projects.md` first. The whole gets a plan with shared budgets, then every job in it runs through this process alone.
 
 **The first message** holds one question with your recommendation: the direction if it is open, otherwise the one size or use that changes the part most. Add in the same message what the person has at hand (machine, material) and the exact model of the thing it has to fit,
 so you can look up its sizes. Everything else becomes an assumption in the concept.
@@ -110,7 +114,7 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" model parts        where the f
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 ```
 
-`--process`: fdm, sheet, mill, mould, cast, metal, other, or `open` while the direction is not decided. `--parts` = different parts you design. 2 or more make an assembly and add the assembly check, nothing else, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
+`--process`: fdm, sheet, wood, mill, mould, cast and metal have points of their own. **Any other name works too** (sewing, concrete, laminate): it gets the nine questions of `makeable:designing-for-process`. Mixed jobs name all of them, `wood,sheet,fdm`. `open` while the direction is not decided. `--parts` = different parts you design. 2 or more make an assembly and add the assembly check, nothing else, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
 Start the list in the folder of the part. It is a working file: at level own it is the only one, and the person need not read it.
 
 1. **Write each note when you do the step, not all at the end.** `proof` is refused when `weak-place` came later.

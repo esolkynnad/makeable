@@ -10,7 +10,7 @@
   uv run checklist.py run ID [--accept "reason"] -- command ...     runs a check and keeps its result. --accept names why its open lines may stay
   uv run checklist.py skip ID "why it does not apply"
   uv run checklist.py add ID "text" [--model-bound]        a point of your own
-  uv run checklist.py process fdm                          the process is decided now: adds its points
+  uv run checklist.py process wood,sheet                   the process is decided now: adds its points
   uv run checklist.py parts 2                              it became an assembly: adds order and assembly check
   uv run checklist.py model parts                          where the finished model is: STEP or STL files, or a folder of them
   uv run checklist.py wait "what the person has to answer" stop here and ask. Without it the session is sent back to the open points (gate.py)
@@ -23,7 +23,7 @@ Levels: try (does it work at all?), own (one for me), product (for others, or a 
 Goals: new (design it), improve (an existing part gets better in one number), study (can it work, and which way? Ends with a recommendation, builds nothing).
 Two questions, two answers. Who gets it, how many, can it injure? That is the level: requirements, cost, guide. How hard is it? Five ratings (--rate), 0 to 3 simple, 4 to 6 medium, 7 to 10 hard: comparison, overview, product pictures.
 --parts = different parts you design, bought ones do not count. More than one adds the assembly check, nothing else. --trial = only to try something, or a small adapter to given sizes. --danger = a failure could injure someone. --tools = moulds or dies are bought.
-Processes: fdm, sheet, mill, mould, cast, metal, other, or open as long as it is not decided. --visible = people see the part. The state is in checklist.json in the current folder.
+Processes: fdm, sheet, wood, mill, mould, cast, metal have points of their own. Any other name works too (sewing, concrete, laminate, welding): it gets the nine questions every process has to answer. Several with commas: wood,sheet,fdm. open as long as it is not decided. --visible = people see the part. The state is in checklist.json in the current folder.
 The stages are done in order: a point of a later stage is refused while an earlier stage was never finished.
 Points marked (--file) want a picture or document: note ID "..." --file x.png. Points marked * belong to the model: they open again when the STEP or STL file gets another content."""
 import argparse, hashlib, json, os, pathlib, re, subprocess, sys, time
@@ -61,7 +61,9 @@ by_hand = lambda o: (o.get("rate") or {}).get("use") == 2
 wide_many = lambda o: wide(o) and many(o)
 IN_IDEA = {"aim", "flows", "options", "feasible", "targets-concept"}       # the idea phase answers these with more evidence
 NOT_BETTER = {"form-idea", "order", "directions", "every-part", "design-makeable", "design-yes", "clean-build", "as-designed"}       # an existing part keeps its idea and its look
-printed, shop = lambda o: o["process"] == "fdm", lambda o: o["process"] not in ("fdm", "open")
+ways = lambda o: o["process"].split(",")                         # a job may mix processes: wood,sheet,fdm. Any name is allowed
+self_made, shop = lambda o: bool({"fdm", "wood", "open"} & {*ways(o)}), lambda o: bool({*ways(o)} - {"fdm", "open"})
+measured = lambda o: bool({*ways(o)} & {*PROCESS} - {"other", "open"})
 # stage, from which level, id, text, bound to the model, proof ("" words, "run" a command, "file" a picture or document), condition. Of two points with one id the first that fits counts
 POINTS = [
     (NEED, "try", "aim", "What it shall do or show, and how we see that it works", 0, "", None),
@@ -106,7 +108,8 @@ POINTS = [
     (REFINE, "own", "ends", "Each visible part alone and each joint open and closed as a close-up, all listed by name: the picture of the whole hides the one bad part. Faults fixed at their cause", 1, "file", many),
     (REFINE, "own", "ends", "Close-ups of every end, transition and corner looked at, faults fixed at their cause", 1, "file", None),
     (REFINE, "product", "one-idea", "Outline from side, front and below. What was left out", 1, "", seen),
-    (MAKE, "own", "process-check", "Process check after the last change is no worse than before refining", 1, "run", None),
+    (MAKE, "own", "process-check", "Process check after the last change is no worse than before refining, for each process that has one", 1, "run", measured),
+    (MAKE, "own", "process-check", "No script measures this process: every limit of the table checked on the model, and the hardest step tried on a test piece or gone through by hand, with its result", 1, "", None),
     (MAKE, "product", "simulated", "Making gone through step by step: bend sequence, tool paths, demoulding, or the real slicer", 1, "run", None),
     (MAKE, "product", "aids", "Templates, stops, clamps, glue and assembly jigs: which ones pay, designed or not needed because", 0, "", None),
     (MAKE, "series", "stack-up", "Tolerance chains of all functions, worst case and statistical", 1, "", None),
@@ -120,7 +123,7 @@ POINTS = [
     (FINISH, "own", "picture", "Picture with several views, one in use, close-ups of the ends and corners (studio.py --quick), looked at", 1, "file", lambda o: not seen(o) or better(o)),
     (FINISH, "own", "as-designed", "Finished model in the same views as the chosen design, the weakest one, the back and one in use included (studio.py), differences named", 1, "file", seen),
     (FINISH, "own", "review-final", "review.py check --stage final of finding-solutions: the same three judges on pictures of the finished model", 1, "run", hard_new),
-    (FINISH, "own", "size-picture", "How big is it: width, depth, height beside something known (size_card.py of documenting-designs), shown with the concept and at the end", 1, "file", printed),
+    (FINISH, "own", "size-picture", "How big is it: width, depth, height beside something known (size_card.py of documenting-designs), shown with the concept and at the end", 1, "file", self_made),
     (FINISH, "own", "drawing", "Workshop drawing (drawing.py of documenting-designs): material, tolerances with a reason, cuts, flat pattern. Every page read as a stranger. DRAFT until a person has read it", 1, "file", shop),
     (FINISH, "product", "guide", "Assembly and mounting guide in pictures, one step per picture", 1, "file", None),
     (FINISH, "own", "guide", "Order of assembly or mounting in short sentences", 1, "", many),
@@ -141,6 +144,9 @@ PROCESS = {
     "fdm": [("orientation", "Print orientation, visible side, load along the layers"), ("supports", "Variant without supports thought through. Chosen: none, or supports on purpose with reason, faces, removal, extra time and mass"), ("holes", "Holes, screws and first layer: bridges, drop shape, elephant foot")],
     "sheet": [("flat", "Flat pattern does not overlap, area and length agree with the part"), ("bends", "simulate_bending.py: order, each bend clears punch, die and ram, shortest flange"),
               ("near-bends", "Holes far enough from bends, relief cuts where a bend ends in an edge"), ("sharp", "Sharp edges at hand and contents made safe")],
+    "wood": [("stock", "Real boards and sheets: thickness measured, grain marked, cut_list.py of designing-for-process without open lines"), ("moves", "Solid wood can swell across the grain, no load on narrow cross grain"),
+             ("joints", "Each joint: what locates, what carries, what pulls it together. Hardest one tried in scrap of the same stock"), ("cuts", "Each cut and hole with the tool at hand: guide or fence, visible side without tear-out, order, how it is held"),
+             ("stands", "Stays square, long-term sag of the longest shelf, does not tip with everything open and somebody pulling. Fixed to the wall if it could")],
     "mill": [("blank", "Stock size named, share that is removed"), ("setups", "Each setup: clamping faces, datum, direction, cutters with reach"), ("corners", "Inner corners fit the cutter, outer edges as chamfer or with reason")],
     "mould": [("parting", "Pull direction and parting line, no slides or why"), ("gate", "Gate, weld lines away from load, ejectors on the hidden side"), ("thick", "Ribs at 50 to 60 % of the wall, no thick places"), ("creep", "Sustained load with the long-term modulus")],
     "cast": [("parting", "Pull direction, parting line, cores"), ("solidify", "Largest circle in each junction, from thin to thick towards the feeder"), ("allowance", "Blank model, machined faces with allowance"),
@@ -175,7 +181,7 @@ def fingerprint(names):
 
 def load():
     if not STATE.exists():
-        sys.exit("No checklist.json here. Begin with: checklist.py start --process fdm")
+        sys.exit("No checklist.json here. Begin with: checklist.py start --process wood (or fdm, sheet, several with commas, open)")
     return json.loads(STATE.read_text("utf-8"))
 
 
@@ -235,7 +241,13 @@ GETS = {"market": "market comparison", "review": "verdict of three independent j
 def points(o):
     """The points for these options, stage by stage."""
     rank, found = LEVELS.index(o["level"]), {}
-    own = [(CONCEPT if n in ("why-printed", "nine") else BUILD, "own", n, t, n not in ("why-printed", "nine"), "", None) for n, t in PROCESS[o["process"]]]
+    own, names = [], set()
+    for way in ways(o):
+        for n, t in PROCESS.get(way, PROCESS["other"]):
+            early = n in ("why-printed", "nine")
+            n = f"{way}-{n}" if n in names else n                    # two processes may ask the same thing, each gets its answer
+            names.add(n)
+            own.append((CONCEPT if early else BUILD, "own", n, (f"{way}: " if len(ways(o)) > 1 or way not in PROCESS else "") + t, not early, "", None))
     for stage in STAGES:
         for g, level, n, t, bound, proof, when in POINTS + own:
             if goal(o) == "study" and (g not in (NEED, CONCEPT) and n != "overview" or n == "order") or better(o) and n in NOT_BETTER or fresh(o) and n in IN_IDEA:
@@ -317,11 +329,19 @@ def words(text, least=3):
     return text
 
 
+def several(text):
+    """Names of processes, separated by commas. "open" only alone."""
+    names = list(dict.fromkeys(n for n in re.split(r"[,+\s]+", text.lower()) if n))
+    if not names or any(not re.fullmatch(r"[\w-]+", n) for n in names) or "open" in names and len(names) > 1:
+        raise argparse.ArgumentTypeError("name the processes with commas, for instance wood,sheet,fdm, or open alone")
+    return ",".join(names)
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     c = a.add_subparsers(dest="do", required=True)
     p = c.add_parser("start")
-    p.add_argument("--process", choices=PROCESS, required=True)
+    p.add_argument("--process", type=several, required=True)
     p.add_argument("--parts", type=int, default=1)
     p.add_argument("--visible", action="store_true")
     p.add_argument("--rate", nargs="+", help="how hard the job is, five ratings from 0 to 2")
@@ -342,7 +362,7 @@ def main():
     p.add_argument("goal", choices=["new", "improve", "study"])
     c.add_parser("rate").add_argument("rate", nargs="+")
     p = c.add_parser("process")
-    p.add_argument("process", choices=[k for k in PROCESS if k != "open"])
+    p.add_argument("process", type=several)
     p = c.add_parser("parts")
     p.add_argument("parts", type=int)
     p = c.add_parser("status")
@@ -421,7 +441,7 @@ def main():
         save(s)
         return
     if a.id == "process" and s["process"] == "open":
-        sys.exit("The process is still open. When it is decided: checklist.py process fdm (or another one), then this note")
+        sys.exit("The process is still open. When it is decided: checklist.py process NAME, several with commas, then this note")
     if a.do == "skip" and a.id in ("overview", "page") and not a.text.startswith("PERSON:"):
         sys.exit(f"The {a.id} is a file beside the answer. A limit on the length of the answer does not remove it. If the person said they do not want it: skip {a.id} \"PERSON: their words\"")
     i, now = item(s, a.id), fingerprint(s["models"])

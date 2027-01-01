@@ -6,7 +6,7 @@
 
   uv run size_card.py part.step [more.step] [--with headphones.stl] [--beside can] [--dim "0,-62,8 0,60,8 0,0,20 foot"] [--language de] [--out size.png]
 
-Position of use, z up, the user at -y. --with = the thing it is for, drawn white. --beside: can (0.33 l, 66 x 115 mm), card (bank card, 86 x 54 mm), none.
+Position of use, z up, the user at -y. --with = the thing it is for, drawn white. --beside: can (0.33 l, 66 x 115 mm), card (bank card, 86 x 54 mm), person (1.75 m, chosen by itself above 0.6 m), none.
 --dim = from, to, offset of the line, name: one more size that matters, such as free height or grip width. The value is measured, not typed. Not more than three, it is a picture and no drawing."""
 import argparse, pathlib, sys
 import numpy as np, trimesh
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import guide
 
-WORDS = {"en": ("width", "depth", "height", "front", "side", "for comparison", {"can": "0.33 l can", "card": "bank card"}), "de": ("Breite", "Tiefe", "Höhe", "von vorn", "von der Seite", "zum Vergleich", {"can": "0,33-l-Dose", "card": "Bankkarte"})}
+WORDS = {"en": ("width", "depth", "height", "front", "side", "for comparison", {"can": "0.33 l can", "card": "bank card", "person": "person, 1.75 m"}), "de": ("Breite", "Tiefe", "Höhe", "von vorn", "von der Seite", "zum Vergleich", {"can": "0,33-l-Dose", "card": "Bankkarte", "person": "Mensch, 1,75 m"})}
 
 
 def beside(kind, box):
@@ -23,6 +23,12 @@ def beside(kind, box):
     if kind == "card":
         m = trimesh.creation.box((85.6, .8, 54))
         half, tall = 42.8, 54
+    elif kind == "person":                                          # legs, trunk and head: enough to see the size
+        bodies = [trimesh.creation.capsule(hi - lo - 2 * r, r, count=[24, 24]) for r, lo, hi in ((78, 0, 920), (78, 0, 920), (165, 700, 1500), (100, 1480, 1750))]
+        for b, x, hi in zip(bodies, (-80, 80, 0, 0), (920, 920, 1500, 1750)):
+            b.apply_translation((x, 0, hi - b.bounds[1][2] - 875))
+        m = trimesh.boolean.union(bodies)
+        half, tall = 160, 1750
     else:
         m = trimesh.creation.cylinder(33, 115, sections=64)
         half, tall = 33, 115
@@ -35,7 +41,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("part", nargs="+")
     a.add_argument("--with", dest="thing", nargs="*", default=[])
-    a.add_argument("--beside", choices=["can", "card", "none"], default="can")
+    a.add_argument("--beside", choices=["can", "card", "person", "none"])
     a.add_argument("--dim", action="append", default=[])
     a.add_argument("--language", choices=list(WORDS), default="en")
     a.add_argument("--out", type=pathlib.Path, default=pathlib.Path("size.png"))
@@ -44,6 +50,7 @@ def main():
     parts = {f"part {k}": m for k, m in guide.load(a.part).items()}
     box = np.array([np.min([m.bounds[0] for m in parts.values()], 0), np.max([m.bounds[1] for m in parts.values()], 0)])
     size = box[1] - box[0]
+    a.beside = a.beside or ("person" if size.max() > 600 else "can")
     extra = {f"thing {k}": m for k, m in guide.load(a.thing).items()} if a.thing else {}
     if a.beside != "none":
         extra["known"] = beside(a.beside, box)

@@ -133,6 +133,20 @@ def test_growing_up_keeps_what_is_done(do):
     assert "OK    aim" in out and "stack-up*" in out and "dossier*" in out and "smell" in out, out
 
 
+def test_any_process_and_several_at_once(do):
+    assert do("start", "--level", "own", "--process", "wood,sheet,fdm", "--parts", "4", "--visible")[0] == 0
+    ids = {i["id"] for i in items(do)}
+    assert {"stock", "joints", "flat", "supports", "drawing", "size-picture", "process-check"} <= ids
+    do("note", "aim", "bed for two that folds into 300 mm")
+    out = do("process", "wood,sewing,concrete")[1]
+    ids = {i["id"]: i for i in items(do)}
+    assert {"nine", "concrete-nine", "limits", "concrete-limits"} <= {*ids} and ids["nine"]["text"].startswith("sewing: ") and "OK    aim" in out, out
+    assert ids["process-check"]["needs"] == "run"
+    do("process", "sewing")
+    assert {i["id"]: i for i in items(do)}["process-check"]["needs"] == "", "no script measures a seam"
+    assert do("process", "open,fdm")[0] != 0
+
+
 def test_process_open_first_then_decided(do):
     do("start", "--level", "own", "--process", "open")
     out = do("status")[1]

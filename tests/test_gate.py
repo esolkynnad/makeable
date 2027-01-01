@@ -51,7 +51,7 @@ TOOL = "import build123d as bd\nfrom cad import model\n\n@model\ndef part():\n  
 def test_no_list_no_finished_model(do):
     for text in (CAD, TOOL, TOOL.replace("from cad import model", "from cad import (\n    model)"), "import cadquery as cq\nb.val().exportStep('a.step')\n"):
         reason = write(do, "src/hopper.py", text)
-        assert f'cd "{(do.dir / "src").resolve().as_posix()}" && uv run' in reason and "checklist.py\" start --process fdm --rate function=?" in reason, reason
+        assert f'cd "{(do.dir / "src").resolve().as_posix()}" && uv run' in reason and "checklist.py\" start --process NAME --rate function=?" in reason, reason
         assert "--trial" in reason and "--parts N" in reason
     for rough in ("src/konzept.py", "konzept_klein.py", "entwurf-1/box.py", "Entwürfe/a.py", "richtungen/a.py", "concept/a.py"):
         assert write(do, rough, TOOL) is None, rough

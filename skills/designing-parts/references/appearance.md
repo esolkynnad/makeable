@@ -55,7 +55,7 @@ Put your picture beside the three best-looking things of this kind and of its ne
 
 1. Can the idea be named without explanation?
 2. Does it look as if the same maker had built part and thing?
-3. Would it stand in a good shop between bought products, or would people ask who printed it?
+3. Would it stand in a good shop between bought products, or would people ask who made it at home?
 4. What can go without being missed?
 5. Is there one detail that invites the hand or the eye? One, not three.
 6. Does it look the same when it is really made: layers, seam, orientation, tolerance of the joints?

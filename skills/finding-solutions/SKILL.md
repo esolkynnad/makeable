@@ -76,7 +76,7 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/sweep.py" --take B          after the choice
 ```
 
 - Same effect, same formula for all concepts: put it into one shared file. Check it once against a product whose numbers you know. More than a third off: the formula is wrong, not the product.
-- **Put in what fights back:** mass, friction, losses, heat, print time. Otherwise the best size is always the largest.
+- **Put in what fights back:** mass, friction, losses, heat, time to make it. Otherwise the best size is always the largest.
 - **Every force has a counterforce.** What does the other hand, the table, the wall, the screw on the other side feel? That side gets the same limit and stands in the formula too. It is often the one that decides.
 - **Put in the whole thing:** every loose part, in its real outer size, counts for mass and size.
 - A number you have not measured or found is no number but a range: `unsure = {"mu": (0.3, 0.6, "wet to dry glass")}`. The worst end counts. What the script then names as "measure this first" is the next dangerous question of step 4.
@@ -115,4 +115,4 @@ Last: `idea.py better`. Every target met, and better than the best product where
 | "How it is used is obvious" | Write the steps down. That is where the lid turns the wrong way |
 | "The judge has not understood it" | Neither will the user |
 | "It misses by a little" | After the build it misses by more |
-| "It is good for a printed part" | Nobody compares it with printed parts |
+| "It is good for something home-made" | Nobody compares it with home-made things |

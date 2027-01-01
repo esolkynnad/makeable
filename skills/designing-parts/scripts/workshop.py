@@ -12,7 +12,7 @@ import argparse, datetime, json, pathlib, sys
 
 HOME = pathlib.Path.home() / ".makeable" / "workshop.json"
 EXAMPLE = {"currency": "EUR", "machines": [{"name": "printer A", "process": "fdm", "size": "256 x 256 x 256 mm", "per_hour": 0.05, "notes": "0.4 mm nozzle. per_hour = power and wear only, about 0.1 kWh an hour"}],
-           "materials": [{"name": "PETG black", "process": "fdm", "price_kg": 20, "at_hand": "1 kg"}], "measured": [], "wishes": ["quality before print time"]}
+           "materials": [{"name": "birch plywood 18", "process": "wood", "size": "2500 x 1250 x 17.6 mm", "at_hand": "1 sheet"}, {"name": "PETG black", "process": "fdm", "price_kg": 20, "at_hand": "1 kg"}], "measured": [], "wishes": ["quality before print time"]}
 
 
 def find(start=None):
