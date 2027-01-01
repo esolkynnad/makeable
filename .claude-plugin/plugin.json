@@ -1,8 +1,22 @@
 {
   "name": "makeable",
   "version": "0.1.0",
-  "description": "A design process for physical parts: agree on a concept first, build it cleanly from nothing, prove that it can be assembled and printed before anyone sees it.",
-  "author": { "name": "makeable authors" },
+  "description": "A design process for physical things: targets first, several concepts, your yes, then a clean model that is measured for assembly, strength and manufacturing before you see it.",
+  "author": {
+    "name": "makeable authors"
+  },
   "license": "MIT",
-  "keywords": ["mechanical-engineering", "cad", "3d-printing", "assembly", "dfm", "build123d"]
+  "keywords": [
+    "mechanical-engineering",
+    "product-design",
+    "cad",
+    "dfm",
+    "assembly",
+    "3d-printing",
+    "sheet-metal",
+    "woodworking",
+    "build123d"
+  ],
+  "homepage": "https://github.com/esolkynnad/makeable",
+  "repository": "https://github.com/esolkynnad/makeable"
 }
