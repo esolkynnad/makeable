@@ -116,7 +116,7 @@ def picture(path, wide, clear=False):
 def write(d, here):
     bad, t = [], WORDS[d.get("language", "en")]
     read = lambda n: json.loads((here / n).read_text("utf-8")) if (here / n).exists() else None
-    goals, choice, apart = read("targets.json"), read("concepts.json"), read(d.get("exploded", "exploded.json"))
+    goals, choice, products, apart = read("targets.json"), read("concepts.json"), (read("idea.json") or {}).get("market", []), read(d.get("exploded", "exploded.json"))
     files = sorted(here.glob(d["parts"]))
     if not files:
         sys.exit(f"No parts found: {d['parts']}")
@@ -160,13 +160,17 @@ def write(d, here):
     if goals:
         n, miss = d.get("numbers", {}), {m.split()[0] for m in targets.missed(goals, "final")}
         value = lambda x: x.get("values", {}).get("final", {})
+        def best(x):                                                 # the best product one can buy, beside our number
+            got = [(p["values"][x["id"]][0], p["name"]) for p in products if p.get("values", {}).get(x["id"])]
+            top = (max if x.get("min") is not None else min)(got, default=None)
+            return f"<br>{e(top[1])}: {num(top[0])} {e(x['unit'])}" if top else ""
         cells = ""
         for i in n.get("key", []):
             x = next((x for x in goals["targets"] if x["id"] == i), None)
             if not x or "value" not in value(x):
                 bad.append(f"numbers: {i} has no final value")
                 continue
-            cells += f"<div class='{'miss' if i in miss else ''}'><b>{num(value(x)['value'])}<small>{e(x['unit'])}</small></b><p>{e(x['what'])}</p><p>{t['want']} {e(span(x))}</p></div>"
+            cells += f"<div class='{'miss' if i in miss else ''}'><b>{num(value(x)['value'])}<small>{e(x['unit'])}</small></b><p>{e(x['what'])}</p><p>{t['want']} {e(span(x))}{best(x)}</p></div>"
         if miss - set(n.get("key", [])) and not any(w in (n.get("title", "") + n.get("text", "")).lower() for w in ("not", "miss", "nicht", "verfehlt", "too", "zu ")):
             bad.append(f"{', '.join(sorted(miss))} missed, but numbers does not say so")
         rows = "".join(f"<tr><td>{e(x['what'])}<small>{e(x['source'])}</small></td><td>{e(span(x))}</td><td class='{'miss' if x['id'] in miss else ''}'>{num(value(x).get('value', 0))} {e(x['unit'])}</td><td>{e(value(x).get('how', ''))}</td></tr>" for x in goals["targets"])

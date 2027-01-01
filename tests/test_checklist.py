@@ -78,7 +78,7 @@ def test_changed_model_opens_checks_again(do):
     assert do("status")[0] == 0, "only the time in the header is new"
     model(do, "#1=SPHERE;")
     code, out = do("status")
-    assert code == 1 and "AGAIN process-check*" in out and "OK    flows" in out, out
+    assert code == 1 and "AGAIN process-check*" in out and "OK    weak-place" in out, out
 
 
 def test_failed_check_stays_open_until_reason(do):
@@ -93,10 +93,10 @@ def test_failed_check_stays_open_until_reason(do):
 
 def test_empty_words_and_missing_proof_are_refused(do):
     do("start", "--level", "product", "--process", "mill")
-    assert "is a point of the stage Concept. First: aim" in do("note", "flows", "3 N down, no moment")[1]
+    assert "is a point of the stage Concept. First: wish" in do("note", "weak-place", "3 N down, no moment")[1]
     before(do, "picture")
-    assert do("note", "flows", "done")[0] != 0
-    assert do("skip", "flows", "no")[0] != 0
+    assert do("note", "weak-place", "done")[0] != 0
+    assert do("skip", "weak-place", "no")[0] != 0
     assert "belongs to the model" in do("note", "strength", "safety is 3.1 now")[1]
     model(do, "#1=BOX;")
     assert "needs a measurement" in do("note", "mesh-edges", "looked at all edges")[1]
@@ -128,6 +128,7 @@ def test_growing_up_keeps_what_is_done(do):
     do("start", "--level", "try", "--process", "fdm")
     do("note", "aim", "clip holds 20 closings")
     do("add", "smell", "Does not smell when warm")
+    do("rate", "function=0", "new=0", "use=0", "fit=0", "looks=0")
     code, out = do("level", "series")
     assert "OK    aim" in out and "stack-up*" in out and "dossier*" in out and "smell" in out, out
 
@@ -213,8 +214,9 @@ def test_result_grows_with_the_job(do):
     ids = lambda *more: {i["id"] for i in items(do)} if do("start", "--process", "fdm", "--force", *(more if "--rate" in more else [*EASY, *more]))[0] == 0 else None
     small, wide, study, better = ids("--parts", "12"), ids("--parts", "2", *HARD), ids("--goal", "study"), ids("--goal", "improve")
     assert {"targets", "targets-met"} <= small and not {"overview", "page", "exploded", "evaluation"} & small
-    assert {"page", "exploded", "evaluation", "feasible", "targets-yes", "hands-on", "product-pictures", "directions"} <= wide, "two hard parts get more than twelve easy ones"
-    assert {"overview", "evaluation", "targets"} <= study and not {"mesh-edges", "ends", "directions", "orientation", "result"} & study
+    assert {"page", "exploded", "evaluation", "wish", "market", "ideas", "risk", "optimum", "review", "better", "review-final", "targets-yes", "hands-on", "product-pictures", "directions"} <= wide, "two hard parts get more than twelve easy ones"
+    assert not {"wish", "market", "ideas", "review"} & (small | better) and not {"aim", "options", "feasible", "picture"} & wide
+    assert {"overview", "evaluation", "targets", "market", "review"} <= study and not {"mesh-edges", "ends", "directions", "orientation", "result"} & study
     assert {"baseline", "gain", "overview"} <= better and not {"form-idea", "directions", "baseline"} & better - {"baseline"}
     ids("--goal", "study")
     do("goal", "new")

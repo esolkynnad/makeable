@@ -19,6 +19,8 @@ Compare processes only if the person has not decided, or the given one fails a m
 
 ## 1. Find really different ways
 
+From medium difficulty on the concepts come from `makeable:finding-solutions`: kept ideas, each already at its best sizes (`sweep.py`). Then go on with 2. Otherwise:
+
 1. **Name the functions** without the solution: "holds 350 g within reach", not "hook with two screws".
 2. **Two or three ways for each function**, side by side in a table. Different means another way of the force, motion, energy, joint, material class or process, not another size.
 3. Combine them to three to six whole concepts. Among them: the simplest one, one that existing products use, one that drops a part or a function. If the process is open, also one for another process.

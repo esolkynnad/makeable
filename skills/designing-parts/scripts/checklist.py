@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 21 to 37, a product 42 and more.
+"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 21 to 43, a product 42 and more.
 
   uv run checklist.py start --process fdm --rate function=1 new=1 use=2 fit=1 looks=1 [--parts 3] [--goal improve|study] [--trial] [--pieces 20] [--for others] [--danger] [--tools] [--level product] [--model part.step | folder with all parts]
   uv run checklist.py next                                 the current stage only: what is open now, and whether the person has to be asked
@@ -54,35 +54,45 @@ def difficulty(o):
 
 wide = lambda o: goal(o) != "new" or difficulty(o) != "simple"
 hard_seen = lambda o: goal(o) != "study" and difficulty(o) == "hard" and seen(o)
+fresh = lambda o: goal(o) == "study" or goal(o) == "new" and wide(o)      # the solution itself is looked for: wish, market, many ideas, best sizes, judges
+hard_new = lambda o: goal(o) == "new" and difficulty(o) == "hard"
 paged = lambda o: wide(o) and seen(o) and goal(o) == "new"      # somebody will look at it: it gets a product page, everything else the plain overview
 by_hand = lambda o: (o.get("rate") or {}).get("use") == 2
 wide_many = lambda o: wide(o) and many(o)
+IN_IDEA = {"aim", "flows", "options", "feasible", "targets-concept"}       # the idea phase answers these with more evidence
 NOT_BETTER = {"form-idea", "order", "directions", "every-part", "design-makeable", "design-yes", "clean-build", "as-designed"}       # an existing part keeps its idea and its look
 printed, shop = lambda o: o["process"] == "fdm", lambda o: o["process"] not in ("fdm", "open")
 # stage, from which level, id, text, bound to the model, proof ("" words, "run" a command, "file" a picture or document), condition. Of two points with one id the first that fits counts
 POINTS = [
     (NEED, "try", "aim", "What it shall do or show, and how we see that it works", 0, "", None),
+    (NEED, "own", "wish", "idea.py wish of finding-solutions: the moment, what shall happen, what it is good for, without a solution in it. Does the named solution work against the wish? Then said once, with a number", 0, "run", fresh),
+    (NEED, "own", "market", "idea.py market of finding-solutions: the best products with links, one that works another way, and what buyers complain about. Searched, not remembered. Their numbers are the source of the targets", 0, "run", fresh),
     (NEED, "own", "baseline", "The part as it is, measured with the same tools as later: the number that shall get better, mass, stress, stiffness, time, cost. Target, when to stop, and what must not change. What limits it today?", 0, "file", better),
     (NEED, "own", "targets", "Targets first, like a test before the code: targets.py check. What it is made for in numbers at the place where it counts, how it is held and used (ergonomics.md), what it may weigh or cost. Each with min or max and a source, an existing product for instance", 0, "run", None),
     (NEED, "own", "requirements", "Mating sizes measured, not guessed (measuring.md), loads with worst case, temperature, surroundings, quantity, machine and material at hand (workshop.py). Assumptions with number", 0, "", None),
     (NEED, "product", "spec", "Numbered requirements in dossier.json, each with value, priority and way of proof. ASK: the person agrees", 0, "", None),
     (NEED, "own", "targets-yes", "ASK: the targets in plain words, which ones are only assumed, and which one matters most to the person. That one leads the choice of the concept", 0, "", wide),
     (CONCEPT, "product", "use", "Steps of use written down, with what can fall, tip or jam", 0, "", None),
+    (CONCEPT, "own", "ideas", "idea.py ideas of finding-solutions: three or four idea-scout agents, started together, none sees the ideas of the others. Joined, crossed, three to five different principles kept", 0, "run", fresh),
+    (CONCEPT, "own", "risk", "idea.py risk of finding-solutions: the one fact that could kill each kept idea, answered by the smallest try, before anything gets a nice shape", 0, "run", fresh),
+    (CONCEPT, "own", "optimum", "sweep.py of finding-solutions: the best sizes of every kept concept with the same formulas, checked once against a real product. What holds each one back? sweep.png looked at", 0, "run", fresh),
     (CONCEPT, "own", "flows", "Force, motion and hand drawn before any shape, principles.md applied", 0, "", None),
-    (CONCEPT, "own", "weak-place", "BEFORE the first model of the favourite: moment at every corner and end, the place that gives way first with its share of the give (calc.py path, closed loops with a quick proof.py), and how the shape stiffens this place from the start. Skip only if nothing carries", 0, "", None),
+    (CONCEPT, "own", "weak-place", "BEFORE the first model of the favourite: force, motion and hand drawn, principles.md applied, moment at every corner and end, the place that gives way first with its share of the give (calc.py path, closed loops with a quick proof.py), and how the shape stiffens this place from the start. Skip only if nothing carries", 0, "", None),
     (CONCEPT, "own", "options", "Two or three different ways to get the number better (path of the force, section, material, making), each alone on the same calculation, in one table with what it costs elsewhere", 0, "file", better),
     (CONCEPT, "own", "options", "Two or three really different principles, all in the given process if there is one, each feasible or out with a number, weighed by four or more criteria from function, handling, making and risk. The numbers are calculated for EACH of them with the same method and input, in one table, and each gets the same chance to be refined: its potential counts, not its first draft. One weaker number never throws a concept out, only a failed must. See choosing-concepts", 0, "file", None),
     (CONCEPT, "own", "form-idea", "Form idea of each concept in one sentence, one of them not the shape everybody builds. All in one picture at the same scale (pictures.py), looked at", 0, "file", seen),
     (CONCEPT, "own", "feasible", "Every must of every concept answered yes, no or unknown. Unknown points the choice depends on are tried out", 0, "", wide),
     (CONCEPT, "product", "weights", "ASK: criteria and weights agreed before the scores", 0, "", None),
     (CONCEPT, "own", "hands-on", "ASK: how it is held and moved, tried by the person for a minute in the air or on a dummy from cardboard in real size, for each way that is still open. Until then a rating of handling is an opinion and is called one", 0, "", by_hand),
-    (CONCEPT, "own", "evaluation", "concepts.py write without open lines, CONCEPTS.md shown, tipping points looked at, strengths of the others taken over where it goes", 0, "file", wide),
+    (CONCEPT, "own", "evaluation", "concepts.py write without open lines, every must answered with a number, every concept at its best sizes, CONCEPTS.md shown, tipping points looked at, strengths of the others taken over where it goes", 0, "file", wide),
     (CONCEPT, "try", "process", "Process given by the person, or chosen with reason because it was open. Its limits looked up, its rules named that shape this part", 0, "", None),
     (CONCEPT, "product", "material", "Material with condition and value used, neighbours checked", 0, "", None),
     (CONCEPT, "product", "attack", "Own design attacked with all questions of principles.md, what changed", 0, "", None),
     (CONCEPT, "product", "calculation", "Load, deflection, tipping calculated on the concept", 0, "", None),
     (CONCEPT, "own", "proof", "Bending and tipping as a picture (proof.py of calculating-parts), improved in one or two rounds inside the chosen process, one change per round, all side by side. Other materials only as a marked comparison. Skip only if nothing carries and nothing stands loose", 0, "file", None),
     (CONCEPT, "own", "targets-concept", "targets.py check --stage concept: the chosen concept meets every target on paper. Missed? Change the concept, not the target", 0, "run", None),
+    (CONCEPT, "own", "review", "review.py check of finding-solutions: three design-judge agents as user, engineer and product designer saw only brief and pictures. Every stop solved by changing the design, and they looked again", 0, "run", fresh),
+    (CONCEPT, "own", "better", "idea.py better of finding-solutions: every target met, and better than the best product on the one that matters most. Not better? Another round, or say honestly: buy that one", 0, "run", fresh),
     (CONCEPT, "own", "order", "Rough assembly order, joints and tool access", 0, "", many),
     (CONCEPT, "own", "yes", "ASK: the person said yes to the concept, in which words. Or: not approved, because nobody could answer", 0, "", None),
     (DESIGN, "own", "directions", "Two or three design directions on the approved concept, different in character, in one photo-like picture with the thing in use, seen from the front, back and side (studio.py), judged with the seven questions of appearance.md. Weakest view named, and what was changed there", 0, "file", seen),
@@ -107,8 +117,9 @@ POINTS = [
     (FINISH, "own", "fits", "Each fit with its gap, worst case, stop in every direction", 1, "", None),
     (FINISH, "own", "assembly", "assembly_check.py on all parts", 1, "run", many),
     (FINISH, "product", "hand", "Fingers, screwdriver and the thing itself reach their place, tried with bodies", 1, "", None),
-    (FINISH, "own", "picture", "Picture with several views, one in use, close-ups of the ends and corners (studio.py --quick), looked at", 1, "file", None),
-    (FINISH, "own", "as-designed", "Finished model in the same views as the chosen design, the weakest one and the back included (studio.py), differences named", 1, "file", seen),
+    (FINISH, "own", "picture", "Picture with several views, one in use, close-ups of the ends and corners (studio.py --quick), looked at", 1, "file", lambda o: not seen(o) or better(o)),
+    (FINISH, "own", "as-designed", "Finished model in the same views as the chosen design, the weakest one, the back and one in use included (studio.py), differences named", 1, "file", seen),
+    (FINISH, "own", "review-final", "review.py check --stage final of finding-solutions: the same three judges on pictures of the finished model", 1, "run", hard_new),
     (FINISH, "own", "size-picture", "How big is it: width, depth, height beside something known (size_card.py of documenting-designs), shown with the concept and at the end", 1, "file", printed),
     (FINISH, "own", "drawing", "Workshop drawing (drawing.py of documenting-designs): material, tolerances with a reason, cuts, flat pattern. Every page read as a stranger. DRAFT until a person has read it", 1, "file", shop),
     (FINISH, "product", "guide", "Assembly and mounting guide in pictures, one step per picture", 1, "file", None),
@@ -217,7 +228,7 @@ def scope(o):
     return "own", "one piece for the person"
 
 
-GETS = {"targets": "targets with results", "evaluation": "comparison of the concepts", "directions": "design directions", "proof": "proof picture", "size-picture": "size picture", "drawing": "workshop drawing", "exploded": "exploded view",
+GETS = {"market": "market comparison", "review": "verdict of three independent judges", "targets": "targets with results", "evaluation": "comparison of the concepts", "directions": "design directions", "proof": "proof picture", "size-picture": "size picture", "drawing": "workshop drawing", "exploded": "exploded view",
         "guide": "assembly steps", "gain": "before and after", "dossier": "dossier with cost", "product-pictures": "product pictures", "overview": "overview with cover, targets, comparison and construction", "page": "interactive product page in 3D"}
 
 
@@ -227,7 +238,7 @@ def points(o):
     own = [(CONCEPT if n in ("why-printed", "nine") else BUILD, "own", n, t, n not in ("why-printed", "nine"), "", None) for n, t in PROCESS[o["process"]]]
     for stage in STAGES:
         for g, level, n, t, bound, proof, when in POINTS + own:
-            if goal(o) == "study" and (g not in (NEED, CONCEPT) and n != "overview" or n == "order") or better(o) and n in NOT_BETTER:
+            if goal(o) == "study" and (g not in (NEED, CONCEPT) and n != "overview" or n == "order") or better(o) and n in NOT_BETTER or fresh(o) and n in IN_IDEA:
                 continue
             if g == stage and LEVELS.index(level) <= rank and n not in found and (when is None or when(o)):
                 found[n] = dict(stage=g, id=n, text=t, model=bool(bound), needs=proof)

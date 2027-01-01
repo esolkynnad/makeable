@@ -29,6 +29,13 @@ It is rarely more shape. It is fewer things, each one resolved. Work through thi
 
 Take one of these as far as it goes instead of all of them a little. Which one it is depends on the thing, so do not repeat the same black shell with a coloured line on every part.
 
+**How would they build it?** Four questions before the shape is fixed. Take over the way of thinking, not the look:
+
+- SpaceX: which part, edge or line can go without loss?
+- Tesla: which neighbours become one body, and where does one surface run through instead of three?
+- DJI: how does it look folded, closed, put away? That state is designed too, not left over.
+- Apple: which single detail does the hand meet first, and is it perfect? Is everything else quiet?
+
 **Judge before the person sees it.** Look at the picture small, then at the close-up:
 
 1. Can the idea be named without explanation?

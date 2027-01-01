@@ -12,6 +12,7 @@
 group: function (how well it does its job), handling (how it is held, reached, turned, read), safety, making (mass, time, cost), life.
 Each target needs min or max (both for a range), a unit, a source (the person, an existing product, a standard, a measurement, or "assumed: ..." if nobody said it) and how it is worked out.
 in_use = how a person holds and uses it, in one or two sentences. Nobody touches it in use? Then "no_hands": "why". Then no target for handling is needed.
+lead = the target that matters most to the person. It leads the search for the best sizes and the comparison with products.
 A frozen target moves only with a line in "changed": {"id": "T1", "why": "..."}. Say that in the answer."""
 import argparse, json, pathlib, re, sys
 
@@ -20,7 +21,7 @@ GROUPS = ("function", "handling", "safety", "making", "life")
 PAIRS = [(r"m[3³]/h|l/min|l/s|m[3³]/s", r"m/s|pa|bar|mbar|hpa", "a flow says little without speed or pressure"), (r"rpm|1/min|u/min|min-1", r"nm|ncm|n|w", "a speed of turning says little without torque, force or power")]
 LENGTH = r"mm|cm|m|l|cm[3³]"
 EXAMPLE = {
-    "title": "Name of the thing", "in_use": "Who holds it how, which hand does what, in which posture, for how long, where does the result have to arrive", "no_hands": "",
+    "title": "Name of the thing", "in_use": "Who holds it how, which hand does what, in which posture, for how long, where does the result have to arrive", "no_hands": "", "lead": "T1",
     "targets": [{"id": "T1", "group": "function", "what": "What it is made for, as a number at the place where it counts", "min": 50, "max": None, "unit": "N", "source": "the person: 'holds my coat', 2 kg with factor 2.5", "how": "calc.py beam", "values": {}},
                 {"id": "T2", "group": "handling", "what": "Force to use it", "min": None, "max": 10, "unit": "N", "source": "ergonomics.md", "how": "lever by hand, friction 0.3", "values": {}},
                 {"id": "T3", "group": "making", "what": "Mass", "min": None, "max": 120, "unit": "g", "source": "like the bought one", "how": "volume x density", "values": {}},
@@ -45,6 +46,8 @@ def faults(d):
         out += [f"{name}: {k} is missing" for k in ("unit", "source", "how") if not t.get(k)]
     if len(d["targets"]) < 3:
         out.append(f"{len(d['targets'])} targets. At least three: what it is made for, how it is used, what it may weigh or cost")
+    if d.get("lead") and d["lead"] not in {t.get("id") for t in d["targets"]}:
+        out.append(f"lead is {d['lead']}, but there is no such target")
     if "function" not in seen:
         out.append("no target for the function. What is the thing made for, in numbers?")
     if not d.get("no_hands"):

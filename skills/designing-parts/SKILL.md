@@ -54,8 +54,8 @@ The level follows from facts, by a fixed rule in `checklist.py start`. Give it t
 | Sum | | What the person gets besides the part |
 |---|---|---|
 | 0 to 3 | simple | a few sentences, a picture, the proof |
-| 4 to 6, or `new` = 2 | medium | also a yes to the targets, concepts compared in numbers, the result as a product page (`page.py` of `makeable:documenting-designs`), or as an overview if nobody will ever see the part |
-| 7 to 10 | hard | also product pictures in photo quality |
+| 4 to 6, or `new` = 2 | medium | also the **idea phase** of `makeable:finding-solutions` (best products, many ideas from separate agents, best sizes, three judges), a yes to the targets, concepts compared in numbers, the result as a product page (`page.py` of `makeable:documenting-designs`), or as an overview if nobody will ever see the part |
+| 7 to 10 | hard | also more ideas, product pictures in photo quality, and the finished model goes before the judges again |
 
 The number of parts is not in there. A gear pair with two parts is harder than a shelf with twelve. Say the sum and the two ratings that count most. It turns out harder on the way: `checklist.py rate` again. An improvement or a study always ends with an overview.
 
@@ -123,6 +123,12 @@ Start the list in the folder of the part. It is a working file: at level own it 
 6. Decisions go into `DECISIONS.md` while you make them, from level product on: `references/decisions.md`.
 7. When a trial worked and the person wants to go on with it, propose the next level.
 
+## The right solution first
+
+A well-made wrong thing is the most expensive result. From medium difficulty on, and for every study, load `makeable:finding-solutions` now and follow it. It fills the points wish, market, ideas, risk, optimum, review and better. Its order with the rest:
+wish, market, targets, yes to the targets, ideas, dangerous question, best sizes, comparison, rough model, proof, judges, yes of the person. Simple jobs skip it: two or three concepts and a look at what exists are enough.
+It costs time and agents. Say so in the first message in one sentence. The person may shorten it, then `skip` with their words.
+
 ## Targets first, then the design
 
 Like a test that is written before the code. Most targets are obvious once you ask: what is it made for, and how would the person notice that it is bad at it?
@@ -132,7 +138,7 @@ Like a test that is written before the code. Most targets are obvious once you a
 3. **What it may cost:** size, mass, effort, time, money. And safety, if something can go wrong. Is the person the motor? Then benefit against effort comes first, see "When the person is the motor" in `references/ergonomics.md`.
 4. **Where does the number come from?** The words of the person ("a clear breeze" is a speed you can look up), a good product that exists, a standard, a measurement. Aim at least at the good product, not at what comes easily.
 5. **Ask which target matters most,** and show which numbers you only assumed. A limit from a standard is what a body can bear, not what it likes. Do this before the concepts, in three or four plain sentences.
-6. `targets.py new`, fill in, `check`. From then on they are frozen: all concepts are measured against them, then the finished model. A missed target means another round of design. A target moves only with a reason that the person gets to see.
+6. `targets.py new`, fill in, `check`. `"lead"` names the target that matters most. From then on they are frozen: all concepts are measured against them, then the finished model. A missed target means another round of design. A target moves only with a reason that the person gets to see.
 
 ```
 uv run "${CLAUDE_SKILL_DIR}/scripts/targets.py" new
@@ -150,7 +156,7 @@ Goal: the person can decide in two minutes whether function, use and basic form 
    you cannot measure, look up or safely assume. State every assumption with its number.
 3. **Draw the flows before any shape**: force, motion, the hand, whatever goes through the part. For the force: how large is the moment at each corner and end, and **which place gives way first**? Read `references/principles.md` now, every time, also if it looks familiar:
    answering its questions for this part is the step, not knowing them.
-4. **Look at how existing products solve it** before choosing a form. Then write down the shape everybody would build (for a stand: post on a plate). It may stay as concept A, to measure the others against. At least one other concept has **another idea**:
+4. **Look at how existing products solve it** before choosing a form (medium and hard: done in the idea phase, the kept ideas are the concepts). Then write down the shape everybody would build (for a stand: post on a plate). It may stay as concept A, to measure the others against. At least one other concept has **another idea**:
    another path of the force, one continuous line instead of parts stuck together, one part that does two jobs, or a part left out.
    People will see it: read `references/appearance.md` now, and give every concept its form idea in one sentence. No sentence, no concept. Its edge plan comes in the build.
 5. **Compare really different principles with `makeable:choosing-concepts`**: first feasible or not, then weighed by criteria the person agrees with, then how sure the result is. With a given process all of them use this process.
@@ -231,6 +237,7 @@ A new wish about function during the build goes back to the concept. A wish abou
 | Thought | What is true |
 |---|---|
 | "The target was too strict, I lower it" | Then the design failed and nobody hears about it. Change the design, or say it |
+| "The checks pass, so it is the best solution" | They check how it is built, not whether it is the right thing. Is it better than what one can buy? |
 | "The request is clear, I can model it right away" | You know the shape they named, not how they use it |
 | "I will polish the concept a bit so it looks better" | Polish hides open questions and gets thrown away. Looks have their own stage |
 | "It is only a holder, it need not look good" | It stands in the open every day. People see it more often than they use it |

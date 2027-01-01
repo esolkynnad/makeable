@@ -23,6 +23,7 @@ Same task, same model, one run each. With makeable: about 220 g lighter, three t
 | Skill | Does |
 |---|---|
 | `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. What people see gets a design stage of its own: two or three directions as photo-like pictures, and you choose. Then builds the real part from nothing, refines it and records its decisions |
+| `finding-solutions` | The idea phase for harder jobs. Finds the wish behind the words, searches the best products and what buyers hate about them, lets three or four agents look for ideas apart from each other, answers the question that could kill an idea first, calculates the best sizes of every concept, and has the result judged by three agents who did not design it |
 | `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks and simulations of bending, milling, demoulding and freezing |
 | `choosing-concepts` | Finds different principles, sorts out what is not feasible, weighs the rest and says how sure the result is |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
@@ -33,7 +34,7 @@ Same task, same model, one run each. With makeable: about 220 g lighter, three t
 | `documenting-designs` | An overview on two to four pages with a cover, targets, comparison, exploded view and what is open. Requirements with proof, part sheets, parts list, cost per quantity, assembly time, aids and templates, an assembly guide in pictures. A size picture for prints, a workshop drawing for parts a shop makes |
 | `building-in-teams` | For assemblies with several modules: one contract with fixed interfaces, one builder per module, a different agent as checker |
 
-The plugin also brings two agents. `module-builder` builds one module to the contract. `module-checker` measures work that somebody else built and changes nothing.
+The plugin also brings four agents. `idea-scout` looks for ideas from one direction and does not see those of the others. `design-judge` judges as user, engineer or product designer, from the task and the pictures only. `module-builder` builds one module to the contract. `module-checker` measures work that somebody else built and changes nothing.
 
 ## Install
 
@@ -53,10 +54,10 @@ uv run skills/designing-parts/scripts/checklist.py start --process mould --rate 
 uv run skills/designing-parts/scripts/checklist.py next
 ```
 
-Two questions decide how much process there is. Who gets it: a trial, one piece for yourself, something other people use, or a series. And how hard is it: five ratings for function, novelty, use by hand, fits and looks. Hard jobs get concepts compared in numbers, product pictures and an interactive product page: the real model in 3D that turns, comes apart while you scroll and names each part you touch. The number of parts does not count. `--goal improve` makes an existing part better and ends with before and after, `--goal study` ends with a recommendation and builds nothing.
+Two questions decide how much process there is. Who gets it: a trial, one piece for yourself, something other people use, or a series. And how hard is it: five ratings for function, novelty, use by hand, fits and looks. Harder jobs begin with the idea phase: the best products one can buy, many ideas, best sizes, three judges. The goal is to beat the best product on the target that matters most, or to say honestly that you should buy it. They get concepts compared in numbers, product pictures and an interactive product page: the real model in 3D that turns, comes apart while you scroll and names each part you touch. The number of parts does not count. `--goal improve` makes an existing part better and ends with before and after, `--goal study` ends with a recommendation and builds nothing.
 First come the targets, like a test that is written before the code: what the thing is made for in numbers, how it is held and used, how big it may get. You hear which numbers are only assumed and say which one matters most. Then they are frozen, and every concept and the finished model is measured against them.
 
-The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 21 to 37, `product` 42 and more, `series` a few on top. `next` shows only the current stage, so you
+The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 21 to 43, `product` 42 and more, `series` a few on top. `next` shows only the current stage, so you
 are led through one step at a time. The state is kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
 again. In Claude Code two hooks make the list binding: the file of a new finished model is refused while no list covers its folder or while need, concept or design are open, and the session is sent back when it wants to stop with open points.
 They start with the skill `designing-parts`. Open points count only for lists of the running session, noted in `~/.makeable/open` for 30 days. So a last small beauty change cannot slip past the checks. Without a list, only a model file that exists already may be repaired. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
@@ -120,6 +121,10 @@ uv run tests/test_checklist.py
 uv run tests/test_gate.py
 uv run tests/test_targets.py
 uv run tests/test_concepts.py
+uv run tests/test_idea.py
+uv run tests/test_sweep.py
+uv run tests/test_review.py
+uv run tests/test_page.py
 uv run tests/test_simulate_bending.py
 uv run tests/test_simulate_milling.py
 uv run tests/test_simulate_moulding.py
