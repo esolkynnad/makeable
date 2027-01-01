@@ -37,10 +37,11 @@ Search the web. From memory is not searched. General words only, nothing about t
 
 One head finds one family of ideas, and each idea pulls the next one towards it. So several heads search apart.
 
-1. Start the agents `makeable:idea-scout` at the same time in one message: **three at medium, four at hard**. Each gets wish, targets, complaints, the given process and **one** way of looking. Not your own ideas, and not what the others look for:
+1. Start the agents `makeable:idea-scout` at the same time in one message: **three at medium (`never done`, `physics` and the one that fits best), all five at hard**. Each gets wish, targets, complaints, the given process and **one** way of looking. Not your own ideas, and not what the others look for:
 
 | Head | Looks at it like this |
 |---|---|
+| `never done` | which belief do all products share? How far is the best one from what physics allows? Build it as if the belief were wrong |
 | `physics` | what really happens: which effect does the work, what is lost where, which effect would need less? |
 | `elsewhere` | who has solved this in nature, sport, medicine, kitchen, old machines? Carry it over |
 | `leave out` | what if this part, this step or the whole device were not there? One part that does the work of three |
@@ -49,16 +50,16 @@ One head finds one family of ideas, and each idea pulls the next one towards it.
 2. No agents here? Go through the heads one after the other, write each list down before you begin the next, and say so.
 3. Collect all ideas, twelve at hard, eight at medium. Join what is the same. Then **cross them**: the strong point of one in the body of another is often the best idea of all. It gets its own line, `from` = `crossed`.
 4. Keep three to five with different principles. Among them the boldest one that no law of nature forbids. Each that goes gets its reason.
-5. **How would they build it?** Put the four questions to the kept ideas and write into `makers` what changes. Take over the way of thinking, never the look: no copied shapes, colours or logos.
+5. **How would they build it?** Read `references/four-makers.md`, put the kept ideas through all four ways of thinking and write the answers into `makers`. Take over the thinking, never the look.
 
-| Maker | Asks | Typical result |
+| Maker | Way of thinking | Has to answer |
 |---|---|---|
-| SpaceX | Which requirement is wrong, which part can go? Delete first, then simplify, only then make it faster or finer | half the parts, one test piece today instead of a perfect plan |
-| Tesla | Which five parts become one? How is it made a thousand times without a hand? | one body with the functions built in, few screws, one direction of assembly |
-| DJI | How small is it in the bag, and how is it ready in two seconds? | folds into a form of its own, parts protect each other, every gram has a reason |
-| Apple | What is the one thing it does, and how does it feel at the first touch? | one calm form, no visible technology, a sound or click that says "done" |
+| SpaceX | Solve it as nobody has solved it. Break the belief a whole industry shares, then delete, then simplify | belief, limit of physics, what breaks it |
+| Tesla | Efficiency, and a shape that is its result. Few parts, little loss, one calm line | largest loss, what is left of it |
+| DJI | What nobody thought an ordinary person could hold: the performance of the big ones, small, and a joy to fold, click and carry | leap in performance, feel in the hand |
+| Apple | So simple that nobody explains it, and the hand comes first | one gesture, place for the hand, what is not there |
 
-They disagree? Good: the person's most important target decides. An answer that changes nothing needs its reason.
+The answers change the ideas or make a new one (`from` = the maker). Changed nothing at all? Then it was filled in, not thought through. Choose which of the four leads this product; the others check.
 
 ## 4. The dangerous question first
 

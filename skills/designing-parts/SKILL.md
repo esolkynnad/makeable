@@ -195,10 +195,10 @@ The concept is settled: principle, size, how it is used. Now it gets the look of
 
 1. **Freeze** what the design must not touch: interfaces, load path, use, limits of the process.
 2. Read "What makes it look premium" in `references/appearance.md`. Write down where it stands, what stands next to it, and which lines, radii and colours the thing it belongs to already has.
-3. **Two or three design directions on the same concept.** They differ in character (calm shell, folded sheet, fine lines), not in the size of a radius. Each gets a name, one sentence, surface and colour, how the joints run, and the one detail people remember.
+3. **Two or three design directions on the same concept.** They differ in character, not in the size of a radius: take two or three of the **four characters** in `references/appearance.md` (bold and bare, lean and flowing, dense and precise, calm and obvious). Each gets a name, one sentence, surface and colour, how the joints run, and the one detail people remember.
    Model the visible faces properly: outline, joints, colour breaks, base. Hidden inside may stay rough.
 4. **Pictures like photos,** the same view, light and thing in use for every direction: `uv run "${CLAUDE_SKILL_DIR}/scripts/studio.py" scene.json --quick`, about two seconds a picture. Look, improve, look again: that is what it is for. Once you are happy and Blender is there, leave out `--quick` for the picture the person decides on: real light, and printed layers are shown. Without Blender the quick picture is good enough to decide, then say in words that a print shows its layers. If Sculta is missing, the script says how to get it. Ask before you install it. The colour is one the person has or can buy. Always one view from the eye height of the user, one from behind, one close-up of the hardest place.
-5. **Judge them yourself first** with the list at the end of that section. What fails gets changed or thrown out. Never show three just to have three.
+5. **Judge them yourself first** with the list at the end of that section, and with "Which year is it from?". What fails gets changed or thrown out. Never show three just to have three.
 6. Check that each one can still be made, and run `proof.py` for the one you recommend: a slimmer look changes bending and tipping. A premium look that needs supports on the visible side is not finished.
 7. **Show the picture, recommend one, say why, and stop for the yes.** At level own two directions are enough. Mixing is welcome ("the shell of A with the line of C"): show the mix again.
 

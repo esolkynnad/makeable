@@ -23,7 +23,7 @@ Same task, same model, one run each. With makeable: about 220 g lighter, three t
 | Skill | Does |
 |---|---|
 | `designing-parts` | Draws the forces first, compares principles, attacks its own design with 21 questions every engineer knows, shows a concept card and stops until you agree. What people see gets a design stage of its own: two or three directions as photo-like pictures, and you choose. Then builds the real part from nothing, refines it and records its decisions |
-| `finding-solutions` | The idea phase for harder jobs. Finds the wish behind the words, searches the best products and what buyers hate about them, lets three or four agents look for ideas apart from each other, answers the question that could kill an idea first, calculates the best sizes of every concept, and has the result judged by three agents who did not design it |
+| `finding-solutions` | The idea phase for harder jobs. Finds the wish behind the words, searches the best products and what buyers hate about them, lets three to five agents look for ideas apart from each other, answers the question that could kill an idea first, asks how SpaceX, Tesla, DJI and Apple would think about it, calculates the best sizes of every concept, and has the result judged by three agents who did not design it |
 | `designing-for-process` | Chooses the manufacturing process with the shape. Rules for 15 groups of processes from sheet metal to composites, with measured checks and simulations of bending, milling, demoulding and freezing |
 | `choosing-concepts` | Finds different principles, sorts out what is not feasible, weighs the rest and says how sure the result is |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |

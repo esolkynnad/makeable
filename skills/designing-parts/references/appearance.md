@@ -29,12 +29,27 @@ It is rarely more shape. It is fewer things, each one resolved. Work through thi
 
 Take one of these as far as it goes instead of all of them a little. Which one it is depends on the thing, so do not repeat the same black shell with a coloured line on every part.
 
-**How would they build it?** Four questions before the shape is fixed. Take over the way of thinking, not the look:
+**Four characters.** The design directions differ in the way of thinking behind them, not in a radius. Take two or three, never copy a product, a colour or a logo. More on each in `references/four-makers.md` of `makeable:finding-solutions`.
 
-- SpaceX: which part, edge or line can go without loss?
-- Tesla: which neighbours become one body, and where does one surface run through instead of three?
-- DJI: how does it look folded, closed, put away? That state is designed too, not left over.
-- Apple: which single detail does the hand meet first, and is it perfect? Is everything else quiet?
+| Way of | Character | What does it in the shape |
+|---|---|---|
+| SpaceX | bold, bare, nothing to hide | the one thing nobody has dared is the largest thing one sees. No cover over it, no trim |
+| Tesla | lean, one line from end to end | surfaces follow what flows through them, neighbours become one body, the height falls where nothing is needed |
+| DJI | dense, tense, precise | parts nest, folded it is a form of its own, narrow even joints, mechanics worth seeing, small dark details where something works |
+| Apple | calm, obvious, made for the hand | one body, one gesture, the grip is the shape itself. No screw, no arrow, no label |
+
+**Which year is it from?** Cover the name and guess. A new thing that looks forty years old has one of these signs, and none of them comes from the function:
+
+| Sign | Instead |
+|---|---|
+| Geometric basics put together: disc on a stick, box on a cylinder, a handle stuck on below | one outline in which head and handle are the same line |
+| Each function has its own bump, and the bumps are equally loud | one large calm body, the rest lies inside or in its line |
+| Bar grating over an opening | a field of openings that follows the flow or the outline, or openings only at the edge, in shadow |
+| Cranks, knobs, screws and arrows stand on the visible face | let in, folded in, or part of the outline |
+| Beige or light grey with an orange or brown accent, the same medium gloss everywhere | one decided colour or material, a second one only where the hand is |
+| Thick everywhere, the same fillet on every edge | thin where it ends, full where it carries, the edge plan below |
+
+Put your picture beside the three best-looking things of this kind and of its neighbourhood **that are sold today**, same size and same light. Does yours look like their successor or like their grandfather? The second means a new direction, not another colour.
 
 **Judge before the person sees it.** Look at the picture small, then at the close-up:
 

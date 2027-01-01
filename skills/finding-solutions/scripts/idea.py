@@ -15,14 +15,18 @@ Each command ends with exit code 1 while something is open. Products: "values": 
 targets.json names the target that matters most as "lead": "T1". An idea solves one of the complaints or a part of the wish, "from" is the head it came from (scout or yourself)."""
 import argparse, json, pathlib, re, sys
 
-MAKERS = ("SpaceX", "Tesla", "DJI", "Apple")
+MAKERS = {                                                          # four ways of thinking, references/four-makers.md. "#" = wants a number
+    "SpaceX": {"belief": "what all products share so much that nobody writes it down", "limit": "# what physics allows on the target that matters most, against the best product", "break": "what one would build if the belief were wrong, and in which idea"},
+    "Tesla": {"loss": "# where force, energy, mass, time or money is lost, the largest entry", "saved": "# what changes in which idea, and what is left of this loss"},
+    "DJI": {"leap": "# which performance, only known from large, expensive or professional things, comes into this size", "feel": "the first minute in the hand: weight, hinge, click, no play, and what in the construction does it"},
+    "Apple": {"gesture": "# the use in one movement: steps before and after", "hand": "where palm, thumb and finger land by themselves, and what leads them there", "gone": "what everybody else shows that is not there here"}}
 FILE, TARGETS = pathlib.Path("idea.json"), pathlib.Path("targets.json")
 EXAMPLE = {
     "wish": {"said": "the words of the person", "situation": "who, where, when, with what in the other hand", "want": "When ..., I want to ..., so that ... (no solution in it)", "today": "what they do today instead, and what is bad about it", "asked": "the one question asked, and the answer. Or: nobody could answer"},
     "market": [{"name": "Product", "link": "https://", "principle": "how it works in a few words", "price": "20 EUR", "good": "what it does really well", "complaints": [{"text": "what buyers say is bad", "link": "https://"}], "values": {}}],
     "searched": ["the words searched for, also in other fields that have the same problem"],
     "ideas": [{"id": "A", "name": "Name", "from": "scout physics", "principle": "what moves, carries or works, in two or three words", "idea": "one sentence", "solves": "which complaint or wish", "keep": True, "why": "why it stays or goes"}],
-    "makers": {m: "what this maker would change in which kept idea, or why nothing" for m in MAKERS},
+    "makers": {m: dict(q) for m, q in MAKERS.items()},
     "use": [{"step": "what happens, from taking it out to putting it away", "hands": "what does each hand do, and what holds against it", "way": "which way it moves, seen from where, and what that does to the thing", "seconds": 2}],
     "risks": [{"idea": "A", "question": "what could kill it", "try": "the smallest try: a calculation, a simulation, a paper model", "answer": "what came out, with a number", "result": "holds"}]}
 blank = lambda v, old: not v or v == old
@@ -76,10 +80,16 @@ def ideas(d, least):
         out.append(f"{len(kept)} ideas kept. Three to five go on")
     elif len({same(i.get("principle")) for i in kept}) < 3:
         out.append("the kept ideas share their principle. Keep at least three different ones")
-    for m in MAKERS:
-        said = d.get("makers", {}).get(m, "")
-        if blank(said, EXAMPLE["makers"][m]) or words(said) < 6:
-            out.append(f"makers.{m}: how would they build it? Name the change in one of the kept ideas, or the reason why nothing changes")
+    if not any("never done" in str(i.get("from")).lower() for i in all_):
+        out.append("no idea from the head 'never done'. Somebody has to attack what all products take for granted")
+    for m, asks in MAKERS.items():
+        said = d.get("makers", {}).get(m)
+        for k, q in asks.items():
+            v = said.get(k, "") if isinstance(said, dict) else ""
+            if blank(v, q) or words(v) < 5:
+                out.append(f"makers.{m}.{k}: {q.lstrip('# ')}")
+            elif q[0] == "#" and not re.search(r"\d", v):
+                out.append(f"makers.{m}.{k}: no number in it")
     return out
 
 

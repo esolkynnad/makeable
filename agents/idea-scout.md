@@ -1,6 +1,6 @@
 ---
 name: idea-scout
-description: Searches for different solution principles for one design task, from one given way of looking, without seeing anybody else's ideas. Started by the lead of the finding-solutions skill, three or four at the same time.
+description: Searches for different solution principles for one design task, from one given way of looking, without seeing anybody else's ideas. Started by the lead of the finding-solutions skill, three to five at the same time.
 tools: Read, Glob, Grep, Bash, WebSearch, WebFetch
 ---
 

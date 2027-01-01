@@ -13,8 +13,8 @@ link = "https://example.org/a"
 product = lambda n, way, v: {"name": n, "link": link, "principle": way, "price": "20 EUR", "good": "quiet", "complaints": [{"text": "too heavy", "link": link}], "values": {"T1": [v, "data sheet"]}}
 GOOD = {"wish": {"said": "a fan", "situation": "on the train", "want": "When it is hot on the train, I want to cool down quietly, so that I can read", "today": "a newspaper", "asked": "nobody could answer"},
         "market": [product("A", "axial fan", 2), product("B", "axial fan", 2.5), product("C", "wet cloth", 1)], "searched": ["hand fan", "cooling vest", "camel nose"],
-        "ideas": [{"id": str(i), "name": f"N{i}", "from": f"scout {i % 3}", "principle": f"way {i % 5}", "idea": "moves air", "solves": "too heavy", "keep": i < 3, "why": "light"} for i in range(8)],
-        "makers": {m: "idea 1 loses the cover, one part less" for m in idea.MAKERS},
+        "ideas": [{"id": str(i), "name": f"N{i}", "from": ("scout physics", "scout never done", "crossed")[i % 3], "principle": f"way {i % 5}", "idea": "moves air", "solves": "too heavy", "keep": i < 3, "why": "light"} for i in range(8)],
+        "makers": {m: {k: "idea 1 loses the cover, 3 parts less" for k in q} for m, q in idea.MAKERS.items()},
         "risks": [{"idea": str(i), "question": "enough air?", "try": "fan law", "answer": "2.1 m/s", "result": "holds"} for i in range(3)]}
 
 
@@ -53,8 +53,10 @@ def test_deadly_question(d):
     d["risks"][1]["answer"] = "should work"
     d["risks"][2]["result"] = "fails"
     assert [x in " ".join(idea.risk(d)) for x in ("is open", "without a number", "failed at")] == [True] * 3
-    d["makers"] = {"Apple": "make it nice"}
-    assert sum("makers." in b for b in idea.ideas(d, 8)) == 4, "two words are no answer"
+    d["makers"]["Apple"]["hand"] = "make it nice"
+    d["makers"]["Tesla"]["loss"] = "the gears lose quite a lot of it"
+    said = [b for b in idea.ideas(d, 8) if "makers." in b]
+    assert len(said) == 2 and "Tesla.loss: no number" in said[0] and "Apple.hand" in said[1], said
     d["ideas"][3]["keep"] = True
     assert any("which question could kill it" in x for x in idea.risk(d))
 
