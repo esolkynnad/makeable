@@ -71,6 +71,12 @@ Heat: short way, large section, large surface at the end. Fluid: slow changes of
 Vibration: stiffen or move mass away from the frequency. Electricity: short loops, separate power from signal. When a design depends on one of these, collect its basic rules first, from a
 textbook or a good source, and treat them like the tables above.
 
+**Loose goods** (screws, grain, balls, parts that slide, roll or get sorted): intuition fails here, so simulate the flow with rigid bodies, for example MuJoCo, before the concept is shown. Use the real shapes, at least ten random
+mixes and different friction. Report how many go right, wrong **and** stay stuck. Three rules from a hand-cranked screw sorter: nubs that should carry the goods jam them, a shallow gap lets swinging parts through early, and a guide that pushes the heap towards the gap
+blocks it. Simulation and model must share one file of dimensions. Look at every guide from above and in section: a collision check finds overlaps, never a gap the goods escape through.
+A gap that sorts by the head must be wider than the thickest shank from its first stage on, also under the feed. Closed under the feed, everything stays lying there. So the feed gets a bin of its own for what is too small, and one set of gaps
+covers about a factor of two in size. After the clean build, measure the sliding surfaces against the simulated model. If they moved by more than the print tolerance, simulate again.
+
 ## When principles fight
 
 Safety, then function, then assembly and making, then use and looks, then cost. Say which principle lost and why. "It was easier to model" is not a reason.

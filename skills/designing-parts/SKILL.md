@@ -8,7 +8,7 @@ hooks:
         - type: command
           shell: bash
           timeout: 60
-          command: 'grep -qs ^early "${MAKEABLE_HOME:-$HOME/.makeable}/open/$CLAUDE_CODE_SESSION_ID"-* || exit 0; r="${CLAUDE_PLUGIN_ROOT}"; [ -d "$r/skills" ] && r="$r/skills/designing-parts"; exec uv run --no-project -q "$r/scripts/gate.py"'
+          command: 'e=$(cat); case "$e" in *build123d*|*cadquery*) ;; *) exit 0 ;; esac; r="${CLAUDE_PLUGIN_ROOT}"; [ -d "$r/skills" ] && r="$r/skills/designing-parts"; printf %s "$e" | uv run --no-project -q "$r/scripts/gate.py"'
   Stop:
     - hooks:
         - type: command
@@ -63,8 +63,8 @@ Direction still open: stop and wait for the answer. Direction known: do not wait
 
 ## Lead the person through, one stage after the other
 
-**First command after the level is chosen: `start`.** It shows the first stage only. Do its points, note each result, and the next stage appears. No CAD code for the finished part before need, concept and design are done: rough models for them go into the folders `concept/` and `directions/`.
-In Claude Code two hooks hold you to this: they refuse the finished model while an earlier stage is open, and they send you back when you want to stop with open points. Do the open points then, do not look for a way around them.
+**First command after the level is chosen, before the first model: `start`.** It shows the first stage only. Do its points, note each result, and the next stage appears. No CAD code for the finished part before need, concept and design are done: rough models for them go into the folders `concept/` and `directions/`.
+In Claude Code two hooks hold you to this: they refuse a new finished model without a list or while an earlier stage is open, and they send you back when you want to stop with open points. Do the open points then, do not look for a way around them.
 Something the person has to answer first: `checklist.py wait "the question"`, ask, stop. The list stays in the folder until nothing is open, it is the evidence of the work.
 
 ```
@@ -134,7 +134,7 @@ If nobody can answer (unattended run), write the card and your assumptions into 
 
 ## Design: only for parts people see
 
-The concept is settled: principle, size, how it is used. Now it gets the look of a product somebody would pay for. This is a stage of its own, because people judge function on a rough body and looks on a picture. Hidden parts, jigs and trials skip it.
+The concept is settled: principle, size, how it is used. Now it gets the look of a product somebody would pay for. This is a stage of its own, because people judge function on a rough body and looks on a picture. Hidden parts, jigs and trials skip it. In an assembly each visible part goes through it by name and later gets its own close-up: one nice picture of the whole hides the one bad part.
 
 1. **Freeze** what the design must not touch: interfaces, load path, use, limits of the process.
 2. Read "What makes it look premium" in `references/appearance.md`. Write down where it stands, what stands next to it, and which lines, radii and colours the thing it belongs to already has.
@@ -171,7 +171,7 @@ The chosen picture is the target of the build. At the end put the same view of t
 9. **Uncertain fit:** a small test piece with several sizes first, then the real part.
 10. **After it is made, ask** what fits, what jams and how it feels. Keep measured values with `workshop.py measured`, so the next part starts from them.
 
-**Say in the answer:** the two or three decisions that shaped the part and what nearly won, the best improvement still open, what is not checked.
+**Say in the answer:** the two or three decisions that shaped the part, each concept that lost with its reason and number, the best improvement still open, what is not checked.
 
 A new wish about function during the build goes back to the concept. A wish about the look of the whole goes back to the design, one about a single edge straight into the build.
 

@@ -37,6 +37,7 @@ Take one of these as far as it goes instead of all of them a little. Which one i
 4. What can go without being missed?
 5. Is there one detail that invites the hand or the eye? One, not three.
 6. Does it look the same when it is really made: layers, seam, orientation, tolerance of the joints?
+7. Which view is the weakest? Go round the thing: front, back, both sides, above. That view gets the next change, not the best one.
 
 ## Rules
 
@@ -47,7 +48,11 @@ Take one of these as far as it goes instead of all of them a little. Which one i
 5. Joints are intentional: the same width all round, on an edge or a colour change, or fully hidden.
 6. No visible screws. The part still comes apart.
 7. Openings, buttons and displays share axes, spacing and margins.
-8. Leave things out. One main colour, at most one accent, best where people operate it.
+8. Text sits in the middle of its band, with the same margin on both sides, at least half the letter height. Measure it on the letters, not on the baseline, and let the build stop when it gets less.
+9. Every visible part of an assembly gets the design stage, also the insert, hopper or lid that looks like mere function. One shell of one wall instead of plates joined where they happen to meet.
+10. No back side. A thing that is held, carried or walked around is seen from everywhere, and its user mostly sees the back. The part that holds the technology follows the same form idea and the same curves as the front.
+    A flat plate with a chamfer all round is a box, however good the front is: give its faces a slight crown, let its outline grow out of its neighbour, or make it small and calm enough to step back.
+11. Leave things out. One main colour, at most one accent, best where people operate it.
 
 ## Edge plan
 
@@ -75,4 +80,4 @@ What stays is even: the same edge has the same radius or chamfer along its whole
 
 ## Check
 
-Form idea recognisable? Outline calm when blurred? A screw, rib or accidental joint visible? Do openings line up? What can go?
+Form idea recognisable from every side? Outline calm when blurred? A screw, rib or accidental joint visible? Do openings line up? What can go?

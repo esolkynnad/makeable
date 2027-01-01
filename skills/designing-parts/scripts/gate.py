@@ -3,18 +3,23 @@
 # ///
 """Makes the checklist binding. The skill designing-parts starts this as a hook, with the event as JSON on standard input. Nobody calls it by hand.
 
-Before a file is written: no CAD model of the finished part while need, concept or design are open. Rough models carry concept or direction in the name of file or folder.
+Before a file is written: no new CAD model of the finished part without a list for its folder, and none while need, concept or design are open.
+Rough models carry concept or direction (or the German words) in the name of file or folder. A model file that exists already may be repaired without a list.
 Before the session stops: open points send it back to work, unless it waits for the person (checklist.py wait, or the next open point is an ASK).
 If a round changes nothing on list and model, the session may stop, so nobody is held forever, and a question in between gets a plain answer. A list belongs to the session that worked on it last."""
-import json, pathlib, re, sys
+import json, os, pathlib, re, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import checklist
 
 IMPORTS = re.compile(r"(?:^|[\"';])\s*(?:from|import)\s+(?:build123d|cadquery)\b", re.M)
 EXPORTS = re.compile(r"\bexport_(?:step|stl|brep)\b|\bexporters\b|\bexport(?:Step|Stl)\b|\bMesher\(")
-ROUGH = re.compile(r"(?:^|[\\/])(?:concept|direction)[^\\/]*[\\/]", re.I)
-WRITTEN = re.compile(r"(?:>\s*|\btee\s+|\bcd\s+|open\(\s*)[\"']?([^\s\"';&|)]+)")
+CAD_TOOL = re.compile(r"^\s*(?:from\s+cad\s+import\b.*\bmodel\b|import\s+cad\s*(?:$|[,;#]|as\b)|@(?:cad\.)?model\b)", re.M)      # text-to-cad: the file has no export, the tool does it later
+READS = re.compile(r"\bimport_(?:step|stl|brep)\b|\bimporters\b|\bimportStep\b")
+ROUGH = re.compile(r"(?:^|[\\/])(?:concept|direction|konzept|entw[uü]rf|richtung(?:en)?(?![a-z]))[^\\/]*[\\/]", re.I)
+PATH = r"""(?:"([^"]+)"|'([^']+)'|([^\s"';&|)]+))"""
+WRITTEN = re.compile(r"(?:>\s*|\btee\s+(?:-a\s+)?|\bcd\s+|open\(\s*|\b(?:Set-Content|Out-File)\s+(?:-(?:Literal|File)?Path\s+)?)" + PATH)
+MOVED = re.compile(r"\b(?:cd|Set-Location)\s+" + PATH)
 
 
 def lists(event):
@@ -25,26 +30,52 @@ def lists(event):
         yield f, pathlib.Path(kept["list"]), kept
 
 
+def refuse(reason):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}
+
+
+def script(command, here):
+    """The Python file a command writes, None if it cannot be told."""
+    path = lambda m: os.path.expanduser(re.sub(r"^/([a-z])/", r"\1:/", "".join(m.groups(""))) if os.name == "nt" else "".join(m.groups("")))     # Git Bash says /c/ for C:/
+    for m in WRITTEN.finditer(command):
+        if path(m).lower().endswith(".py"):
+            way = [path(c) for c in MOVED.finditer(command, 0, m.start())] + [path(m)]
+            return None if "$" in "".join(way) else here.joinpath(*way).resolve()
+
+
 def before_writing(event):
     given = event.get("tool_input", {})
     text = given.get("content") or given.get("command") or ""
-    if not (IMPORTS.search(text) and EXPORTS.search(text)):
+    if not (IMPORTS.search(text) and (EXPORTS.search(text) or CAD_TOOL.search(text))):
         return
     here = pathlib.Path(event.get("cwd", "."))
-    targets = [given["file_path"]] if given.get("file_path") else WRITTEN.findall(text)
+    targets = [given["file_path"]] if given.get("file_path") else ["".join(t) for t in WRITTEN.findall(text)]
     if any(ROUGH.search(t.rstrip("\\/") + "/") for t in targets) or ROUGH.search(str(here) + "/"):
         return
     place = (here / targets[0]).resolve() if given.get("file_path") else here.resolve()
+    file = place if given.get("file_path") else script(text, here)
+    covered = False
     for _, where, kept in lists(event):
         folder = where.parent
         if folder != place and folder not in place.parents and place not in folder.parents:
             continue
+        covered |= file is None or folder in file.parents
         left = checklist.still_open(kept["state"])
         if left and checklist.STAGES.index(left[0]["stage"]) < checklist.STAGES.index(checklist.BUILD):
             now = [i["id"] for i in left if i["stage"] == left[0]["stage"]]
             reason = (f"Too early for the finished model: the stage {left[0]['stage']} is open ({', '.join(now)}). Work on it first, see checklist.py next in {folder}. "
                       "Rough models for concepts go into the folder concept/, models for design directions into directions/. Both are allowed now.")
-            return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}
+            return refuse(reason)
+    if covered or file and file.exists() or not file and READS.search(text):    # the last one only converts or measures a part that is there
+        return
+    folder = file.parent if file else place
+    if any((p / checklist.STATE.name).exists() for p in (folder, folder.parent)):
+        return                                                          # begun in another session
+    return refuse(f"No checklist covers {folder.as_posix()}, so this new model of a finished part has to wait. Start the list in the folder of the part, this is one command:\n"
+                  f'mkdir -p "{folder.as_posix()}" && cd "{folder.as_posix()}" && uv run "{pathlib.Path(checklist.__file__).resolve().as_posix()}" start --level own --process fdm --visible\n'
+                  "--level try is enough for a quick trial, it has three points. own: one piece for the person. product: for others. --process fdm, sheet, mill, mould, cast, metal, other or open. "
+                  "An assembly: add --parts N with the number of parts. Leave out --visible if nobody sees it. Then checklist.py next.\n"
+                  "Rough models need no list: concepts go into the folder concept/, design directions into directions/.")
 
 
 def before_stopping(event):

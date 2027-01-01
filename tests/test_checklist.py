@@ -173,6 +173,18 @@ def test_only_visible_parts_get_a_design_stage(do):
     assert out.index("form-idea") < out.index("directions") < out.index("design-yes") < out.index("holes")
 
 
+def test_an_assembly_is_looked_at_part_by_part(do):
+    do("start", "--level", "own", "--process", "fdm", "--visible")
+    out = do("status")[1]
+    assert "every-part" not in out and "against turning" not in out and "Close-ups of every end" in out
+    do("start", "--level", "own", "--process", "fdm", "--visible", "--parts", "3", "--force")
+    out = do("status")[1]
+    assert out.index("every-part") < out.index("design-yes") and "ends* (--file): Each visible part alone and each joint open and closed" in out and "Close-ups of every end" not in out
+    assert "against turning" in out and out.count(" fits*") == 1 and out.count(" ends*") == 1, out
+    do("start", "--level", "own", "--process", "fdm", "--parts", "3", "--force")
+    assert "every-part" not in do("status")[1], "nobody sees it"
+
+
 def test_later_stages_wait(do):
     do("start", "--level", "own", "--process", "fdm")
     model(do, "#1=BOX;")

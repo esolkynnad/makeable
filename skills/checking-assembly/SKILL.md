@@ -22,12 +22,17 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/assembly_check.py" base.step lid.step screw_
 |---|---|---|
 | `overlap` | two parts occupy the same space | wrong gap or position. A thread or press fit belongs in the plan |
 | `floating` | a part touches nothing | forgotten bearing, spacer or support |
-| `order ... trapped` | no straight way in | split the housing, open one side, make one shoulder a separate ring |
+| `order ... trapped` | no way in, neither in one straight move nor in two | split the housing, open one side, make one shoulder a separate ring |
 | `tool` | the driver hits a part that is already there | turn the screw round, add an access hole, change the order |
-| `retention` | a finished part can still leave | add a stop, ring, screw or snap. Or give the reason under `held_by` |
+| `retention` | a finished part can still leave, or the part named in `held_by` stops it too late or not at all | add a stop, ring, screw or snap, bring the stop closer. Or give the reason under `held_by` |
+| `turning` | a rotor drags the part beside it along: nothing stops it, or a stop so shallow that the part climbs out | deeper foot or pocket, a second stop, or something that holds it down. It may turn along: `with` |
 
 `plan.json` holds only what geometry cannot show: screws and what they thread into, planned snap travel, flexible parts, pre-assembled groups, and what
 holds a part. `--help` shows every key. A plan entry is a claim about the real object. Never add one only to silence a line.
+`ignore` is for cables, foam and other soft things. A nut, screw or bearing is never ignored: a part left out is not checked, the last line names it, and so does your answer.
+A nut belongs to the group its screw closes, otherwise it looks as if it had to go in afterwards.
+A `held_by` entry is a claim, and the script measures it: "crank above it" is worth nothing if the hopper is out of its pocket before the crank stops it.
+**Something turns in use?** Name it under `rotors`, with its axis. Every part within 2 mm of it is then turned as well, to see what stops it and how deep.
 
 **Read the order, not only the OK.** If it starts with a shaft or a pin instead of the part that stands on the bench, something can only go in before the housing exists.
 Either that is a sub-assembly, such as a rod with its cross pin or a tray with its inserts. Then name it under `groups` and run again. Or it is a design fault.
@@ -45,8 +50,8 @@ If `uv` is missing: `python -m pip install numpy scipy trimesh networkx manifold
 4. **Hands:** 25 mm beside a small part held with two fingers, 45 mm around a part held in the fist.
 5. **Wrong way round:** can a part go in rotated or flipped? Make it impossible or irrelevant.
 6. **Lead-in:** every joint has a chamfer, and parts centre themselves before they clamp or snap.
-7. **Turning or two-step insertion** (bayonet, tilt and slide) is reported as trapped. Describe the path and check the tightest position.
-   The script also misses parts that can lift or rattle without leaving completely. Check the play in every direction.
+7. **Turning or tilting while inserting** (bayonet, tilt and slide) and more than two moves are reported as trapped. In, then sideways into a slot, is found. Describe the path and check the tightest position.
+   The script measures play only for parts whose `held_by` names another part. Check the others in every direction, and whether the part that stops a turning one is held itself.
 8. **Taking apart:** wear parts come out without breaking anything.
 
 ## 3. Write it down

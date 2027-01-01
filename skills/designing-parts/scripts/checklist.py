@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 14 to 20, a product about 30.
+"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 14 to 27, a product 32 and more.
 
   uv run checklist.py start --level own --process fdm --visible [--parts 3] [--model part.step | folder with all parts]
   uv run checklist.py next                                 the current stage only: what is open now, and whether the person has to be asked
@@ -27,8 +27,9 @@ STATE = pathlib.Path("checklist.json")
 LEVELS = ["try", "own", "product", "series"]
 NEED, CONCEPT, DESIGN, BUILD, REFINE, MAKE, FINISH, AFTER = STAGES = ["Need", "Concept", "Design", "Build", "Refine", "Make", "Finish", "After making"]
 many, seen = lambda o: o["parts"] > 1, lambda o: o["visible"]
+many_seen = lambda o: many(o) and seen(o)
 printed, shop = lambda o: o["process"] == "fdm", lambda o: o["process"] not in ("fdm", "open")
-# stage, from which level, id, text, bound to the model, proof ("" words, "run" a command, "file" a picture or document), condition
+# stage, from which level, id, text, bound to the model, proof ("" words, "run" a command, "file" a picture or document), condition. Of two points with one id the first that fits counts
 POINTS = [
     (NEED, "try", "aim", "What it shall do or show, and how we see that it works", 0, "", None),
     (NEED, "own", "requirements", "Mating sizes measured, not guessed (measuring.md), loads with worst case, temperature, surroundings, quantity, machine and material at hand (workshop.py). Assumptions with number", 0, "", None),
@@ -36,7 +37,7 @@ POINTS = [
     (CONCEPT, "product", "use", "Steps of use written down, with what can fall, tip or jam", 0, "", None),
     (CONCEPT, "own", "flows", "Force, motion and hand drawn before any shape, principles.md applied", 0, "", None),
     (CONCEPT, "own", "weak-place", "BEFORE the first model of the favourite: moment at every corner and end, the place that gives way first with its share of the give (calc.py path, closed loops with a quick proof.py), and how the shape stiffens this place from the start. Skip only if nothing carries", 0, "", None),
-    (CONCEPT, "own", "options", "Two or three really different principles, all in the given process if there is one, each feasible or out with a number, weighed by a few criteria. See choosing-concepts", 0, "", None),
+    (CONCEPT, "own", "options", "Two or three really different principles, all in the given process if there is one, each feasible or out with a number, weighed by a few criteria. The number the choice hangs on is calculated for EACH of them with the same method and input, in one table. Each reason against a loser checked with these numbers. See choosing-concepts", 0, "file", None),
     (CONCEPT, "own", "form-idea", "Form idea of each concept in one sentence, one of them not the shape everybody builds. All in one picture at the same scale (pictures.py), looked at", 0, "file", seen),
     (CONCEPT, "product", "feasible", "Every must of every concept answered yes, no or unknown. Unknown points the choice depends on are tried out", 0, "", None),
     (CONCEPT, "product", "weights", "ASK: criteria and weights agreed before the scores", 0, "", None),
@@ -48,12 +49,14 @@ POINTS = [
     (CONCEPT, "own", "proof", "Bending and tipping as a picture (proof.py of calculating-parts), improved in one or two rounds inside the chosen process, one change per round, all side by side. Other materials only as a marked comparison. Skip only if nothing carries and nothing stands loose", 0, "file", None),
     (CONCEPT, "own", "order", "Rough assembly order, joints and tool access", 0, "", many),
     (CONCEPT, "own", "yes", "ASK: the person said yes to the concept, in which words. Or: not approved, because nobody could answer", 0, "", None),
-    (DESIGN, "own", "directions", "Two or three design directions on the approved concept, different in character, in one photo-like picture with the thing in use (studio.py), judged with the six questions of appearance.md", 0, "file", seen),
+    (DESIGN, "own", "directions", "Two or three design directions on the approved concept, different in character, in one photo-like picture with the thing in use, seen from the front, back and side (studio.py), judged with the seven questions of appearance.md. Weakest view named, and what was changed there", 0, "file", seen),
+    (DESIGN, "own", "every-part", "Every visible part of the assembly by name, each with its own form idea: hopper, insert, lid and holder too, none left as the function gave it", 0, "", many_seen),
     (DESIGN, "product", "design-makeable", "Each direction shown can be made without marks on the visible side and still holds, with numbers", 0, "", seen),
     (DESIGN, "own", "design-yes", "ASK: the person chose a design, in which words. Or: not approved, because nobody could answer", 0, "", seen),
     (BUILD, "product", "plans", "Plans for walls, edges, grip, fits and making at the top of the file", 0, "", None),
     (BUILD, "product", "clean-build", "Built from nothing, not on the bodies of the concept", 0, "", None),
     (REFINE, "product", "freeze", "What refining must not change: interfaces, load path, making, results, in numbers", 0, "", None),
+    (REFINE, "own", "ends", "Each visible part alone and each joint open and closed as a close-up, all listed by name: the picture of the whole hides the one bad part. Faults fixed at their cause", 1, "file", many),
     (REFINE, "own", "ends", "Close-ups of every end, transition and corner looked at, faults fixed at their cause", 1, "file", None),
     (REFINE, "product", "one-idea", "Outline from side, front and below. What was left out", 1, "", seen),
     (MAKE, "own", "process-check", "Process check after the last change is no worse than before refining", 1, "run", None),
@@ -63,11 +66,12 @@ POINTS = [
     (MAKE, "series", "inspection", "What is measured on which piece, with which gauge", 1, "", None),
     (FINISH, "try", "mesh-edges", "accept.py or check_edges.py: mesh, walls, kinks, slivers, radii", 1, "run", None),
     (FINISH, "own", "strength", "Stress, deflection, safety and tipping on the finished model, notch and sustained load included. proof.py again, the picture goes to the person", 1, "file", None),
+    (FINISH, "own", "fits", "Each joint by name: gap, worst case, what stops it in all six directions and against turning, how many mm deep, and how far it moves until then. Measured with held_by and rotors of assembly_check.py, not claimed", 1, "", many),
     (FINISH, "own", "fits", "Each fit with its gap, worst case, stop in every direction", 1, "", None),
     (FINISH, "own", "assembly", "assembly_check.py on all parts", 1, "run", many),
     (FINISH, "product", "hand", "Fingers, screwdriver and the thing itself reach their place, tried with bodies", 1, "", None),
     (FINISH, "own", "picture", "Picture with several views, one in use, close-ups of the ends and corners (studio.py --quick), looked at", 1, "file", None),
-    (FINISH, "own", "as-designed", "Finished model in the same view as the chosen design (studio.py), differences named", 1, "file", seen),
+    (FINISH, "own", "as-designed", "Finished model in the same views as the chosen design, the weakest one and the back included (studio.py), differences named", 1, "file", seen),
     (FINISH, "own", "size-picture", "How big is it: width, depth, height beside something known (size_card.py of documenting-designs), shown with the concept and at the end", 1, "file", printed),
     (FINISH, "own", "drawing", "Workshop drawing (drawing.py of documenting-designs): material, tolerances with a reason, cuts, flat pattern. Every page read as a stranger. DRAFT until a person has read it", 1, "file", shop),
     (FINISH, "product", "guide", "Assembly and mounting guide in pictures, one step per picture", 1, "file", None),

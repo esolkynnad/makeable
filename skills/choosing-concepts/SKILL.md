@@ -47,7 +47,9 @@ If everything is out, a must is wrong or a principle is missing. Ask the person 
    steps, tools, supply), risk (unknowns, dependence on one shop), later (repair, change, recycling).
 2. **Weights with the person, before any score.** (Level own: name the two criteria that count most for you, show them with the table, and let the person object.) Compare two at a time: which matters more? Your proposal, their yes. Weights chosen after the scores only justify a wish.
 3. **Say what 0, 2 and 4 mean** for each criterion, with numbers where possible. Then two people give the same score.
-4. **Score row by row,** all concepts on one criterion, not one concept from top to bottom. Each score with its reason. Half know the number? Then write "estimate".
+4. **The same calculation for every concept.** Name the one or two numbers the choice hangs on (force, air flow, stiffness, mass, time) and work them out for each concept that is still in, with the same method, the same input and the same care.
+   A number only for the favourite is no comparison. No formula at hand? A rough estimate for all of them, marked as such, beats an exact one for one.
+5. **Score row by row,** all concepts on one criterion, not one concept from top to bottom. Each score with its reason. Half know the number? Then write "estimate".
 
 ```
 uv run "${CLAUDE_SKILL_DIR}/scripts/concepts.py" new
@@ -60,6 +62,7 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/concepts.py" write
 - **Thin:** the sum decides nothing. Look at the tipping points: which criterion or unknown would turn it? Answer that one with a try or a question, not with more decimals.
 - **A 0 or 1 on an important criterion** stays a problem, also for the winner. Solve it now or say it aloud.
 - **Take over:** what does a loser do better, and can the leader have it? The mix is a new concept: check it again.
+- **Check each reason against a loser with your own numbers.** "Heavier" needs two masses, and the loser has to have the larger one by more than the estimate is unsure.
 - **The table surprises you?** Then a criterion is missing or a weight is wrong. Find out which, do not bend scores.
 
 ## 5. The person decides
@@ -75,4 +78,5 @@ to discuss away. Decision and runner-up go into `DECISIONS.md` with "decide agai
 | "Three concepts: small, medium, large" | One principle in three sizes |
 | "It fails a must, but has the most points" | Out. Musts have no points |
 | "71 against 69 percent, so A" | That is a tie |
+| "I calculated the one I like, it works" | And the others? Then the pet idea wins, not the best one |
 | "Everything gets a 3" | The anchors are missing, or the criterion decides nothing |

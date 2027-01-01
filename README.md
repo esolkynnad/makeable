@@ -20,7 +20,7 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 | `choosing-concepts` | Finds different principles, sorts out what is not feasible, weighs the rest and says how sure the result is |
 | `choosing-materials` | From function to property to material, with values for common metals, plastics and rubbers |
 | `calculating-parts` | Loads, what may fail, how much reserve. Shows bending, stress and tipping of the real model as a picture, one column per round of improvement, with a ring at the place that gives way first. Beams, screws and sections in one command each, and when full FEA is worth it |
-| `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps and parts nothing holds |
+| `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps, parts nothing holds or that lift too far, and parts a rotor drags along |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
 | `verifying-designs` | Mesh, overhang, tipping, uneven walls, kinks and slivers, measured before you see the part |
 | `documenting-designs` | Requirements with proof, part sheets, parts list, cost per quantity, assembly time, aids and templates, an assembly guide in pictures. A size picture for prints, a workshop drawing for parts a shop makes |
@@ -46,10 +46,10 @@ uv run skills/designing-parts/scripts/checklist.py start --level product --proce
 uv run skills/designing-parts/scripts/checklist.py next
 ```
 
-The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 14 to 20, `product` about 30, `series` a few more. `next` shows only the current stage, so you
+The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 14 to 27, `product` 32 and more, `series` a few on top. `next` shows only the current stage, so you
 are led through one step at a time. The state is kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
-again. In Claude Code two hooks make the list binding: the finished model is refused while need, concept or design are open, and the session is sent back when it wants to stop with open points. They
-start with the skill `designing-parts` and only look at lists of the running session, noted in `~/.makeable/open` for 30 days. So a last small beauty change cannot slip past the checks. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
+again. In Claude Code two hooks make the list binding: the file of a new finished model is refused while no list covers its folder or while need, concept or design are open, and the session is sent back when it wants to stop with open points.
+They start with the skill `designing-parts`. Open points count only for lists of the running session, noted in `~/.makeable/open` for 30 days. So a last small beauty change cannot slip past the checks. Without a list, only a model file that exists already may be repaired. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.
 
 ## What you have
 
@@ -64,7 +64,8 @@ uv run skills/checking-assembly/scripts/assembly_check.py base.step lid.step scr
 A part that moves in a straight line hits another part exactly if, on some line parallel to the path, the other part ends behind the start of the moving one. Two depth maps
 per direction answer that for the whole path, so thin walls are never stepped over. Taking parts out never blocks others, so removing them one by one finds an order if one exists.
 
-It covers straight insertion along 26 directions plus your own. It does not cover turning or two-step insertion, parts located twice, room for the hand, or strength.
+It covers straight insertion along 26 directions plus your own, and two straight moves, such as a nut that goes into the housing and then sideways into its slot. It also measures what is claimed: how far a part travels until the part that is said to hold it stops it, and whether something keeps a part beside a turning one from
+turning along, and how deep. It does not cover turning while inserting, parts located twice, room for the hand, or strength.
 
 ## The process check
 
@@ -106,6 +107,7 @@ uv run tests/test_assembly_check.py
 uv run tests/test_contract_check.py
 uv run tests/test_process_check.py
 uv run tests/test_checklist.py
+uv run tests/test_gate.py
 uv run tests/test_concepts.py
 uv run tests/test_simulate_bending.py
 uv run tests/test_simulate_milling.py
