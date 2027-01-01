@@ -54,6 +54,7 @@ def difficulty(o):
 
 wide = lambda o: goal(o) != "new" or difficulty(o) != "simple"
 hard_seen = lambda o: goal(o) != "study" and difficulty(o) == "hard" and seen(o)
+paged = lambda o: wide(o) and seen(o) and goal(o) == "new"      # somebody will look at it: it gets a product page, everything else the plain overview
 by_hand = lambda o: (o.get("rate") or {}).get("use") == 2
 wide_many = lambda o: wide(o) and many(o)
 NOT_BETTER = {"form-idea", "order", "directions", "every-part", "design-makeable", "design-yes", "clean-build", "as-designed"}       # an existing part keeps its idea and its look
@@ -119,7 +120,8 @@ POINTS = [
     (FINISH, "product", "decisions", "DECISIONS.md: decisions with reason, way to the shape, improvements, not checked", 0, "file", None),
     (FINISH, "product", "dossier", "dossier.py: requirements proven, part sheets, cost, assembly time", 1, "run", None),
     (FINISH, "try", "overview", "overview.py of documenting-designs: verdict, comparison, what is unknown, next step, on two or three pages. Opened and looked at", 0, "run", lambda o: goal(o) == "study"),
-    (FINISH, "own", "overview", "overview.py of documenting-designs: result, comparison, exploded view, what is open, as pages of their own. It is a file beside the answer, so a limit on the answer does not remove it. Opened and looked at", 1, "run", wide),
+    (FINISH, "own", "overview", "overview.py of documenting-designs: result, comparison, exploded view, what is open, as pages of their own. It is a file beside the answer, so a limit on the answer does not remove it. Opened and looked at", 1, "run", lambda o: wide(o) and not paged(o)),
+    (FINISH, "own", "page", "Product page (page.py of documenting-designs): the real model in 3D that turns and comes apart, how it is used, one detail, the numbers, why this way and not another, what is open. A file beside the answer, a limit on the answer does not remove it. Scrolled through on a wide screen and on a phone", 1, "run", paged),
     (AFTER, "series", "pilot", "First pieces measured and used, changes before the series", 0, "", None),
     (AFTER, "try", "result", "ASK: does it do what it should, what fits, jams or feels wrong? Measured values kept", 0, "", None),
 ]
@@ -216,7 +218,7 @@ def scope(o):
 
 
 GETS = {"targets": "targets with results", "evaluation": "comparison of the concepts", "directions": "design directions", "proof": "proof picture", "size-picture": "size picture", "drawing": "workshop drawing", "exploded": "exploded view",
-        "guide": "assembly steps", "gain": "before and after", "dossier": "dossier with cost", "product-pictures": "product pictures", "overview": "overview with cover, targets, comparison and construction"}
+        "guide": "assembly steps", "gain": "before and after", "dossier": "dossier with cost", "product-pictures": "product pictures", "overview": "overview with cover, targets, comparison and construction", "page": "interactive product page in 3D"}
 
 
 def points(o):
@@ -409,8 +411,8 @@ def main():
         return
     if a.id == "process" and s["process"] == "open":
         sys.exit("The process is still open. When it is decided: checklist.py process fdm (or another one), then this note")
-    if a.do == "skip" and a.id == "overview" and not a.text.startswith("PERSON:"):
-        sys.exit("The overview is a file beside the answer. A limit on the length of the answer does not remove it. If the person said they do not want it: skip overview \"PERSON: their words\"")
+    if a.do == "skip" and a.id in ("overview", "page") and not a.text.startswith("PERSON:"):
+        sys.exit(f"The {a.id} is a file beside the answer. A limit on the length of the answer does not remove it. If the person said they do not want it: skip {a.id} \"PERSON: their words\"")
     i, now = item(s, a.id), fingerprint(s["models"])
     if a.do != "skip" and i["model"] and absent(s["models"]):
         sys.exit(f"{a.id} belongs to the model, and {', '.join(s['models'])} is not complete yet. Is it somewhere else? checklist.py model FILES or folder")

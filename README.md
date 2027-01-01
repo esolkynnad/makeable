@@ -53,7 +53,7 @@ uv run skills/designing-parts/scripts/checklist.py start --process mould --rate 
 uv run skills/designing-parts/scripts/checklist.py next
 ```
 
-Two questions decide how much process there is. Who gets it: a trial, one piece for yourself, something other people use, or a series. And how hard is it: five ratings for function, novelty, use by hand, fits and looks. Hard jobs get concepts compared in numbers, an overview and product pictures. The number of parts does not count. `--goal improve` makes an existing part better and ends with before and after, `--goal study` ends with a recommendation and builds nothing.
+Two questions decide how much process there is. Who gets it: a trial, one piece for yourself, something other people use, or a series. And how hard is it: five ratings for function, novelty, use by hand, fits and looks. Hard jobs get concepts compared in numbers, product pictures and an interactive product page: the real model in 3D that turns, comes apart while you scroll and names each part you touch. The number of parts does not count. `--goal improve` makes an existing part better and ends with before and after, `--goal study` ends with a recommendation and builds nothing.
 First come the targets, like a test that is written before the code: what the thing is made for in numbers, how it is held and used, how big it may get. You hear which numbers are only assumed and say which one matters most. Then they are frozen, and every concept and the finished model is measured against them.
 
 The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 21 to 37, `product` 42 and more, `series` a few on top. `next` shows only the current stage, so you

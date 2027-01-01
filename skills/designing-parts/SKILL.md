@@ -54,8 +54,8 @@ The level follows from facts, by a fixed rule in `checklist.py start`. Give it t
 | Sum | | What the person gets besides the part |
 |---|---|---|
 | 0 to 3 | simple | a few sentences, a picture, the proof |
-| 4 to 6, or `new` = 2 | medium | also a yes to the targets, concepts compared in numbers, the overview |
-| 7 to 10 | hard | also product pictures in photo quality, and the overview opens with one of them |
+| 4 to 6, or `new` = 2 | medium | also a yes to the targets, concepts compared in numbers, the result as a product page (`page.py` of `makeable:documenting-designs`), or as an overview if nobody will ever see the part |
+| 7 to 10 | hard | also product pictures in photo quality |
 
 The number of parts is not in there. A gear pair with two parts is harder than a shelf with twelve. Say the sum and the two ratings that count most. It turns out harder on the way: `checklist.py rate` again. An improvement or a study always ends with an overview.
 

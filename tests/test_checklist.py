@@ -212,8 +212,8 @@ def test_asked_for_less_is_said(do):
 def test_result_grows_with_the_job(do):
     ids = lambda *more: {i["id"] for i in items(do)} if do("start", "--process", "fdm", "--force", *(more if "--rate" in more else [*EASY, *more]))[0] == 0 else None
     small, wide, study, better = ids("--parts", "12"), ids("--parts", "2", *HARD), ids("--goal", "study"), ids("--goal", "improve")
-    assert {"targets", "targets-met"} <= small and not {"overview", "exploded", "evaluation"} & small
-    assert {"overview", "exploded", "evaluation", "feasible", "targets-yes", "hands-on", "product-pictures", "directions"} <= wide, "two hard parts get more than twelve easy ones"
+    assert {"targets", "targets-met"} <= small and not {"overview", "page", "exploded", "evaluation"} & small
+    assert {"page", "exploded", "evaluation", "feasible", "targets-yes", "hands-on", "product-pictures", "directions"} <= wide, "two hard parts get more than twelve easy ones"
     assert {"overview", "evaluation", "targets"} <= study and not {"mesh-edges", "ends", "directions", "orientation", "result"} & study
     assert {"baseline", "gain", "overview"} <= better and not {"form-idea", "directions", "baseline"} & better - {"baseline"}
     ids("--goal", "study")
@@ -244,12 +244,12 @@ def test_difficulty(do):
     assert do("start", "--process", "fdm", "--rate", "function=3")[0]
     assert "Difficulty hard: 9 of 10" in do("start", "--process", "fdm", *HARD)[1]
     assert "Difficulty medium: 3 of 10" in do("start", "--process", "fdm", "--force", *RATE(0, 2, 0, 0, 1).split())[1], "nobody knows yet whether it works"
-    assert "overview" in {i["id"] for i in items(do)}
+    assert "page" in {i["id"] for i in items(do)}
     do("rate", *EASY[1:])
-    assert "overview" not in {i["id"] for i in items(do)}
+    assert "page" not in {i["id"] for i in items(do)}
 
 
-def test_a_short_answer_does_not_remove_the_overview(do):
+def test_a_short_answer_does_not_remove_the_page(do):
     do("start", "--process", "fdm", *HARD)
-    assert "does not remove it" in do("skip", "overview", "the message may only have 25 lines")[1]
-    assert do("skip", "overview", "PERSON: no overview please")[0] == 0
+    assert "does not remove it" in do("skip", "page", "the message may only have 25 lines")[1]
+    assert do("skip", "page", "PERSON: no page please")[0] == 0

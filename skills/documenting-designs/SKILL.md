@@ -11,6 +11,7 @@ Documents are part of the design, not paper for afterwards. Writing the requirem
 
 | Document | Grows in stage | Made with |
 |---|---|---|
+| **Product page**, interactive in 3D: how it is used, coming apart, numbers, why this way | finish, for everything people see | `page.json` |
 | **Overview** on two to four pages: cover, targets, comparison, how it is built, what is open | finish, for a study after the concept | `overview.json` |
 | **Exploded view** with numbers and parts list | finish, from five parts of your own | `explode.py` |
 | Requirements, numbered, with value and way of proof | need, results at the end | `dossier.json` |
@@ -33,9 +34,28 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/size_card.py" part.step --with thing.stl --l
 uv run "${CLAUDE_SKILL_DIR}/scripts/drawing.py" new mill
 ```
 
+## Product page
+
+For everything people will see. One file with the real model in 3D: it opens like the page of a product one wants to have, comes apart while scrolling, and every part can be turned and touched. It works offline and on a phone. Nobody has to know engineering to enjoy it.
+
+```
+uv run "${CLAUDE_SKILL_DIR}/scripts/explode.py" parts/*.step --plan plan.json
+uv run "${CLAUDE_SKILL_DIR}/scripts/page.py" new
+uv run "${CLAUDE_SKILL_DIR}/scripts/page.py" write
+```
+
+1. **One strong picture first:** the name, one short sentence, the product large on a full field of colour. Take the colour from the product. Light parts need a strong or dark ground, otherwise they vanish.
+2. **Say what it does for the person, not how it is built.** "Air passes. Fingers do not." beats "guard openings 5 mm". The number comes in the small line below. No technical drawing, no part numbers, no file names on the page.
+3. **It moves if the thing moves.** Shafts and gears get their axis and their true ratio in `turn`.
+4. **Coming apart is the high point:** names only for own parts, in everyday words, and one sentence for each about what it does.
+5. **One or two close-ups** of what makes it better. Not a tour.
+6. **Honest all the way:** a missed target stands there in large numbers, and so does what nobody has tried yet. A beautiful page about a bad product helps nobody.
+7. **Why this way and not another** in two sentences, the others with what they do better. The full table opens on a click.
+8. Look at it on a wide screen and at 390 pixels, scroll from top to bottom, pull the slider, touch a part. Does text cover the product? Does a part vanish in the ground? Change `from`, `width` or `ground`.
+
 ## Overview
 
-For somebody with two minutes who was not there. It stands alone, without the chat.
+For studies, improvements and hidden parts, and as a print for somebody who wants paper. For somebody with two minutes who was not there. It stands alone, without the chat.
 
 1. **The cover sells the result honestly.** One large picture of the thing, in photo quality if the job was hard (`studio.py` without `--quick`), the verdict in one sentence with what was missed, and two or three numbers. First the one that matters most to the person. A study says: works, works if, or does not work.
 2. **How it is used** in two or three sentences, with a picture of it in use or beside something known.

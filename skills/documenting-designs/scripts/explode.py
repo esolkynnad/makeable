@@ -153,7 +153,7 @@ def main():
         if not best or best[2] < 12 or best[3] < CLEAR:
             opened.append(f"{k} is hidden, {best[3] * 100 if best else 0:.0f} % visible. Another --view, a larger --gap, or a group in the plan that keeps it in the long row")
     number(img, spots, [r for r in rows if r["at"]]).save(a.out, optimize=True)
-    a.json.write_text(json.dumps({"picture": a.out.name, "parts": [{k: v for k, v in r.items() if k != "at"} for r in rows]}, indent=1, ensure_ascii=False), "utf-8")
+    a.json.write_text(json.dumps({"picture": a.out.name, "parts": [{k: v for k, v in r.items() if k != "at"} for r in rows], "moves": {n: np.round(move[n], 2).tolist() for n in check.names}}, indent=1, ensure_ascii=False), "utf-8")
     for t in opened:
         print("OPEN  " + t)
     print(f"{a.out} and {a.json} written, {len(shown)} parts, {len(rows)} numbers, view {','.join(f'{v:g}' for v in a.view)}. " + (f"{len(opened)} open" if opened else "Nothing open. Look at it: is every number readable, does the row read from left to right?"))
