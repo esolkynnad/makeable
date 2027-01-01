@@ -14,13 +14,13 @@ import overview
 @pytest.fixture
 def case(tmp_path):
     t = copy.deepcopy(overview.targets.EXAMPLE)
-    for x, v in zip(t["targets"], (55, 8, 90)):
+    for x, v in zip(t["targets"], (55, 8, 90, 140)):
         x["values"]["final"] = {"value": v, "how": "calculated"}
     c = copy.deepcopy(overview.concepts.EXAMPLE)
     b = c["concepts"][1]
     b.update(potential="thinner wall", risk="creep", scores={k: [s, "why"] for k, (s, _) in b["scores"].items()}, gate={m: {"ok": True, "value": "1", "how": "calculated"} for m in b["gate"]})
     Image.new("RGB", (300, 200), "white").save(tmp_path / "picture.png")
-    d = {**overview.EXAMPLE, "verdict": "A hook that carries 55 N", "why": "It is stiffer, but heavier", "status": "Nothing made yet", "unknown": ["Creep, hang 2 kg for a week"], "next": "Print it", "chosen": "B", "better": {"A": "stronger"}, "concept_pictures": {}}
+    d = {**overview.EXAMPLE, "verdict": "A hook that carries 55 N", "why": "It is stiffer, but heavier", "status": "Nothing made yet", "unknown": ["Creep, hang 2 kg for a week"], "next": "Print it", "use": "Hang the coat on it", "key": ["T1"], "chosen": "B", "better": {"A": "stronger"}, "concept_pictures": {}}
 
     def run(targets=t, concepts=c, **change):
         (tmp_path / "targets.json").write_text(json.dumps(targets)), (tmp_path / "concepts.json").write_text(json.dumps(concepts))
@@ -31,7 +31,7 @@ def case(tmp_path):
 
 def test_complete(case):
     page, bad, n = case()
-    assert not bad and n == 3 and "55 N" in page and "http" not in page and "data:image/jpeg" in page
+    assert not bad and n == 4 and "55 N" in page and "http" not in page and "data:image/jpeg" in page
 
 
 def test_loser_gets_its_due(case):

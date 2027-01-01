@@ -56,6 +56,17 @@ Act it out in your mind from picking it up to putting it down, and write down on
 6. **Motion:** force, travel, speed and number of repeats. Steady is better than jerky, both directions or one?
 7. **First use and misuse:** does a stranger grip it right at once? Child, wet hand, glove?
 
+### When the person is the motor
+
+A limit in a standard says what a body can bear. It is not a target. The best effort is the smallest one that still gives the benefit.
+
+- **Write down both sides:** what the person gets and what it costs them, in the same unit if you can. The benefit has to be clearly larger.
+- **Work of the arms is mostly heat.** Arm cranking turns about 9 to 11 % of the energy a body spends into work (Tordi 2002, 40 to 70 % of peak load). 3 W at a crank are some 25 to 30 W of heat in the person.
+- **Look for the knee.** Air, water and speed cost power with the third power of the speed, the benefit grows more slowly. Calculate three sizes of the result, not one.
+- **Compare with the simplest thing** that does the same: a folding fan, a lever, a hand. Worse than that? Then the principle is wrong, not the detail.
+
+Score a movement only after somebody has made it: a minute in the air, or on a dummy from cardboard in real size. Before that the score is an opinion, so say so.
+
 ## 5. Rules [H]
 
 1. Fill from above, take out at the front.
@@ -81,3 +92,4 @@ Put a finger in every grip: a cylinder of 23 mm with a half-sphere tip, on its w
 
 - FAA appendix B: https://hf.tc.faa.gov/hfds/download-hfds/hfds_pdfs/App_B_Tech_Ops_Anthropometrics.pdf
 - MIL-STD-1472F: https://cvgstrategy.com/wordpress/wp-content/uploads/2013/08/MIL-STD-1472F.pdf
+- Tordi et al. 2002, Muscular efficiency during arm cranking and wheelchair exercise: https://hal.science/hal-03547729

@@ -10,7 +10,7 @@
   uv run targets.py table                                  all stages side by side
 
 group: function (how well it does its job), handling (how it is held, reached, turned, read), safety, making (mass, time, cost), life.
-Each target needs min or max (both for a range), a unit, a source (the person, an existing product, a standard, a measurement) and how it is worked out.
+Each target needs min or max (both for a range), a unit, a source (the person, an existing product, a standard, a measurement, or "assumed: ..." if nobody said it) and how it is worked out.
 in_use = how a person holds and uses it, in one or two sentences. Nobody touches it in use? Then "no_hands": "why". Then no target for handling is needed.
 A frozen target moves only with a line in "changed": {"id": "T1", "why": "..."}. Say that in the answer."""
 import argparse, json, pathlib, re, sys
@@ -18,11 +18,13 @@ import argparse, json, pathlib, re, sys
 FILE = pathlib.Path("targets.json")
 GROUPS = ("function", "handling", "safety", "making", "life")
 PAIRS = [(r"m[3³]/h|l/min|l/s|m[3³]/s", r"m/s|pa|bar|mbar|hpa", "a flow says little without speed or pressure"), (r"rpm|1/min|u/min|min-1", r"nm|ncm|n|w", "a speed of turning says little without torque, force or power")]
+LENGTH = r"mm|cm|m|l|cm[3³]"
 EXAMPLE = {
     "title": "Name of the thing", "in_use": "Who holds it how, which hand does what, in which posture, for how long, where does the result have to arrive", "no_hands": "",
     "targets": [{"id": "T1", "group": "function", "what": "What it is made for, as a number at the place where it counts", "min": 50, "max": None, "unit": "N", "source": "the person: 'holds my coat', 2 kg with factor 2.5", "how": "calc.py beam", "values": {}},
                 {"id": "T2", "group": "handling", "what": "Force to use it", "min": None, "max": 10, "unit": "N", "source": "ergonomics.md", "how": "lever by hand, friction 0.3", "values": {}},
-                {"id": "T3", "group": "making", "what": "Mass", "min": None, "max": 120, "unit": "g", "source": "like the bought one", "how": "volume x density", "values": {}}],
+                {"id": "T3", "group": "making", "what": "Mass", "min": None, "max": 120, "unit": "g", "source": "like the bought one", "how": "volume x density", "values": {}},
+                {"id": "T4", "group": "making", "what": "Longest side", "min": None, "max": 150, "unit": "mm", "source": "assumed: the bought one is 140", "how": "bounding box", "values": {}}],
     "changed": []}
 limits = lambda t: [t.get("min"), t.get("max")]
 
@@ -50,12 +52,18 @@ def faults(d):
             out.append("in_use is missing: who holds it how, which hand does what, for how long, where does the result have to arrive? See ergonomics.md")
         if "handling" not in seen:
             out.append("no target for handling. Force, angle, reach, grip size or time with a number, or no_hands with the reason")
+        if not any(t.get("group") in ("handling", "making") and re.fullmatch(LENGTH, t.get("unit", "").lower()) for t in d["targets"]):
+            out.append("no target for the size. How big may it get in the hand, on the table, in the bag? Compare with a good product you can buy")
     units = [t.get("unit", "").lower() for t in d["targets"]]
     out += [why + f". One of them is there, the other is missing" for a, b, why in PAIRS if any(re.fullmatch(a, u) for u in units) and not any(re.fullmatch(b, u) for u in units)]
     allowed = {c["id"] for c in d.get("changed", []) if c.get("why")}
     now = {t.get("id"): limits(t) for t in d["targets"]}
     out += [f"{i} was {old} and is {now.get(i, 'gone')} now. Targets do not follow the design. Say why in changed, and in the answer" for i, old in d.get("frozen", {}).items() if now.get(i) != old and i not in allowed]
     return out
+
+
+def assumed(d):
+    return [t for t in d["targets"] if re.match(r"assum|angenommen|annahme|estimate|gesch", t.get("source", "").lower())]
 
 
 def missed(d, stage):
@@ -110,6 +118,8 @@ def main():
         bad = missed(d, a.stage)
     for b in bad:
         print("OPEN  " + b)
+    if not a.stage and not bad and assumed(d):
+        print("ASSUMED, show the person and ask which target matters most: " + "; ".join(f"{t['id']} {t['what']}, {span(t)}" for t in assumed(d)))
     told = "".join(f" Changed, tell the person: {c['id']}, {c.get('why')}." for c in d.get("changed", []))
     print((f"{len(bad)} open." if bad else f"All {len(d['targets'])} targets met by {a.stage}." if a.stage else f"{len(d['targets'])} targets, complete. They fail until the design delivers.") + told)
     sys.exit(bool(bad))

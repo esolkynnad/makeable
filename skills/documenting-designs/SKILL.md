@@ -11,7 +11,7 @@ Documents are part of the design, not paper for afterwards. Writing the requirem
 
 | Document | Grows in stage | Made with |
 |---|---|---|
-| **Overview** on two or three pages: result, comparison, how it is built, what is open | finish, for a study after the concept | `overview.json` |
+| **Overview** on two to four pages: cover, targets, comparison, how it is built, what is open | finish, for a study after the concept | `overview.json` |
 | **Exploded view** with numbers and parts list | finish, from five parts of your own | `explode.py` |
 | Requirements, numbered, with value and way of proof | need, results at the end | `dossier.json` |
 | Decisions, way to the shape, improvements | all | `DECISIONS.md`, see `references/decisions.md` of `makeable:designing-parts` |
@@ -37,11 +37,14 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/drawing.py" new mill
 
 For somebody with two minutes who was not there. It stands alone, without the chat.
 
-1. **The verdict first,** in one sentence, with what was missed. A study says: works, works if, or does not work.
-2. **Targets against results,** from `targets.json`. Calculated is not measured: say which.
-3. **The comparison is fair.** All criteria for all concepts, what each loser does better, what would turn the choice. Nobody lost because of one weaker number.
-4. **Exploded view:** every part visible, numbers readable, the long axis across the page. Look at it, try another `--view` if parts hide each other.
-5. **What is not known,** with the smallest try that answers it, and one next step.
+1. **The cover sells the result honestly.** One large picture of the thing, in photo quality if the job was hard (`studio.py` without `--quick`), the verdict in one sentence with what was missed, and two or three numbers. First the one that matters most to the person. A study says: works, works if, or does not work.
+2. **How it is used** in two or three sentences, with a picture of it in use or beside something known.
+3. **Targets against results,** from `targets.json`. Calculated is not measured: say which.
+4. **The comparison is fair.** All criteria for all concepts, what each loser does better, what would turn the choice. Nobody lost because of one weaker number.
+5. **Exploded view:** every part visible, numbers readable, the long axis across the page. Look at it, try another `--view` if parts hide each other.
+6. **What is not known,** with the smallest try that answers it, and one next step.
+
+It is a file beside the answer. A limit on the length of the answer does not remove it, it makes it more useful.
 
 Write it in the language of the person, in plain words. Open it in a browser and look at every page before it goes out.
 

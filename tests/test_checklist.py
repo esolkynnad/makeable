@@ -195,9 +195,13 @@ def test_later_stages_wait(do):
     assert "First: flows" in do("note", "yes", "not approved, nobody could answer")[1]
 
 
-@pytest.mark.parametrize("facts, level", [("", "own"), ("--trial", "try"), ("--trial --parts 3", "own"), ("--pieces 6", "product"), ("--for others", "product"), ("--trial --danger", "product"), ("--pieces 100", "series"), ("--tools --danger", "series")])
+RATE = "--rate function={} new={} use={} fit={} looks={}".format
+EASY, HARD = RATE(0, 0, 0, 0, 1).split(), RATE(2, 1, 2, 2, 2).split()
+
+
+@pytest.mark.parametrize("facts, level", [("", "own"), ("--trial", "try"), ("--trial " + RATE(2, 2, 1, 2, 1), "own"), ("--pieces 6", "product"), ("--for others", "product"), ("--trial --danger", "product"), ("--pieces 100", "series"), ("--tools --danger", "series")])
 def test_the_facts_decide_the_level(do, facts, level):
-    assert f"Level {level}, because" in do("start", "--process", "fdm", *facts.split())[1]
+    assert f"Level {level}, because" in do("start", "--process", "fdm", *(facts if "--rate" in facts else facts + " " + RATE(0, 0, 0, 0, 1)).split())[1]
 
 
 def test_asked_for_less_is_said(do):
@@ -206,10 +210,10 @@ def test_asked_for_less_is_said(do):
 
 
 def test_result_grows_with_the_job(do):
-    ids = lambda *more: {i["id"] for i in items(do)} if do("start", "--process", "fdm", "--visible", "--force", *more)[0] == 0 else None
-    small, wide, study, better = ids(), ids("--parts", "5"), ids("--goal", "study"), ids("--goal", "improve")
+    ids = lambda *more: {i["id"] for i in items(do)} if do("start", "--process", "fdm", "--force", *(more if "--rate" in more else [*EASY, *more]))[0] == 0 else None
+    small, wide, study, better = ids("--parts", "12"), ids("--parts", "2", *HARD), ids("--goal", "study"), ids("--goal", "improve")
     assert {"targets", "targets-met"} <= small and not {"overview", "exploded", "evaluation"} & small
-    assert {"overview", "exploded", "evaluation", "feasible"} <= wide
+    assert {"overview", "exploded", "evaluation", "feasible", "targets-yes", "hands-on", "product-pictures", "directions"} <= wide, "two hard parts get more than twelve easy ones"
     assert {"overview", "evaluation", "targets"} <= study and not {"mesh-edges", "ends", "directions", "orientation", "result"} & study
     assert {"baseline", "gain", "overview"} <= better and not {"form-idea", "directions", "baseline"} & better - {"baseline"}
     ids("--goal", "study")
@@ -232,3 +236,20 @@ def test_models_in_a_folder(do):
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, *sys.argv[1:], "-q", "-p", "no:cacheprovider"]))
+
+
+def test_difficulty(do):
+    code, out = do("start", "--process", "fdm")
+    assert code and "0 = holds or covers" in out, "nobody starts without rating the job"
+    assert do("start", "--process", "fdm", "--rate", "function=3")[0]
+    assert "Difficulty hard: 9 of 10" in do("start", "--process", "fdm", *HARD)[1]
+    assert "Difficulty medium: 3 of 10" in do("start", "--process", "fdm", "--force", *RATE(0, 2, 0, 0, 1).split())[1], "nobody knows yet whether it works"
+    assert "overview" in {i["id"] for i in items(do)}
+    do("rate", *EASY[1:])
+    assert "overview" not in {i["id"] for i in items(do)}
+
+
+def test_a_short_answer_does_not_remove_the_overview(do):
+    do("start", "--process", "fdm", *HARD)
+    assert "does not remove it" in do("skip", "overview", "the message may only have 25 lines")[1]
+    assert do("skip", "overview", "PERSON: no overview please")[0] == 0

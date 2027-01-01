@@ -30,6 +30,9 @@ def test_each_variant_has_its_own_colour(tmp_path, monkeypatch):
     p = np.asarray(Image.open(tmp_path / "o.png")).astype(int)
     left, right = p[75, 60], p[75, 180]
     assert left[0] > left[2] + 30 and right[2] > right[0] + 30
+    (tmp_path / "scene.json").write_text(json.dumps({**SCENE, "variants": {"A": [["box.stl", "red"]]}}), "utf-8")
+    studio.outside()
+    assert Image.open(tmp_path / "o.png").size == (120, 120), "one picture alone has no title bar"
 
 
 if __name__ == "__main__":

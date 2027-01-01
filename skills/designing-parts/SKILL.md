@@ -41,7 +41,23 @@ The level follows from facts, by a fixed rule in `checklist.py start`. Give it t
 | make an existing part better: lighter, stiffer, cheaper, quicker to make | `improve` | the changed part with before and after. Its idea and look stay |
 | can it work at all, and which way? | `study` | a recommendation with numbers: works, works if, does not work. Nothing gets built |
 
-**What the person gets grows with it.** A quick hook: the file and three sentences. Five or more parts of your own, a product, an improvement or a study: also an overview on two or three pages (`overview.py` of `makeable:documenting-designs`) with result, comparison, exploded view and what is open.
+**How hard is it?** A second question with its own answer. The level says who gets the thing and how much paper it needs. The difficulty says how much thinking, proof and presentation it needs. Rate five things from 0 to 2:
+
+| `--rate` | 0 | 1 | 2 |
+|---|---|---|---|
+| `function` | holds or covers | one thing moves, seals, locks or snaps | several effects work together: gears and air, spring and latch |
+| `new` | known solution, sizes given | known solution, adapted | nobody involved knows yet whether it works |
+| `use` | nobody touches it in use | touched for a moment | held, worn or worked by hand for longer |
+| `fit` | nothing has to fit closely | one fit | running parts or a chain of fits |
+| `looks` | hidden | people see it | has to look like something you buy |
+
+| Sum | | What the person gets besides the part |
+|---|---|---|
+| 0 to 3 | simple | a few sentences, a picture, the proof |
+| 4 to 6, or `new` = 2 | medium | also a yes to the targets, concepts compared in numbers, the overview |
+| 7 to 10 | hard | also product pictures in photo quality, and the overview opens with one of them |
+
+The number of parts is not in there. A gear pair with two parts is harder than a shelf with twelve. Say the sum and the two ratings that count most. It turns out harder on the way: `checklist.py rate` again. An improvement or a study always ends with an overview.
 
 | Level | When | What happens |
 |---|---|---|
@@ -85,7 +101,7 @@ In Claude Code two hooks hold you to this: they refuse a new finished model with
 Something the person has to answer first: `checklist.py wait "the question"`, ask, stop. The list stays in the folder until nothing is open, it is the evidence of the work.
 
 ```
-uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --process fdm --visible --parts 3
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --process fdm --rate function=2 new=1 use=2 fit=2 looks=2 --parts 3
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" next
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "50 N down on top, moment 0 at the tip, 1.8 Nm at the upper bend, 3.6 Nm from the lower bend into the foot"
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process-check -- uv run .../process_check.py mould part.step
@@ -94,7 +110,7 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" model parts        where the f
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 ```
 
-`--process`: fdm, sheet, mill, mould, cast, metal, other, or `open` while the direction is not decided. `--visible`: people will see it. `--parts` = different parts you design, 2 or more make an assembly, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
+`--process`: fdm, sheet, mill, mould, cast, metal, other, or `open` while the direction is not decided. `--parts` = different parts you design. 2 or more make an assembly and add the assembly check, nothing else, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
 Start the list in the folder of the part. It is a working file: at level own it is the only one, and the person need not read it.
 
 1. **Write each note when you do the step, not all at the end.** `proof` is refused when `weak-place` came later.
@@ -113,9 +129,10 @@ Like a test that is written before the code. Most targets are obvious once you a
 
 1. **Function in numbers, at the place where it counts.** A fan: air flow and speed at the face, not at the blade. A lamp: light on the table. A hook: load and give at the tip. Quantities come in pairs: flow and speed, force and travel, torque and turns.
 2. **Use in numbers:** how it is held, reached and moved, with which force, for how long, where the result has to arrive. Work through "How is it used?" in `references/ergonomics.md`. Only a part nobody touches skips it.
-3. **What it may cost:** mass, size, time, money. And safety, if something can go wrong.
+3. **What it may cost:** size, mass, effort, time, money. And safety, if something can go wrong. Is the person the motor? Then benefit against effort comes first, see "When the person is the motor" in `references/ergonomics.md`.
 4. **Where does the number come from?** The words of the person ("a clear breeze" is a speed you can look up), a good product that exists, a standard, a measurement. Aim at least at the good product, not at what comes easily.
-5. `targets.py new`, fill in, `check`. From then on they are frozen: all concepts are measured against them, then the finished model. A missed target means another round of design. A target moves only with a reason that the person gets to see.
+5. **Ask which target matters most,** and show which numbers you only assumed. A limit from a standard is what a body can bear, not what it likes. Do this before the concepts, in three or four plain sentences.
+6. `targets.py new`, fill in, `check`. From then on they are frozen: all concepts are measured against them, then the finished model. A missed target means another round of design. A target moves only with a reason that the person gets to see.
 
 ```
 uv run "${CLAUDE_SKILL_DIR}/scripts/targets.py" new

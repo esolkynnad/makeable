@@ -34,7 +34,7 @@ def test_red_before_green(do):
     assert do("check", data=GOOD)[0] == 0
     code, out = do("check", "--stage", "final")
     assert code == 1 and "T1" in out and "no value" in out
-    do("set", "T1", "final", "48", "calc"), do("set", "T2", "final", "9", "calc"), do("set", "T3", "final", "120", "scales")
+    do("set", "T1", "final", "48", "calc"), do("set", "T2", "final", "9", "calc"), do("set", "T3", "final", "120", "scales"), do("set", "T4", "final", "140", "bounding box")
     code, out = do("check", "--stage", "final")
     assert code == 1 and "48 N, wanted at least 50 N" in out and "T2" not in out
     do("set", "T1", "final", "55", "calc")
@@ -57,6 +57,7 @@ def test_results_wait_for_the_targets(do):
 
 @pytest.mark.parametrize("change, said", [
     (lambda d: d.update(in_use=""), "who holds it how"),
+    (lambda d: d["targets"].pop(3), "no target for the size"),
     (lambda d: d["targets"][1].update(group="making"), "no target for handling"),
     (lambda d: d["targets"][0].update(group="life"), "no target for the function"),
     (lambda d: d["targets"][0].update(min=None), "no number"),
@@ -79,3 +80,7 @@ def test_nobody_touches_it(do):
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_assumed_targets_are_shown(do):
+    assert "ASSUMED, show the person" in (out := do("check", data=GOOD)[1]) and "T4 Longest side" in out and "T1" not in out.split("ASSUMED")[1]

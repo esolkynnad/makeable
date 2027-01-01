@@ -68,7 +68,7 @@ def test_close_up_shows_the_right_place(tmp_path, monkeypatch):
     pin.export(tmp_path / "p.stl")
     p = shot(tmp_path, monkeypatch, {"surfaces": {"grey": {"color": "#707070"}, "red": {"color": "#c01010"}}, "size": 400, "variants": {"A": [["a.stl", "grey"], ["p.stl", "red"]]},
                                     "views": {"near": {"from": [0, -1, 0], "look_at": [60, -104, 40], "width": 16}}})
-    x0, x1, y0, y1 = red(p[400 // 11:])
+    x0, x1, y0, y1 = red(p)
     assert x1 - x0 == pytest.approx(100, abs=5) and (x0 + x1) / 2 == pytest.approx(200, abs=4) and (y0 + y1) / 2 == pytest.approx(200, abs=4)
 
 
@@ -77,7 +77,7 @@ def test_too_many_triangles_are_reduced(tmp_path, monkeypatch):
     m = trimesh.creation.icosphere(7, 30)
     assert len(m.faces) > quick.MOST and len(quick.lighter(m, "ball").faces) <= quick.MOST
     m.export(tmp_path / "a.stl")
-    x0, x1, y0, y1 = red(shot(tmp_path, monkeypatch, {"variants": {"A": [["a.stl", {"color": "#c01010"}]]}, "views": {"v": {"from": [1, -1, .5]}}, "size": 300})[300 // 11:])
+    x0, x1, y0, y1 = red(shot(tmp_path, monkeypatch, {"variants": {"A": [["a.stl", {"color": "#c01010"}]]}, "views": {"v": {"from": [1, -1, .5]}}, "size": 300}))
     assert x1 - x0 == pytest.approx(300 / 1.14, abs=5)
 
 
@@ -90,7 +90,7 @@ def test_more_parts_than_files(tmp_path, monkeypatch):
         m.apply_translation((i % 8 * 6, 0, i // 8 * 6))
         m.export(tmp_path / f"{i}.stl")
         parts.append([f"{i}.stl", "red" if i % 2 else "blue"])
-    p = shot(tmp_path, monkeypatch, {"surfaces": {"red": {"color": "#c01010"}, "blue": {"color": "#1020c0"}}, "size": 400, "variants": {"A": parts}, "views": {"front": {"from": [0, -1, 0]}}})[400 // 11:].astype(int)
+    p = shot(tmp_path, monkeypatch, {"surfaces": {"red": {"color": "#c01010"}, "blue": {"color": "#1020c0"}}, "size": 400, "variants": {"A": parts}, "views": {"front": {"from": [0, -1, 0]}}}).astype(int)
     assert ((p[..., 0] - p[..., 2]) > 70).sum() == pytest.approx(((p[..., 2] - p[..., 0]) > 70).sum(), rel=.1)
     assert ((p[..., 0] - p[..., 2]) > 70).sum() == pytest.approx(20 * (4 * 400 / 1.14 / 46) ** 2, rel=.15)
 

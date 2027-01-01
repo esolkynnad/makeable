@@ -82,11 +82,13 @@ def outside():
         else:
             for i, j, im in quick.tiles(sculta, {"surfaces": {}, **d, "size": size}, KINDS, t):
                 im.save(t / f"{i}_{j}.png")
-        head = size // 11
-        sheet = Image.new("RGB", (size * len(d["variants"]), (size + 6) * len(views) + head), "#efefec")
+        alone = len(d["variants"]) == len(views) == 1               # one picture is a product picture, without a title bar
+        head = 0 if alone else size // 11
+        sheet = Image.new("RGB", (size * len(d["variants"]), (size + 6) * len(views) - 6 + head), "#efefec")
         pen = ImageDraw.Draw(sheet)
         for i, name in enumerate(d["variants"]):
-            pen.text((i * size + head // 3, head // 5), name, font=guide.font(head // 2), fill="#222")
+            if not alone:
+                pen.text((i * size + head // 3, head // 5), name, font=guide.font(head // 2), fill="#222")
             for j in range(len(views)):
                 sheet.paste(Image.open(t / f"{i}_{j}.png").convert("RGB"), (i * size + 3 * (i > 0), head + j * (size + 6)))
     sheet.save(a.out)
