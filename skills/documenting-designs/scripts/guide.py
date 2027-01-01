@@ -47,9 +47,10 @@ def camera(view, up):
     return np.array([right, np.cross(d, right), d])
 
 
-def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H), seen=None, dims=()):
+def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H), seen=None, dims=(), spots=None):
     """Line drawing. meshes: name -> mesh already in its place in this picture. new: names to colour. seen: dict that gets the visible share of each new part. arrows: (tail, head) in space.
-    dims: (from, to, offset, text) in space, drawn as dimension lines beside the part."""
+    dims: (from, to, offset, text) in space, drawn as dimension lines beside the part.
+    spots: dict that gets for each part (x, y, visible pixels, visible share) of a visible place, and under None the function from space to picture."""
     f = camera(view, up)
     pts = np.vstack([m.vertices for n, m in meshes.items() if focus is None or n in focus] + [np.array(a) for a in arrows] + [np.array([p, q]) + o for p, q, o, _ in dims]) @ f.T
     lo, hi = pts[:, :2].min(0), pts[:, :2].max(0)
@@ -64,6 +65,13 @@ def draw(meshes, new, view, up, focus=None, arrows=(), turn=False, size=(W, H), 
         own[i] = np.isfinite(far).sum()
     if seen is not None:
         seen.update({n: (who == i).sum() / max(own[i], 1) for i, n in enumerate(meshes) if n in new})
+    if spots is not None:
+        for i, n in enumerate(meshes):
+            x, y = np.nonzero(who == i)
+            if len(x):
+                k = np.argmin((x - x.mean()) ** 2 + (y - y.mean()) ** 2)
+                spots[n] = (x[k] / FINE, (h - 1 - y[k]) / FINE, len(x) / FINE ** 2, len(x) / max(own[i], 1))
+        spots[None] = lambda p: (np.array([1, -1]) * (((np.asarray(p) @ f.T)[:2] - origin) / px) + [0, h]) / FINE
     solid = who >= 0
     z = np.where(solid, top, top[solid].min() if solid.any() else 0)
     edge, fold = np.zeros((w, h), bool), np.zeros((w, h), bool)

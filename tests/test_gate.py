@@ -28,7 +28,7 @@ def stop(do, again=False, session="me", **more):
 
 def test_finished_model_waits_for_concept_and_design(do):
     do("start", "--level", "own", "--process", "fdm", "--visible")
-    assert "stage Need is open (aim, requirements)" in write(do, "design.py")
+    assert "stage Need is open (aim, targets, requirements)" in write(do, "design.py")
     assert shell(do, f"cat > design.py <<'EOF'\n{CAD}EOF") and shell(do, f'python -c "{CAD}"')
     before(do, "design-yes")
     assert "stage Design is open (design-yes)" in write(do, "src/design.py")
@@ -51,8 +51,8 @@ TOOL = "import build123d as bd\nfrom cad import model\n\n@model\ndef part():\n  
 def test_no_list_no_finished_model(do):
     for text in (CAD, TOOL, TOOL.replace("from cad import model", "from cad import (\n    model)"), "import cadquery as cq\nb.val().exportStep('a.step')\n"):
         reason = write(do, "src/hopper.py", text)
-        assert f'cd "{(do.dir / "src").resolve().as_posix()}" && uv run' in reason and "checklist.py\" start --level own --process fdm --visible" in reason, reason
-        assert "--level try" in reason and "--parts N" in reason
+        assert f'cd "{(do.dir / "src").resolve().as_posix()}" && uv run' in reason and "checklist.py\" start --process fdm --visible" in reason, reason
+        assert "--trial" in reason and "--parts N" in reason
     for rough in ("src/konzept.py", "konzept_klein.py", "entwurf-1/box.py", "Entwürfe/a.py", "richtungen/a.py", "concept/a.py"):
         assert write(do, rough, TOOL) is None, rough
     assert write(do, "richtungspfeil.py", TOOL), "a part that only sounds like it"
@@ -119,7 +119,7 @@ def test_open_points_send_back_until_nothing_moves(do):
     do("start", "--level", "own", "--process", "fdm")
     answer = stop(do)
     assert answer["decision"] == "block" and "- aim:" in answer["reason"] and "mesh-edges" not in answer["reason"], answer
-    assert "aim, requirements" in stop(do, again=True)["systemMessage"], "nothing done since: nobody is held forever"
+    assert "aim, targets, requirements" in stop(do, again=True)["systemMessage"], "nothing done since: nobody is held forever"
     assert "decision" not in stop(do), "a question in between gets a plain answer"
     do("note", "aim", "fan blows out a candle")
     assert stop(do)["decision"] == "block"

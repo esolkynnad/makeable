@@ -23,7 +23,7 @@ assembled, and 4 of 100 passed every check. A checklist of design rules raised t
 | `checking-assembly` | Finds an order in which every part goes in. Reports trapped parts, screws without tool access, overlaps, parts nothing holds or that lift too far, and parts a rotor drags along |
 | `designing-for-fdm` | Walls, gaps, snap-fits, screws, strength and material for filament printing |
 | `verifying-designs` | Mesh, overhang, tipping, uneven walls, kinks and slivers, measured before you see the part |
-| `documenting-designs` | Requirements with proof, part sheets, parts list, cost per quantity, assembly time, aids and templates, an assembly guide in pictures. A size picture for prints, a workshop drawing for parts a shop makes |
+| `documenting-designs` | An overview on two or three pages with result, comparison, exploded view and what is open. Requirements with proof, part sheets, parts list, cost per quantity, assembly time, aids and templates, an assembly guide in pictures. A size picture for prints, a workshop drawing for parts a shop makes |
 | `building-in-teams` | For assemblies with several modules: one contract with fixed interfaces, one builder per module, a different agent as checker |
 
 The plugin also brings two agents. `module-builder` builds one module to the contract. `module-checker` measures work that somebody else built and changes nothing.
@@ -42,11 +42,14 @@ Studio pictures take about two seconds each with [Sculta](https://github.com/wro
 ## The checklist
 
 ```
-uv run skills/designing-parts/scripts/checklist.py start --level product --process mould --visible
+uv run skills/designing-parts/scripts/checklist.py start --process mould --visible --pieces 50
 uv run skills/designing-parts/scripts/checklist.py next
 ```
 
-The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 14 to 27, `product` 32 and more, `series` a few on top. `next` shows only the current stage, so you
+The facts decide how much process there is: a trial, one piece for yourself, something other people use, or a series. `--goal improve` makes an existing part better and ends with before and after, `--goal study` ends with a recommendation and builds nothing.
+First come the targets, like a test that is written before the code: what the thing is made for in numbers, how it is held and used, what it may weigh. They are frozen, and every concept and the finished model is measured against them.
+
+The list is as long as the job: `try` for a quick test has 3 points, `own` for something of yours 21 to 33, `product` 42 and more, `series` a few on top. `next` shows only the current stage, so you
 are led through one step at a time. The state is kept in `checklist.json`. A check counts only with a result, a picture or a reason. When the model changes, all points that depend on it open
 again. In Claude Code two hooks make the list binding: the file of a new finished model is refused while no list covers its folder or while need, concept or design are open, and the session is sent back when it wants to stop with open points.
 They start with the skill `designing-parts`. Open points count only for lists of the running session, noted in `~/.makeable/open` for 30 days. So a last small beauty change cannot slip past the checks. Without a list, only a model file that exists already may be repaired. `DECISIONS.md` holds what was chosen, what nearly won, and what could still be better.

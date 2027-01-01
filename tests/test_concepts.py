@@ -11,9 +11,9 @@ import concepts as c
 
 
 def case(scores, gates=None):
-    ks = [{"id": f"K{i}", "name": f"Kind {i}", "weight": w, "anchors": ["a", "b", "c"]} for i, w in enumerate((3, 2, 1), 1)]
+    ks = [{"id": f"K{i}", "name": f"Kind {i}", "group": ("function", "handling", "making")[i - 1], "weight": w, "anchors": ["a", "b", "c"]} for i, w in enumerate((3, 2, 1), 1)]
     return {"title": "T", "musts": [{"id": "M1", "text": "Holds"}], "criteria": ks,
-            "concepts": [{"id": n, "name": n * 2, "gate": {"M1": {"ok": (gates or {}).get(n, True), "value": "1", "how": "calculated", "test": "try"}}, "scores": {f"K{i}": [v, "why"] for i, v in enumerate(s, 1)}, "risk": "r"} for n, s in scores.items()]}
+            "concepts": [{"id": n, "name": n * 2, "gate": {"M1": {"ok": (gates or {}).get(n, True), "value": "1", "how": "calculated", "test": "try"}}, "scores": {f"K{i}": [v, "why"] for i, v in enumerate(s, 1)}, "potential": "p", "risk": "r"} for n, s in scores.items()]}
 
 
 def test_better_everywhere_wins_nearly_always():
@@ -54,6 +54,10 @@ def test_missing_things_are_named():
     bad["concepts"][1]["gate"]["M1"]["test"] = ""
     bad["criteria"][0]["anchors"] = []
     text = " ".join(c.faults(bad))
+    bad["criteria"][2]["group"] = "function"
+    del bad["concepts"][0]["potential"]
+    text = " ".join(c.faults(bad))
+    assert "from 2 groups" in text and "A: potential is missing" in text
     assert "without a reason" in text and "smallest try" in text and "what 0, 2 and 4 mean" in text
 
 

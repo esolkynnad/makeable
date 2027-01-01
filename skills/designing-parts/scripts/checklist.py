@@ -1,9 +1,9 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 14 to 27, a product 32 and more.
+"""The checklist of one part or assembly. As long as the job is, no longer: a quick test has 3 points, something for yourself 21 to 33, a product 42 and more.
 
-  uv run checklist.py start --level own --process fdm --visible [--parts 3] [--model part.step | folder with all parts]
+  uv run checklist.py start --process fdm --visible [--parts 3] [--goal improve|study] [--trial] [--pieces 20] [--for others] [--danger] [--tools] [--level product] [--model part.step | folder with all parts]
   uv run checklist.py next                                 the current stage only: what is open now, and whether the person has to be asked
   uv run checklist.py status [--report]                    everything, exit code 1 while something is open. --report prints a table for the person
   uv run checklist.py note ID "what was found, with numbers" [--file picture.png]
@@ -16,8 +16,11 @@
   uv run checklist.py wait "what the person has to answer" stop here and ask. Without it the session is sent back to the open points (gate.py)
   uv run checklist.py restore                              brings back a list of this session that was removed
   uv run checklist.py level product                        the project has grown up: adds what is missing, keeps what is done
+  uv run checklist.py goal new                             the study said yes: go on with the real design
 
-Levels: try (does it work at all?), own (one for me), product (for others, or a small batch), series (tools are bought, many pieces).
+Levels: try (does it work at all?), own (one for me), product (for others, or a small batch), series (tools are bought, many pieces). start finds the level from the facts, by a fixed rule. --level only if the person named one.
+Goals: new (design it), improve (an existing part gets better in one number), study (can it work, and which way? Ends with a recommendation, builds nothing).
+--parts = different parts you design, bought ones do not count. --trial = only to try something, or a small adapter to given sizes. --danger = a failure could injure someone. --tools = moulds or dies are bought.
 Processes: fdm, sheet, mill, mould, cast, metal, other, or open as long as it is not decided. --visible = people see the part. The state is in checklist.json in the current folder.
 The stages are done in order: a point of a later stage is refused while an earlier stage was never finished.
 Points marked (--file) want a picture or document: note ID "..." --file x.png. Points marked * belong to the model: they open again when the STEP or STL file gets another content."""
@@ -28,25 +31,35 @@ LEVELS = ["try", "own", "product", "series"]
 NEED, CONCEPT, DESIGN, BUILD, REFINE, MAKE, FINISH, AFTER = STAGES = ["Need", "Concept", "Design", "Build", "Refine", "Make", "Finish", "After making"]
 many, seen = lambda o: o["parts"] > 1, lambda o: o["visible"]
 many_seen = lambda o: many(o) and seen(o)
+goal = lambda o: o.get("goal", "new")
+better = lambda o: goal(o) == "improve"
+WIDE = 5                                                        # so many parts of your own are more than one can judge from a chat answer
+wide = lambda o: goal(o) != "new" or o["parts"] >= WIDE or LEVELS.index(o["level"]) >= LEVELS.index("product")
+wide_many = lambda o: wide(o) and many(o)
+NOT_BETTER = {"form-idea", "order", "directions", "every-part", "design-makeable", "design-yes", "clean-build", "as-designed"}       # an existing part keeps its idea and its look
 printed, shop = lambda o: o["process"] == "fdm", lambda o: o["process"] not in ("fdm", "open")
 # stage, from which level, id, text, bound to the model, proof ("" words, "run" a command, "file" a picture or document), condition. Of two points with one id the first that fits counts
 POINTS = [
     (NEED, "try", "aim", "What it shall do or show, and how we see that it works", 0, "", None),
+    (NEED, "own", "baseline", "The part as it is, measured with the same tools as later: the number that shall get better, mass, stress, stiffness, time, cost. Target, when to stop, and what must not change. What limits it today?", 0, "file", better),
+    (NEED, "own", "targets", "Targets first, like a test before the code: targets.py check. What it is made for in numbers at the place where it counts, how it is held and used (ergonomics.md), what it may weigh or cost. Each with min or max and a source, an existing product for instance", 0, "run", None),
     (NEED, "own", "requirements", "Mating sizes measured, not guessed (measuring.md), loads with worst case, temperature, surroundings, quantity, machine and material at hand (workshop.py). Assumptions with number", 0, "", None),
     (NEED, "product", "spec", "Numbered requirements in dossier.json, each with value, priority and way of proof. ASK: the person agrees", 0, "", None),
     (CONCEPT, "product", "use", "Steps of use written down, with what can fall, tip or jam", 0, "", None),
     (CONCEPT, "own", "flows", "Force, motion and hand drawn before any shape, principles.md applied", 0, "", None),
     (CONCEPT, "own", "weak-place", "BEFORE the first model of the favourite: moment at every corner and end, the place that gives way first with its share of the give (calc.py path, closed loops with a quick proof.py), and how the shape stiffens this place from the start. Skip only if nothing carries", 0, "", None),
-    (CONCEPT, "own", "options", "Two or three really different principles, all in the given process if there is one, each feasible or out with a number, weighed by a few criteria. The number the choice hangs on is calculated for EACH of them with the same method and input, in one table. Each reason against a loser checked with these numbers. See choosing-concepts", 0, "file", None),
+    (CONCEPT, "own", "options", "Two or three different ways to get the number better (path of the force, section, material, making), each alone on the same calculation, in one table with what it costs elsewhere", 0, "file", better),
+    (CONCEPT, "own", "options", "Two or three really different principles, all in the given process if there is one, each feasible or out with a number, weighed by four or more criteria from function, handling, making and risk. The numbers are calculated for EACH of them with the same method and input, in one table, and each gets the same chance to be refined: its potential counts, not its first draft. One weaker number never throws a concept out, only a failed must. See choosing-concepts", 0, "file", None),
     (CONCEPT, "own", "form-idea", "Form idea of each concept in one sentence, one of them not the shape everybody builds. All in one picture at the same scale (pictures.py), looked at", 0, "file", seen),
-    (CONCEPT, "product", "feasible", "Every must of every concept answered yes, no or unknown. Unknown points the choice depends on are tried out", 0, "", None),
+    (CONCEPT, "own", "feasible", "Every must of every concept answered yes, no or unknown. Unknown points the choice depends on are tried out", 0, "", wide),
     (CONCEPT, "product", "weights", "ASK: criteria and weights agreed before the scores", 0, "", None),
-    (CONCEPT, "product", "evaluation", "concepts.py write without open lines, CONCEPTS.md shown, tipping points and strengths of the others looked at", 0, "", None),
+    (CONCEPT, "own", "evaluation", "concepts.py write without open lines, CONCEPTS.md shown, tipping points looked at, strengths of the others taken over where it goes", 0, "file", wide),
     (CONCEPT, "try", "process", "Process given by the person, or chosen with reason because it was open. Its limits looked up, its rules named that shape this part", 0, "", None),
     (CONCEPT, "product", "material", "Material with condition and value used, neighbours checked", 0, "", None),
     (CONCEPT, "product", "attack", "Own design attacked with all questions of principles.md, what changed", 0, "", None),
     (CONCEPT, "product", "calculation", "Load, deflection, tipping calculated on the concept", 0, "", None),
     (CONCEPT, "own", "proof", "Bending and tipping as a picture (proof.py of calculating-parts), improved in one or two rounds inside the chosen process, one change per round, all side by side. Other materials only as a marked comparison. Skip only if nothing carries and nothing stands loose", 0, "file", None),
+    (CONCEPT, "own", "targets-concept", "targets.py check --stage concept: the chosen concept meets every target on paper. Missed? Change the concept, not the target", 0, "run", None),
     (CONCEPT, "own", "order", "Rough assembly order, joints and tool access", 0, "", many),
     (CONCEPT, "own", "yes", "ASK: the person said yes to the concept, in which words. Or: not approved, because nobody could answer", 0, "", None),
     (DESIGN, "own", "directions", "Two or three design directions on the approved concept, different in character, in one photo-like picture with the thing in use, seen from the front, back and side (studio.py), judged with the seven questions of appearance.md. Weakest view named, and what was changed there", 0, "file", seen),
@@ -55,6 +68,7 @@ POINTS = [
     (DESIGN, "own", "design-yes", "ASK: the person chose a design, in which words. Or: not approved, because nobody could answer", 0, "", seen),
     (BUILD, "product", "plans", "Plans for walls, edges, grip, fits and making at the top of the file", 0, "", None),
     (BUILD, "product", "clean-build", "Built from nothing, not on the bodies of the concept", 0, "", None),
+    (REFINE, "own", "targets-met", "targets.py check --stage final: every target worked out again on the finished model. Missed? One more round now, before making", 1, "run", None),
     (REFINE, "product", "freeze", "What refining must not change: interfaces, load path, making, results, in numbers", 0, "", None),
     (REFINE, "own", "ends", "Each visible part alone and each joint open and closed as a close-up, all listed by name: the picture of the whole hides the one bad part. Faults fixed at their cause", 1, "file", many),
     (REFINE, "own", "ends", "Close-ups of every end, transition and corner looked at, faults fixed at their cause", 1, "file", None),
@@ -76,9 +90,13 @@ POINTS = [
     (FINISH, "own", "drawing", "Workshop drawing (drawing.py of documenting-designs): material, tolerances with a reason, cuts, flat pattern. Every page read as a stranger. DRAFT until a person has read it", 1, "file", shop),
     (FINISH, "product", "guide", "Assembly and mounting guide in pictures, one step per picture", 1, "file", None),
     (FINISH, "own", "guide", "Order of assembly or mounting in short sentences", 1, "", many),
+    (FINISH, "own", "gain", "Before and after in one table: the number that should get better, and every other number of the baseline. What got worse?", 1, "file", better),
+    (FINISH, "own", "exploded", "Exploded view with numbers and parts list (explode.py of documenting-designs), looked at: every part visible, numbers readable", 1, "file", wide_many),
     (FINISH, "product", "delivery", "Everything the maker needs, as listed in the process file", 1, "", None),
     (FINISH, "product", "decisions", "DECISIONS.md: decisions with reason, way to the shape, improvements, not checked", 0, "file", None),
     (FINISH, "product", "dossier", "dossier.py: requirements proven, part sheets, cost, assembly time", 1, "run", None),
+    (FINISH, "try", "overview", "overview.py of documenting-designs: verdict, comparison, what is unknown, next step, on two or three pages. Opened and looked at", 0, "run", lambda o: goal(o) == "study"),
+    (FINISH, "own", "overview", "overview.py of documenting-designs: result, comparison, exploded view, what is open, on two or three pages. Opened and looked at", 1, "run", wide),
     (AFTER, "series", "pilot", "First pieces measured and used, changes before the series", 0, "", None),
     (AFTER, "try", "result", "ASK: does it do what it should, what fits, jams or feels wrong? Measured values kept", 0, "", None),
 ]
@@ -121,7 +139,7 @@ def fingerprint(names):
 
 def load():
     if not STATE.exists():
-        sys.exit("No checklist.json here. Begin with: checklist.py start --level own --process fdm")
+        sys.exit("No checklist.json here. Begin with: checklist.py start --process fdm")
     return json.loads(STATE.read_text("utf-8"))
 
 
@@ -155,12 +173,29 @@ def still_open(s):
     return [i for i in s["items"] if state_of(s, i, now)[0] in ("OPEN", "AGAIN")]
 
 
+def scope(o):
+    """The level from the facts, and the fact that decided it. The first line that fits counts."""
+    others = o["who"] == "others"
+    for level, fits, why in (("series", o["tools"], "tools are bought"), ("series", o["pieces"] >= 100, f"{o['pieces']} pieces"), ("product", o["danger"], "a failure could injure someone"),
+                             ("product", others, "other people use it"), ("product", o["pieces"] > 5, f"{o['pieces']} pieces"),
+                             ("try", o["trial"] and o["parts"] < 3 and goal(o) == "new", "only a trial")):
+        if fits:
+            return level, why
+    return "own", "one piece for the person"
+
+
+GETS = {"targets": "targets with results", "evaluation": "comparison of the concepts", "directions": "design directions", "proof": "proof picture", "size-picture": "size picture", "drawing": "workshop drawing", "exploded": "exploded view",
+        "guide": "assembly steps", "gain": "before and after", "dossier": "dossier with cost", "overview": "overview on two or three pages"}
+
+
 def points(o):
     """The points for these options, stage by stage."""
     rank, found = LEVELS.index(o["level"]), {}
     own = [(CONCEPT if n in ("why-printed", "nine") else BUILD, "own", n, t, n not in ("why-printed", "nine"), "", None) for n, t in PROCESS[o["process"]]]
     for stage in STAGES:
         for g, level, n, t, bound, proof, when in POINTS + own:
+            if goal(o) == "study" and (g not in (NEED, CONCEPT) and n != "overview" or n == "order") or better(o) and n in NOT_BETTER:
+                continue
             if g == stage and LEVELS.index(level) <= rank and n not in found and (when is None or when(o)):
                 found[n] = dict(stage=g, id=n, text=t, model=bool(bound), needs=proof)
     return list(found.values())
@@ -245,7 +280,12 @@ def main():
     p.add_argument("--process", choices=PROCESS, required=True)
     p.add_argument("--parts", type=int, default=1)
     p.add_argument("--visible", action="store_true")
-    p.add_argument("--level", choices=LEVELS, required=True)
+    p.add_argument("--level", choices=LEVELS, help="only if the person named it")
+    p.add_argument("--goal", choices=["new", "improve", "study"], default="new")
+    p.add_argument("--pieces", type=int, default=1)
+    p.add_argument("--for", dest="who", choices=["me", "others"], default="me")
+    for flag in ("--trial", "--danger", "--tools"):
+        p.add_argument(flag, action="store_true")
     p.add_argument("--model", nargs="+", default=["part.step"])
     p.add_argument("--force", action="store_true", help="throw an existing list away")
     c.add_parser("next"), c.add_parser("restore")
@@ -253,6 +293,8 @@ def main():
     c.add_parser("model").add_argument("model", nargs="+")
     p = c.add_parser("level")
     p.add_argument("level", choices=LEVELS)
+    p = c.add_parser("goal")
+    p.add_argument("goal", choices=["new", "improve", "study"])
     p = c.add_parser("process")
     p.add_argument("process", choices=[k for k in PROCESS if k != "open"])
     p = c.add_parser("parts")
@@ -275,9 +317,14 @@ def main():
     if a.do == "start":
         if STATE.exists() and not a.force:
             sys.exit("checklist.json exists already. Go on with it, or --force to throw it away.")
-        o = {k: getattr(a, k) for k in ("level", "process", "parts", "visible")}
+        o = {k: getattr(a, k) for k in ("level", "process", "parts", "visible", "goal", "pieces", "who", "trial", "danger", "tools")}
+        rule, why = scope(o)
+        o["level"] = o["level"] or rule
         s = {**o, "models": a.model, "done": {}, "items": points(o)}
         save(s)
+        print(f"Level {o['level']}" + (f", because: {why}." if o["level"] == rule else f" as asked. The rule says {rule}, because: {why}. Less than that only if the person said so."))
+        gets = [t for n, t in GETS.items() if any(i["id"] == n for i in s["items"])]
+        print(f"The person gets: {', '.join(gets)}\n" if gets else "The person gets: the file and what was found\n")
         status(s, only_next=True)
         print(f"{len(s['items'])} points in all, one stage after the other. After each stage: checklist.py next")
         return
@@ -307,7 +354,7 @@ def main():
         save(s)
         print(f"Model: {', '.join(a.model)}" + (", not there yet" if absent(a.model) else ""))
         return
-    if a.do in ("level", "process", "parts"):
+    if a.do in ("level", "process", "parts", "goal"):
         s[a.do] = getattr(a, a.do)
         known = points(s)
         s["items"] = known + [i for i in s["items"] if i.get("own") and i["id"] not in {k["id"] for k in known}]

@@ -26,6 +26,23 @@ settles function and use on a rough model, gets a yes, gives visible parts a des
 
 Say in one sentence, in the person's own language and words, how much process you take and why ("one piece for you: short concepts, your yes, then the clean build"). Ask only if you cannot tell. The person can change it at any time, and nothing done is lost.
 
+The level follows from facts, by a fixed rule in `checklist.py start`. Give it the facts, the first line that fits counts:
+
+| Fact | Level |
+|---|---|
+| moulds or dies are bought, or 100 pieces and more | series |
+| a failure could injure someone, other people use it, or more than 5 pieces | product |
+| only to try something, or a small adapter to given sizes | try |
+| everything else | own |
+
+| What is the job? | `--goal` | What it ends with |
+|---|---|---|
+| design something | `new` | the part |
+| make an existing part better: lighter, stiffer, cheaper, quicker to make | `improve` | the changed part with before and after. Its idea and look stay |
+| can it work at all, and which way? | `study` | a recommendation with numbers: works, works if, does not work. Nothing gets built |
+
+**What the person gets grows with it.** A quick hook: the file and three sentences. Five or more parts of your own, a product, an improvement or a study: also an overview on two or three pages (`overview.py` of `makeable:documenting-designs`) with result, comparison, exploded view and what is open.
+
 | Level | When | What happens |
 |---|---|---|
 | **try** | "I just want to test ...", a trial piece, an idea, an adapter to given sizes | Aim, limits of the process, print or cut it, look at the result. No concept card, no documents. Start with the build |
@@ -68,7 +85,7 @@ In Claude Code two hooks hold you to this: they refuse a new finished model with
 Something the person has to answer first: `checklist.py wait "the question"`, ask, stop. The list stays in the folder until nothing is open, it is the evidence of the work.
 
 ```
-uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --level own --process fdm --visible
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" start --process fdm --visible --parts 3
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" next
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" note flows "50 N down on top, moment 0 at the tip, 1.8 Nm at the upper bend, 3.6 Nm from the lower bend into the foot"
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run process-check -- uv run .../process_check.py mould part.step
@@ -77,7 +94,7 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" model parts        where the f
 uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" level product
 ```
 
-`--process`: fdm, sheet, mill, mould, cast, metal, other, or `open` while the direction is not decided. `--visible`: people will see it. `--parts 2` or more: an assembly, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
+`--process`: fdm, sheet, mill, mould, cast, metal, other, or `open` while the direction is not decided. `--visible`: people will see it. `--parts` = different parts you design, 2 or more make an assembly, later with `checklist.py parts 2`. `process_check.py` belongs to `makeable:designing-for-process`.
 Start the list in the folder of the part. It is a working file: at level own it is the only one, and the person need not read it.
 
 1. **Write each note when you do the step, not all at the end.** `proof` is refused when `weak-place` came later.
@@ -89,6 +106,23 @@ Start the list in the folder of the part. It is a working file: at level own it 
 5. Nothing is finished while `status` shows an open line. `skip` needs a reason, and the person gets to see it. A changed model opens its checks again.
 6. Decisions go into `DECISIONS.md` while you make them, from level product on: `references/decisions.md`.
 7. When a trial worked and the person wants to go on with it, propose the next level.
+
+## Targets first, then the design
+
+Like a test that is written before the code. Most targets are obvious once you ask: what is it made for, and how would the person notice that it is bad at it?
+
+1. **Function in numbers, at the place where it counts.** A fan: air flow and speed at the face, not at the blade. A lamp: light on the table. A hook: load and give at the tip. Quantities come in pairs: flow and speed, force and travel, torque and turns.
+2. **Use in numbers:** how it is held, reached and moved, with which force, for how long, where the result has to arrive. Work through "How is it used?" in `references/ergonomics.md`. Only a part nobody touches skips it.
+3. **What it may cost:** mass, size, time, money. And safety, if something can go wrong.
+4. **Where does the number come from?** The words of the person ("a clear breeze" is a speed you can look up), a good product that exists, a standard, a measurement. Aim at least at the good product, not at what comes easily.
+5. `targets.py new`, fill in, `check`. From then on they are frozen: all concepts are measured against them, then the finished model. A missed target means another round of design. A target moves only with a reason that the person gets to see.
+
+```
+uv run "${CLAUDE_SKILL_DIR}/scripts/targets.py" new
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run targets -- uv run "${CLAUDE_SKILL_DIR}/scripts/targets.py" check
+uv run "${CLAUDE_SKILL_DIR}/scripts/targets.py" set T1 concept 2.3 "where the value comes from"
+uv run "${CLAUDE_SKILL_DIR}/scripts/checklist.py" run targets-met -- uv run "${CLAUDE_SKILL_DIR}/scripts/targets.py" check --stage final
+```
 
 ## Concept
 
@@ -179,6 +213,7 @@ A new wish about function during the build goes back to the concept. A wish abou
 
 | Thought | What is true |
 |---|---|
+| "The target was too strict, I lower it" | Then the design failed and nobody hears about it. Change the design, or say it |
 | "The request is clear, I can model it right away" | You know the shape they named, not how they use it |
 | "I will polish the concept a bit so it looks better" | Polish hides open questions and gets thrown away. Looks have their own stage |
 | "It is only a holder, it need not look good" | It stands in the open every day. People see it more often than they use it |

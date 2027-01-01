@@ -190,8 +190,31 @@ def test_later_stages_wait(do):
     model(do, "#1=BOX;")
     assert "is a point of the stage Finish" in do("run", "mesh-edges", "--", sys.executable, "-c", "raise SystemExit('must not run')")[1]
     do("note", "aim", "fan blows out a candle")
+    do("run", "targets", "--", sys.executable, "-c", "print('3 targets')")
     assert "Concept (2 of" in do("note", "requirements", "240 mm high, one hand")[1], "the next stage appears by itself"
     assert "First: flows" in do("note", "yes", "not approved, nobody could answer")[1]
+
+
+@pytest.mark.parametrize("facts, level", [("", "own"), ("--trial", "try"), ("--trial --parts 3", "own"), ("--pieces 6", "product"), ("--for others", "product"), ("--trial --danger", "product"), ("--pieces 100", "series"), ("--tools --danger", "series")])
+def test_the_facts_decide_the_level(do, facts, level):
+    assert f"Level {level}, because" in do("start", "--process", "fdm", *facts.split())[1]
+
+
+def test_asked_for_less_is_said(do):
+    out = do("start", "--process", "fdm", "--level", "try", "--danger")[1]
+    assert "Level try as asked. The rule says product" in out
+
+
+def test_result_grows_with_the_job(do):
+    ids = lambda *more: {i["id"] for i in items(do)} if do("start", "--process", "fdm", "--visible", "--force", *more)[0] == 0 else None
+    small, wide, study, better = ids(), ids("--parts", "5"), ids("--goal", "study"), ids("--goal", "improve")
+    assert {"targets", "targets-met"} <= small and not {"overview", "exploded", "evaluation"} & small
+    assert {"overview", "exploded", "evaluation", "feasible"} <= wide
+    assert {"overview", "evaluation", "targets"} <= study and not {"mesh-edges", "ends", "directions", "orientation", "result"} & study
+    assert {"baseline", "gain", "overview"} <= better and not {"form-idea", "directions", "baseline"} & better - {"baseline"}
+    ids("--goal", "study")
+    do("goal", "new")
+    assert "mesh-edges" in {i["id"] for i in items(do)}, "the study said yes"
 
 
 def test_models_in_a_folder(do):

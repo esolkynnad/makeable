@@ -1,16 +1,18 @@
 ---
 name: documenting-designs
-description: Use when a design needs requirements, a specification, a Pflichtenheft or Lastenheft, part sheets, a parts list or BOM, a cost breakdown, assembly time, jigs, templates or fixtures, or a picture guide for assembly or mounting, and before a product is handed to a maker, a colleague or a customer.
+description: Use when a design needs a short overview or summary of the result, an exploded view, requirements, a specification, a Pflichtenheft or Lastenheft, part sheets, a parts list or BOM, a cost breakdown, assembly time, jigs, templates or fixtures, or a picture guide for assembly or mounting, and before a product is handed to a maker, a colleague or a customer.
 ---
 
 # Documenting designs
 
 Documents are part of the design, not paper for afterwards. Writing the requirement down shows that nobody knows the load. Writing the guide shows that step 4 needs a third hand.
 
-**Only as much as the job needs.** A trial or a piece for yourself gets none of this, except the guide if somebody else mounts it. From level `product` on it belongs to it, see `makeable:designing-parts`.
+**Only as much as the job needs.** A trial or a simple piece for yourself gets none of this, except the guide if somebody else mounts it. Overview and exploded view come with five or more parts of your own, an improvement or a study, the rest from level `product` on, see `makeable:designing-parts`.
 
 | Document | Grows in stage | Made with |
 |---|---|---|
+| **Overview** on two or three pages: result, comparison, how it is built, what is open | finish, for a study after the concept | `overview.json` |
+| **Exploded view** with numbers and parts list | finish, from five parts of your own | `explode.py` |
 | Requirements, numbered, with value and way of proof | need, results at the end | `dossier.json` |
 | Decisions, way to the shape, improvements | all | `DECISIONS.md`, see `references/decisions.md` of `makeable:designing-parts` |
 | Parts list and part sheets | build, make | `dossier.json` |
@@ -24,9 +26,24 @@ Documents are part of the design, not paper for afterwards. Writing the requirem
 uv run "${CLAUDE_SKILL_DIR}/scripts/dossier.py" new
 uv run "${CLAUDE_SKILL_DIR}/scripts/dossier.py" write
 uv run "${CLAUDE_SKILL_DIR}/scripts/guide.py" guide.json --sheet guide.png
+uv run "${CLAUDE_SKILL_DIR}/scripts/explode.py" parts/*.step --plan plan.json --names names.json --out exploded.png --json exploded.json
+uv run "${CLAUDE_SKILL_DIR}/scripts/overview.py" new
+uv run "${CLAUDE_SKILL_DIR}/scripts/overview.py" write
 uv run "${CLAUDE_SKILL_DIR}/scripts/size_card.py" part.step --with thing.stl --language de
 uv run "${CLAUDE_SKILL_DIR}/scripts/drawing.py" new mill
 ```
+
+## Overview
+
+For somebody with two minutes who was not there. It stands alone, without the chat.
+
+1. **The verdict first,** in one sentence, with what was missed. A study says: works, works if, or does not work.
+2. **Targets against results,** from `targets.json`. Calculated is not measured: say which.
+3. **The comparison is fair.** All criteria for all concepts, what each loser does better, what would turn the choice. Nobody lost because of one weaker number.
+4. **Exploded view:** every part visible, numbers readable, the long axis across the page. Look at it, try another `--view` if parts hide each other.
+5. **What is not known,** with the smallest try that answers it, and one next step.
+
+Write it in the language of the person, in plain words. Open it in a browser and look at every page before it goes out.
 
 ## Requirements
 

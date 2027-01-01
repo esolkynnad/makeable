@@ -11,7 +11,7 @@ sure the result is. **Rough on purpose:** sketches, blocks and one-line calculat
 | Level | How much |
 |---|---|
 | try | none. Build it, that is the test |
-| own | two or three concepts in one picture, feasibility and four or five criteria in a small table in the answer. Ten minutes |
+| own | two or three concepts in one picture, feasibility and four or five criteria in a small table in the answer. Ten minutes. From five parts of your own on, or for a feasibility study: `concepts.json` with the script |
 | product, series | three to six concepts, `concepts.json` with the script, `CONCEPTS.md`, rough models of the best two or three |
 
 **What is already decided stays out of the comparison.** If the person named the process, material or principle, all concepts keep it and differ in what is still open: where the force goes, how it stands or is fixed, number of parts, motion.
@@ -43,7 +43,7 @@ If everything is out, a must is wrong or a principle is missing. Ask the person 
 
 ## 3. Weigh the rest
 
-1. **Three to eight criteria** that differ between the concepts and do not overlap. Look in every group: use (handling, looks, cleaning), function (stiffness, reserve, life), making (cost at the real quantity,
+1. **Four to eight criteria from at least three groups,** that differ between the concepts and do not overlap: function (how well it does its job, efficiency, stiffness, life), handling (grip, effort, looks, cleaning), making (cost at the real quantity, mass,
    steps, tools, supply), risk (unknowns, dependence on one shop), later (repair, change, recycling).
 2. **Weights with the person, before any score.** (Level own: name the two criteria that count most for you, show them with the table, and let the person object.) Compare two at a time: which matters more? Your proposal, their yes. Weights chosen after the scores only justify a wish.
 3. **Say what 0, 2 and 4 mean** for each criterion, with numbers where possible. Then two people give the same score.
@@ -62,7 +62,8 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/concepts.py" write
 - **Thin:** the sum decides nothing. Look at the tipping points: which criterion or unknown would turn it? Answer that one with a try or a question, not with more decimals.
 - **A 0 or 1 on an important criterion** stays a problem, also for the winner. Solve it now or say it aloud.
 - **Take over:** what does a loser do better, and can the leader have it? The mix is a new concept: check it again.
-- **Check each reason against a loser with your own numbers.** "Heavier" needs two masses, and the loser has to have the larger one by more than the estimate is unsure.
+- **One property is never the reason.** "Heavier" throws nobody out: perhaps that concept is more efficient, lies better in the hand, or was not refined yet. Only a failed must throws out, everything else goes into the sum. Each reason needs the numbers of both, further apart than the estimate is unsure.
+- **Compare what the principles can reach, not the first drafts.** Walls, infill, lever lengths and ratios are the same kind and the same care for all. What can each still gain? Write it down as `potential`. If a loser would win after one obvious step, take that step and score again.
 - **The table surprises you?** Then a criterion is missing or a weight is wrong. Find out which, do not bend scores.
 
 ## 5. The person decides
@@ -79,4 +80,5 @@ to discuss away. Decision and runner-up go into `DECISIONS.md` with "decide agai
 | "It fails a must, but has the most points" | Out. Musts have no points |
 | "71 against 69 percent, so A" | That is a tie |
 | "I calculated the one I like, it works" | And the others? Then the pet idea wins, not the best one |
+| "C is heavier, so C is out" | One number of five, on a draft nobody made light. What does C do better? |
 | "Everything gets a 3" | The anchors are missing, or the criterion decides nothing |

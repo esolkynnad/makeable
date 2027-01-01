@@ -72,8 +72,8 @@ def before_writing(event):
     if any((p / checklist.STATE.name).exists() for p in (folder, folder.parent)):
         return                                                          # begun in another session
     return refuse(f"No checklist covers {folder.as_posix()}, so this new model of a finished part has to wait. Start the list in the folder of the part, this is one command:\n"
-                  f'mkdir -p "{folder.as_posix()}" && cd "{folder.as_posix()}" && uv run "{pathlib.Path(checklist.__file__).resolve().as_posix()}" start --level own --process fdm --visible\n'
-                  "--level try is enough for a quick trial, it has three points. own: one piece for the person. product: for others. --process fdm, sheet, mill, mould, cast, metal, other or open. "
+                  f'mkdir -p "{folder.as_posix()}" && cd "{folder.as_posix()}" && uv run "{pathlib.Path(checklist.__file__).resolve().as_posix()}" start --process fdm --visible\n'
+                  "The level comes from the facts: --trial for a quick trial, it has three points, --for others, --pieces N, --danger. --goal improve for an existing part, study if nothing is built yet. --process fdm, sheet, mill, mould, cast, metal, other or open. "
                   "An assembly: add --parts N with the number of parts. Leave out --visible if nobody sees it. Then checklist.py next.\n"
                   "Rough models need no list: concepts go into the folder concept/, design directions into directions/.")
 

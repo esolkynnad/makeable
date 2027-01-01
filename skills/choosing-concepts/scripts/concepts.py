@@ -8,6 +8,8 @@
 
 gate: every must of every concept, ok true / false / null (unknown). false = out. null needs "test", the smallest try that answers it. Out concepts get no scores.
 scores: 0 to 4 as in VDI 2225 (0 useless, 1 just bearable, 2 enough, 3 good, 4 ideal), each with a reason, best a number. Write the anchors before the scores.
+group: each criterion belongs to function, handling, making, risk or later. At least three groups, so that no single property decides.
+potential: what each concept can still gain when it is refined as far as the others. Score the principle, not the first draft.
 weights: "weight" per criterion, or "pairs": [["K1", "K2", 2], ...] (2 = the first matters more, 1 = the same, 0 = less) for every pair, then the weight comes from the comparison.
 How sure: 4000 trials in which each weight moves by up to half and each score by one step in half of the cases. Shown is how often each concept wins."""
 import argparse, itertools, json, pathlib, random, sys
@@ -15,20 +17,21 @@ import argparse, itertools, json, pathlib, random, sys
 WORDS = {
     "en": dict(musts="What must be true", gate="1. Feasible?", concept="Concept", out="out", open="open", passed="passes", test="Smallest try that answers it", criteria="2. What counts", criterion="Criterion", weight="Weight", anchors="0 / 2 / 4 means",
                scores="3. Scores", total="Total", wins="Wins in trials", result="4. Result", why="Reasons", first="is ahead", clear="The lead is clear", close="The lead is thin", weak="Weak points of the leader", change="Tipping points", borrow="Take over from the others",
-               group="Part", risk="Greatest risk", decision="Decision", nobody="open, the person decides", factor="{b} wins if {k} counts {f} times as much", none="no single weight up to 5 times changes the winner", condition="only if the open point holds"),
+               group="Part", potential="Can still gain", risk="Greatest risk", decision="Decision", nobody="open, the person decides", factor="{b} wins if {k} counts {f} times as much", none="no single weight up to 5 times changes the winner", condition="only if the open point holds"),
     "de": dict(musts="Was erfüllt sein muss", gate="1. Machbar?", concept="Konzept", out="scheidet aus", open="offen", passed="machbar", test="Kleinster Versuch, der es klärt", criteria="2. Was zählt", criterion="Kriterium", weight="Gewicht", anchors="0 / 2 / 4 bedeutet",
                scores="3. Bewertung", total="Summe", wins="Gewinnt in Versuchen", result="4. Ergebnis", why="Begründung", first="liegt vorn", clear="Der Vorsprung ist deutlich", close="Der Vorsprung ist knapp", weak="Schwächen des Ersten", change="Kipppunkte", borrow="Von den anderen übernehmen",
-               group="Teilwertung", risk="Größtes Risiko", decision="Entscheidung", nobody="offen, der Mensch entscheidet", factor="{b} gewinnt, wenn {k} {f}-mal so viel zählt", none="kein einzelnes Gewicht bis zum Fünffachen ändert den Ersten", condition="nur wenn der offene Punkt hält"),
+               group="Teilwertung", potential="Noch drin", risk="Größtes Risiko", decision="Entscheidung", nobody="offen, der Mensch entscheidet", factor="{b} gewinnt, wenn {k} {f}-mal so viel zählt", none="kein einzelnes Gewicht bis zum Fünffachen ändert den Ersten", condition="nur wenn der offene Punkt hält"),
 }
 EXAMPLE = {
     "title": "Name of the thing", "language": "en", "decision": "",
     "musts": [{"id": "M1", "text": "Carries 50 N by mistake"}, {"id": "M2", "text": "Can be made with what we have"}],
-    "criteria": [{"id": "K1", "name": "Easy to use", "group": "use", "weight": 3, "anchors": ["two hands and care", "one hand, look at it", "one hand, blind"]},
-                 {"id": "K2", "name": "Cost at 10 pieces", "group": "cost", "weight": 2, "anchors": ["over 50", "20", "under 5"]},
-                 {"id": "K3", "name": "Looks", "group": "use", "weight": 2, "anchors": ["looks like a repair", "neutral", "one would show it"]}],
+    "criteria": [{"id": "K0", "name": "The number it is made for", "group": "function", "weight": 3, "anchors": ["half of the target", "target", "1.5 times the target"]},
+                 {"id": "K1", "name": "Easy to use", "group": "handling", "weight": 3, "anchors": ["two hands and care", "one hand, look at it", "one hand, blind"]},
+                 {"id": "K2", "name": "Cost at 10 pieces", "group": "making", "weight": 2, "anchors": ["over 50", "20", "under 5"]},
+                 {"id": "K3", "name": "Looks", "group": "handling", "weight": 2, "anchors": ["looks like a repair", "neutral", "one would show it"]}],
     "concepts": [{"id": "A", "name": "Bent sheet", "idea": "One sentence", "gate": {"M1": {"ok": True, "value": "139 MPa of 235", "how": "hand calculation"}, "M2": {"ok": None, "value": "last bend is narrow", "how": "estimate", "test": "cardboard model, simulate_bending.py"}},
-                  "scores": {"K1": [3, "why"], "K2": [3, "21 each"], "K3": [2, "why"]}, "risk": "spring-back"},
-                 {"id": "B", "name": "Printed shell", "idea": "One sentence", "gate": {"M1": {"ok": True, "value": "", "how": ""}, "M2": {"ok": True, "value": "", "how": ""}}, "scores": {"K1": [3, ""], "K2": [4, ""], "K3": [3, ""]}, "risk": ""}],
+                  "scores": {"K0": [3, "58 N of 50"], "K1": [3, "why"], "K2": [3, "21 each"], "K3": [2, "why"]}, "potential": "1.5 mm sheet with a rib, a quarter lighter", "risk": "spring-back"},
+                 {"id": "B", "name": "Printed shell", "idea": "One sentence", "gate": {"M1": {"ok": True, "value": "", "how": ""}, "M2": {"ok": True, "value": "", "how": ""}}, "scores": {"K0": [3, ""], "K1": [3, ""], "K2": [4, ""], "K3": [3, ""]}, "potential": "", "risk": ""}],
     "borrow": ["What the leader can take over from a loser"],
 }
 
@@ -65,6 +68,9 @@ def faults(d):
         out.append("one concept is no choice. Find a second principle, not another size")
     if not 3 <= len(ids) <= 8:
         out.append(f"{len(ids)} criteria. 3 to 8 can be weighed honestly")
+    groups = {k.get("group") for k in d["criteria"]} - {None, ""}
+    if len(groups) < 3:
+        out.append(f"the criteria come from {len(groups)} groups. At least three of function, handling, making, risk, later, else one property decides")
     out += [f"{k['id']} {k['name']}: say what 0, 2 and 4 mean before you score" for k in d["criteria"] if len([a for a in k.get("anchors", []) if a]) != 3]
     for c in d["concepts"]:
         for m in d["musts"]:
@@ -83,6 +89,8 @@ def faults(d):
                 out.append(f"{c['id']}: {k} has no score from 0 to 4")
             elif len(s) < 2 or not s[1]:
                 out.append(f"{c['id']}: {k} has a score without a reason")
+        if not c.get("potential"):
+            out.append(f"{c['id']}: potential is missing. What can it still gain when it is refined like the others?")
         if not c.get("risk"):
             out.append(f"{c['id']}: greatest risk is missing")
     return out
@@ -131,7 +139,7 @@ def write(d):
     for g in groups if len(groups) > 1 else []:
         part = {k["id"]: w[k["id"]] for k in d["criteria"] if k.get("group") == g}
         o.append(row(f"{t['group']} {g}", *[f"{sum(v * c['scores'][k][0] for k, v in part.items()) / sum(part.values()) / 4 * 100:.0f} %" for c in rank]))
-    o += [row(f"**{t['total']}**", *[f"**{total(c, w) * 100:.0f} %**" for c in rank]), row(t["wins"], *[f"{wins[c['id']] * 100:.0f} %" for c in rank]), row(t["risk"], *[c.get("risk", "") for c in rank])]
+    o += [row(f"**{t['total']}**", *[f"**{total(c, w) * 100:.0f} %**" for c in rank]), row(t["wins"], *[f"{wins[c['id']] * 100:.0f} %" for c in rank]), row(t["potential"], *[c.get("potential", "") for c in rank]), row(t["risk"], *[c.get("risk", "") for c in rank])]
     a, sure = rank[0], wins[rank[0]["id"]]
     o += ["", f"## {t['result']}", "", f"**{a['id']} {a['name']} {t['first']}.** {t['clear'] if sure >= .7 else t['close']}: {sure * 100:.0f} %." + (f" {t['condition'].capitalize()}." if state(a, d["musts"]) == "open" else "")]
     weak = [f"{name[k]}: {a['scores'][k][1]}" for k in w if a["scores"][k][0] <= 1]
