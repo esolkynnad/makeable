@@ -1,15 +1,23 @@
-I want a hand-cranked fan for hot days, without battery or motor. I hold it in one hand and turn a crank with the other, and I want to feel a clear breeze on my face from about 30 cm away. It should turn easily enough to keep going for a few minutes.
+# The task
 
-It should look like a product you would buy, not like a workshop part. Nobody may get a finger into the blades, children will use it too.
+Both runs started with this sentence, typed in German:
 
-Printed in PETG (printer 256 x 256 x 256 mm). I can buy ordinary ball bearings, steel pins or rod, and metric screws and nuts. I want to be able to open it again for cleaning and greasing.
+> I want a hand fan to crank for hot days, without a battery and without a motor.
 
----
+## With makeable
 
-Deliver a finished design in the current folder. Work only in this folder.
+makeable asked what it could not know. These are all the answers it got:
 
-- `design.py`: the source, build123d in Python. Run it with `uv run --no-project --python 3.12 --with build123d python design.py`
-- `parts/`: one STEP file per piece in assembled position, mm, z up. All pieces, also bearings, shafts, screws and nuts
-- `ANSWER.md`: the message you would send me, at most 25 lines
+1. Made on my own 3D printer, later: a Bambu Lab X2D. Most important: easy to crank.
+2. The target values are fine.
+3. Concept A, the cord drive.
+4. Look A, "cast in one piece".
+5. Show the hand strap and the cord in the exploded view too.
 
-On this computer: uv, Node.js, Blender 5.3, and Sculta in `~/.local/share/sculta`. Little memory is free, so run one CAD process at a time. Nobody can answer questions while you work. Decide yourself and say what you assumed.
+## Without makeable
+
+Nobody could answer questions in this run, so the same facts stood in the request:
+
+> What matters most to me is that it is easy to crank. I print it myself in PETG on a Bambu Lab X2D with a 0.4 mm nozzle.
+
+It also got the list of files to deliver: the source, one STEP file for each part, and the message to the user.

@@ -11,7 +11,7 @@ targets first, then concepts, then your yes, then a model that is measured befor
 
 ![A hand-cranked fan comes apart into its pieces](docs/hero.gif)
 
-<sub>Designed by Claude with makeable from a three-paragraph request. Calculated and checked, not built yet.</sub>
+<sub>Designed by Claude with makeable. The request was one sentence: "I want a hand fan to crank for hot days, without a battery and without a motor."</sub>
 
 </div>
 
@@ -56,20 +56,27 @@ The size of the job decides how much of this you get. A quick test piece has thr
 
 ## Same task, with and without
 
-[![A hand-cranked fan without and with makeable](examples/hand-fan/fan.jpg)](examples/hand-fan/README.md)
+> I want a hand fan to crank for hot days, without a battery and without a motor.
 
-Same request, same model, one run each:
+[![The same sentence, Claude alone and Claude with makeable](examples/hand-fan/fan.jpg)](examples/hand-fan/README.md)
 
-| | Without | With makeable |
+Claude alone builds the fan everybody knows. With makeable, the same Claude asks what makes a good hand fan, compares four principles in numbers and then builds a different one:
+
+| | Claude alone | With makeable |
 |---|---|---|
-| Air flow | 17 to 22 l/s | **52 to 69 l/s** |
-| Mass in the hand | 890 g | **670 g** |
-| Bending stress in the first gear pair | 60 MPa | **31 MPa** |
-| Air speed in the centre of the jet | **6.7 to 8.5 m/s** | 2.6 to 3.4 m/s |
-| Force at the crank | **3.9 to 5.1 N** | 5.3 to 6.2 N |
-| Cost of the run | **$2.41** | $5.61 |
+| Mass in the hand | 390 g | **260 g** |
+| Twist on the holding wrist, same breeze | 0.12 Nm | **0.04 Nm** |
+| Room in the bag | 266 x 157 x 122 mm | **202 x 194 x 59 mm**, it folds |
+| Width of the breeze | 14 cm | **16 cm** |
+| Drive | four gears in a greased box | **one cord, no gears** |
+| Holding it | closed fist around a handle | **open hand under a strap** |
 
-These are calculations, not measurements, and it was the third run with makeable on this task. [The whole comparison](examples/hand-fan/README.md) has the source of both fans and shows what makeable did badly.
+![Front, back with the hand strap, folded](examples/hand-fan/three-views.jpg)
+
+Nobody typed "make it fold", "no gears" or "make it look premium". The person answered a few short questions and picked a concept and a look. makeable did the rest, from the targets to the parts list and
+an [interactive 3D page](docs/crankwind.html) (download it and open it in a browser).
+
+Calculated with the same formulas for both fans, one run each, not built yet. [The whole comparison](examples/hand-fan/README.md)
 
 ## Any process, any size
 
@@ -97,7 +104,7 @@ This is version 0.1, and it is a draft.
 - **It does not replace a qualified engineer.** Do not use results unchecked where a failure can injure someone.
 - **The example has not been built.** The checks are geometry and estimates. A printer, a saw or a shop has the last word.
 - **The simulations know shapes, not physics.** No spring-back, no flow, no forces on thin walls.
-- **It takes longer and costs more** than asking Claude directly. About twice as much in the example.
+- **It takes its time.** In the example, Claude alone was done after 27 minutes. With makeable it took many hours, and Claude wrote more than eight times as much.
 - **Electronics, approvals and complex joints** are not covered yet.
 
 ## Optional tools

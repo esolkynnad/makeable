@@ -1,0 +1,209 @@
+{
+ "title": "Hand-cranked fan",
+ "language": "de",
+ "decision": "",
+ "musts": [
+  {
+   "id": "M1",
+   "text": "at most 0.3 W at the crank in the worst case"
+  },
+  {
+   "id": "M2",
+   "text": "breeze at least 150 mm wide and 2 m/s at 30 cm"
+  },
+  {
+   "id": "M3",
+   "text": "folded at most 250 x 60 mm"
+  },
+  {
+   "id": "M4",
+   "text": "fits a print bed of 220 x 220 mm"
+  }
+ ],
+ "criteria": [
+  {
+   "id": "K1",
+   "name": "Easy to crank",
+   "group": "function",
+   "weight": 5,
+   "anchors": [
+    "over 0.6 W",
+    "0.3 W",
+    "under 0.15 W"
+   ]
+  },
+  {
+   "id": "K2",
+   "name": "Size when folded",
+   "group": "handling",
+   "weight": 2,
+   "anchors": [
+    "over 300 mm",
+    "250 mm",
+    "under 180 mm"
+   ]
+  },
+  {
+   "id": "K3",
+   "name": "Easy to build",
+   "group": "making",
+   "weight": 2,
+   "anchors": [
+    "over 15 parts",
+    "10 parts",
+    "under 6 parts"
+   ]
+  },
+  {
+   "id": "K4",
+   "name": "How sure we are",
+   "group": "risk",
+   "weight": 3,
+   "anchors": [
+    "principle unproven",
+    "values estimated",
+    "measured"
+   ]
+  }
+ ],
+ "concepts": [
+  {
+   "id": "A",
+   "name": "Cord drive in a drop",
+   "idea": "A hand wheel pulls a cord, the cord turns a large rotor. The shell folds behind the ring",
+   "gate": {
+    "M1": {
+     "ok": true,
+     "value": "0.30 W, typically 0.22 to 0.25 W",
+     "how": "calculated"
+    },
+    "M2": {
+     "ok": true,
+     "value": "150 mm, 2.0 m/s",
+     "how": "calculated"
+    },
+    "M3": {
+     "ok": true,
+     "value": "204 x 59 mm",
+     "how": "calculated"
+    },
+    "M4": {
+     "ok": true,
+     "value": "all parts under 210 mm",
+     "how": "calculated"
+    }
+   },
+   "scores": {
+    "K1": [
+     2,
+     "0.30 W in the worst case"
+    ],
+    "K2": [
+     3,
+     "204 mm"
+    ],
+    "K3": [
+     2,
+     "about 10 parts with bearings"
+    ],
+    "K4": [
+     2,
+     "formulas checked, breeze and cord not measured"
+    ]
+   },
+   "potential": "Thinner bars in the guards once breeze and cord are measured",
+   "risk": "The cord slips or gets longer"
+  },
+  {
+   "id": "B",
+   "name": "Gears",
+   "idea": "The rotor in a ring, driven by two pairs of gears",
+   "gate": {
+    "M1": {
+     "ok": true,
+     "value": "0.29 W, but only 132 mm wide",
+     "how": "calculated"
+    },
+    "M2": {
+     "ok": false,
+     "value": "132 mm, with 150 mm about 0.38 W",
+     "how": "calculated"
+    },
+    "M3": {
+     "ok": false,
+     "value": "288 mm, the handle does not fold",
+     "how": "calculated"
+    },
+    "M4": {
+     "ok": true,
+     "value": "all parts under 210 mm",
+     "how": "calculated"
+    }
+   },
+   "scores": {},
+   "potential": "",
+   "risk": ""
+  },
+  {
+   "id": "C",
+   "name": "Ribbon of wind",
+   "idea": "A drum blows a flat stream of air",
+   "gate": {
+    "M1": {
+     "ok": false,
+     "value": "0.44 W",
+     "how": "calculated"
+    },
+    "M2": {
+     "ok": false,
+     "value": "1.7 m/s",
+     "how": "calculated"
+    },
+    "M3": {
+     "ok": true,
+     "value": "195 x 55 mm",
+     "how": "calculated"
+    },
+    "M4": {
+     "ok": true,
+     "value": "all parts under 210 mm",
+     "how": "calculated"
+    }
+   },
+   "scores": {},
+   "potential": "",
+   "risk": ""
+  },
+  {
+   "id": "D",
+   "name": "Two fins",
+   "idea": "Two fins beat against each other on springs",
+   "gate": {
+    "M1": {
+     "ok": false,
+     "value": "0.70 W",
+     "how": "calculated"
+    },
+    "M2": {
+     "ok": true,
+     "value": "150 mm, 2.0 m/s",
+     "how": "calculated"
+    },
+    "M3": {
+     "ok": true,
+     "value": "230 x 45 mm",
+     "how": "calculated"
+    },
+    "M4": {
+     "ok": true,
+     "value": "all parts under 210 mm",
+     "how": "calculated"
+    }
+   },
+   "scores": {},
+   "potential": "",
+   "risk": ""
+  }
+ ],
+ "borrow": []
+}

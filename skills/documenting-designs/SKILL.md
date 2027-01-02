@@ -45,13 +45,14 @@ uv run "${CLAUDE_SKILL_DIR}/scripts/page.py" write
 ```
 
 1. **One strong picture first:** the name, one short sentence, the product large on a full field of colour. Take the colour from the product. Light parts need a strong or dark ground, otherwise they vanish.
-2. **Say what it does for the person, not how it is built.** "Air passes. Fingers do not." beats "guard openings 5 mm". The number comes in the small line below. No technical drawing, no part numbers, no file names on the page.
-3. **It moves if the thing moves.** Shafts and gears get their axis and their true ratio in `turn`.
-4. **Coming apart is the high point:** names only for own parts, in everyday words, and one sentence for each about what it does.
-5. **One or two close-ups** of what makes it better. Not a tour.
-6. **Honest all the way:** a missed target stands there in large numbers, and so does what nobody has tried yet. A beautiful page about a bad product helps nobody.
-7. **Why this way and not another** in two sentences, the others with what they do better. The full table opens on a click.
-8. Look at it on a wide screen and at 390 pixels, scroll from top to bottom, pull the slider, touch a part. Does text cover the product? Does a part vanish in the ground? Change `from`, `width` or `ground`.
+2. **Nothing is missing.** Every piece the text, the guide or the parts list names is a file in `parts/`, also soft and bought ones: strap, cord, belt, cable, seal. Model them in the position of use. If a hand goes under a strap, people look for the strap first.
+3. **Say what it does for the person, not how it is built.** "Air passes. Fingers do not." beats "guard openings 5 mm". The number comes in the small line below. No technical drawing, no part numbers, no file names on the page.
+4. **It moves if the thing moves.** Shafts and gears get their axis and their true ratio in `turn`.
+5. **Coming apart is the high point:** names only for own parts, in everyday words, and one sentence for each about what it does.
+6. **One or two close-ups** of what makes it better. Not a tour.
+7. **Honest all the way:** a missed target stands there in large numbers, and so does what nobody has tried yet. A beautiful page about a bad product helps nobody.
+8. **Why this way and not another** in two sentences, the others with what they do better. The full table opens on a click.
+9. Look at it on a wide screen and at 390 pixels, scroll from top to bottom, pull the slider, touch a part. Does text cover the product? Does a part vanish in the ground? Change `from`, `width` or `ground`.
 
 ## Overview
 

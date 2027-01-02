@@ -1,57 +1,65 @@
-# Example: a hand-cranked fan, without and with makeable
+# Example: one sentence, two fans
 
-![Both fans](fan.jpg)
+> I want a hand fan to crank for hot days, without a battery and without a motor.
 
-Same [task](TASK.md), same model (Claude Opus 5.6, effort medium), same empty folder, no other skills. Nobody answered questions. One run without the plugin, one with it.
-Both pictures use the same colours and the same light.
+![Both fans from the front](fan.jpg)
 
-**In short:** with makeable the fan is about 220 g lighter, moves about three times as much air and its first gear pair carries about twice the load. Without makeable the air jet is faster, the crank
-is a little easier to turn, and the run cost less than half. Nothing has been printed.
+Left is what Claude builds from this sentence. Right is what Claude builds from the same sentence with makeable. Same model, Claude Opus 5.6 at medium effort. Same colours and same light in the pictures.
 
-## Numbers
+Claude alone builds the fan everybody knows: a handle, a round cage, a gearbox and a crank. With makeable, Claude first asked what makes a good hand fan, and then built a different one.
 
-| | Without | With | Better |
-|---|---|---|---|
-| Air flow | 17 to 22 l/s | 52 to 69 l/s | with |
-| Air speed at the face, mean over the jet | 2.5 to 3.3 m/s, 15 cm wide | 1.6 to 2.2 m/s, 25 cm wide | without |
-| Air speed at the face, centre of the jet | 6.7 to 8.5 m/s | 2.6 to 3.4 m/s | without |
-| Force at the knob | 3.9 to 5.1 N | 5.3 to 6.2 N | without |
-| Mass in the hand | 890 g, its message says 600 g | 670 g, its message says 650 g | with |
-| Bending stress in the first gear pair, 100 N at the knob | 60 MPa | 31 MPa | with |
-| Parts, printed and bought | 12 + 42 | 11 + 35 | with |
-| Height | 308 mm | 405 mm | without |
-| Time | 35 min | 42 min | without |
-| Tokens written, cost | 70,000, $2.41 | 130,000, $5.61 | without |
+![Both fans from the back](back.jpg)
 
-All at 100 turns a minute and 30 cm from the face. We calculated both fans afterwards with the same losses, the same jet law and the same mass model ([air.py](check/air.py), [mass.py](check/mass.py)).
-The ranges hold 80 % of the results when the uncertain values vary. They are estimates, not measurements.
+## What got better
 
-Both models have no overlaps, and the assembly check finds a way in for every part.
+| | Claude alone | With makeable |
+|---|---|---|
+| Mass in the hand | 390 g | **260 g** |
+| Twist on the holding wrist, same breeze | 0.12 Nm | **0.04 Nm** |
+| Room in the bag | 266 x 157 x 122 mm | **202 x 194 x 59 mm**, less than half |
+| Width of the breeze | 14 cm | **16 cm** |
+| Force at the knob, same breeze | 0.70 N | 0.65 N |
+| Drive | four gears in a greased box | **one cord, no gears** |
+| Holding it | closed fist around a handle | **open hand under a strap** |
+| Concepts compared | none shown | **four, in numbers** |
+| Targets set before the first shape | none shown | **eleven** |
 
-## Same six places
+Mass, size and effort of both fans come from the same formulas: [mass.py](check/mass.py), [effort.py](check/effort.py), [air.py](check/air.py). Same breeze means 2 m/s where the air leaves the fan. All values are calculated, not measured.
 
-![Six places on both fans](details.jpg)
+## Why it got better
 
-makeable is not clean either. Its grip is a solid block and counts on infill from the slicer, two screws cut into the chamfer, and the seat of the crank has sharp inner corners like the other one.
+**It set targets first.** At most 0.3 W at the crank, at least 2 m/s at the face, flat enough for a bag. [Eleven targets](with/targets.json), written down before the first shape.
 
-## What the process changed
+**It did not take the first idea.** A cord drive, gears, a wind drum and two flapping fins ran through the same calculation. Only the cord drive met every must. [The comparison](with/concepts.json) shows by how much the others failed.
 
-- **Targets before the shape.** The run wrote down seven numbers first, among them at least 2.0 m/s at the face, 45 l/s, at most 10 N at the knob and 600 g. It met six by its own calculation and says that it missed
-  the mass. In our calculation the air speed is at the limit, 1.6 to 2.2 m/s. The run without makeable gives air speeds in its message, but its log holds no calculation for them.
-- **Three principles, one calculation.** [CONCEPTS.md](with/CONCEPTS.md) compares a rear crank, two circles and a side crank. Breeze and force are nearly the same for all three. Posture, drive and look decided.
-- **How it is held.** The crank sits in front, below the air, so the forearm stays straight. A closed disc replaces the arm, so nothing can hit or trap a finger.
-- **Reasons on paper.** [DECISIONS.md](with/DECISIONS.md) says what was chosen, what was given up and when to decide again.
+**It thought about the hand.** The crank sits right in front of the palm that holds the fan, not 13 cm above the fist. So cranking hardly twists the wrist.
 
-![Exploded view, made by the run with makeable](exploded.png)
+**It folds.** The shell with the hand wheel swings behind the ring, the knob disappears in the wheel, and magnets keep it closed. Nobody asked for that. It follows from the target for the bag.
 
-## Read this with care
+**It looks like a product.** Nobody typed "make it look premium". makeable showed two design directions as pictures and asked which one.
+
+![Front, back with hand strap, folded](three-views.jpg)
+
+## What you get at the end
+
+- An [interactive 3D page](../../docs/crankwind.html) that takes the fan apart while you scroll. Download the file and open it in a browser, it works offline.
+- An exploded view with every part, also the bought ones.
+- A parts list, an assembly guide and sliced print files.
+- A list of what nobody knows yet, with the smallest test for each point.
+
+![Exploded view from the 3D page](exploded.jpg)
+
+## How we compared
 
 - One run each. Another run gives another fan.
-- It is the third run with makeable on this task. We improved the plugin after the earlier ones, with rules for every part and not for fans. The run without makeable is the first and only one.
-- We chose the six places on the fan without makeable first, then looked at the same places on the other one.
-- The air calculation uses the blade model that the run with makeable wrote ([rotor.py](check/rotor.py)), and a textbook formula for the blower.
-- The task asked for a message of at most 25 lines, so the run skipped the overview of two or three pages.
+- With makeable, a person answered the questions and picked the concept and the look. Without it, the same facts stood in the request. [The task](TASK.md) lists every word.
+- Claude alone suggests a faster crank, 100 turns a minute. It then blows harder, 2.5 to 3.1 m/s instead of 1.6 to 2.0 m/s, and needs about three times the power.
+- makeable missed two of its own targets and says so: 235 g by the slicer instead of 220 g, and 10.7 hours of printing instead of 10.
+- Nothing has been built yet. The cord is the open question: whether it slips, and whether it stays tight.
 
 ## Files
 
-`without/` and `with/` hold the source and the original message of each run. Each `design.py` writes the STEP files: `uv run --no-project --python 3.12 --with build123d python design.py`
+`without/` holds the source and the original message, in German. `with/` holds the source, the targets and the concepts.
+
+- `uv run --no-project --python 3.12 --with build123d python without/design.py`
+- `uv run with/fan.py body cover guard rotor shell wheel small bought`

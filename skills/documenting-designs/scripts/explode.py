@@ -34,9 +34,13 @@ def spread(check, gap):
         faults += [text for _, text in bad]
         placed, last = [], None
         for name, e in seq:
-            if not placed or not e:
+            if not placed:
                 placed.append(name)
                 continue
+            if not e:                                                       # snapped in or too tight for the grid: out where the fewest parts are in the way, so nothing hangs in front of a closed cover
+                there = {p for x in placed for p in u[x]}
+                least = min(len(set().union(*(b[p] for p in u[name])) & there) for b in check.block)
+                e = [d for d, b in zip(check.dirs, check.block) if len(set().union(*(b[p] for p in u[name])) & there) == least][:1]
             ways = e if isinstance(e, list) else [e[2]]
             d = np.array(max(ways, key=lambda w: (max(liked[tuple(np.round(w, 3))], liked[tuple(np.round(-np.asarray(w), 3))]), liked[tuple(np.round(w, 3))])), float)
             f = frame_of(d / np.linalg.norm(d))

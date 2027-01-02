@@ -1,0 +1,469 @@
+{
+ "title": "Hand-cranked fan",
+ "in_use": "One hand holds the fan in front of the chest, the other one cranks, elbows close to the body, 5 minutes at a time. Air has to reach the face 30 cm away",
+ "no_hands": "",
+ "lead": "T1",
+ "targets": [
+  {
+   "id": "T1",
+   "group": "handling",
+   "what": "Power at the crank at full breeze",
+   "min": null,
+   "max": 0.3,
+   "unit": "W",
+   "source": "Estimate: 0.3 W at the crank make about 2.7 W of body heat, as much as 2 m/s take from dry skin at 30 °C",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 0.2995,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 0.2905,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 0.4447,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 0.7005,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 0.2995,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 0.3,
+     "how": "calculated, not measured"
+    }
+   }
+  },
+  {
+   "id": "T2",
+   "group": "function",
+   "what": "Air speed at the face, 30 cm away",
+   "min": 2,
+   "max": null,
+   "unit": "m/s",
+   "source": "Study, PubMed 37669853: works from 1.7 m/s, plus reserve",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 2.0,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 2.0,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 1.6667,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 2.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 2.0,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 2.0,
+     "how": "calculated, not measured"
+    }
+   }
+  },
+  {
+   "id": "T3",
+   "group": "function",
+   "what": "Width of the breeze at the face",
+   "min": 150,
+   "max": null,
+   "unit": "mm",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 150.0,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 131.6298,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 150.0,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 150.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 150.0,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 150.0,
+     "how": "calculated, not measured"
+    }
+   }
+  },
+  {
+   "id": "T4",
+   "group": "handling",
+   "what": "Speed of the crank",
+   "min": 50,
+   "max": 90,
+   "unit": "rpm",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 84.999,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 85.0,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 85.0,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 85.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 84.999,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 85.0,
+     "how": "calculated, not measured"
+    }
+   }
+  },
+  {
+   "id": "T5",
+   "group": "handling",
+   "what": "Torque on the wrist that holds",
+   "min": null,
+   "max": 0.1,
+   "unit": "Nm",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 0.1,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 0.1082,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 0.1661,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 0.2617,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 0.047,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 0.047,
+     "how": "calculated, not measured"
+    }
+   }
+  },
+  {
+   "id": "T6",
+   "group": "making",
+   "what": "Mass",
+   "min": null,
+   "max": 220,
+   "unit": "g",
+   "source": "Battery fan HT-400: 215 g, says its maker",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 164.5367,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 157.7661,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 146.7937,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 130.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 219.0,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 235.0,
+     "how": "slicer, bought parts estimated"
+    }
+   }
+  },
+  {
+   "id": "T7",
+   "group": "making",
+   "what": "Longest side when folded",
+   "min": null,
+   "max": 250,
+   "unit": "mm",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 221.7658,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 188.0,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 195.0,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 230.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 204.0,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 202.4,
+     "how": "measured on the model"
+    }
+   }
+  },
+  {
+   "id": "T8",
+   "group": "making",
+   "what": "Thickness when folded",
+   "min": null,
+   "max": 60,
+   "unit": "mm",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 54.0,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 58.0,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 55.0,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 45.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 59.4,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 59.4,
+     "how": "measured on the model"
+    }
+   }
+  },
+  {
+   "id": "T9",
+   "group": "safety",
+   "what": "Largest opening in the guards",
+   "min": null,
+   "max": 8,
+   "unit": "mm",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 7.0,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 7.0,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 7.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 7.8,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 7.5,
+     "how": "measured on the model"
+    }
+   }
+  },
+  {
+   "id": "T10",
+   "group": "function",
+   "what": "Speed of the blade tips, a measure of noise",
+   "min": null,
+   "max": 12,
+   "unit": "m/s",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 7.9936,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 7.7367,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 4.4,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 1.885,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 7.9936,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 7.99,
+     "how": "calculated, not measured"
+    }
+   }
+  },
+  {
+   "id": "T11",
+   "group": "making",
+   "what": "Printing time in total",
+   "min": null,
+   "max": 10,
+   "unit": "h",
+   "source": "assumed",
+   "how": "",
+   "values": {
+    "A": {
+     "value": 7.1538,
+     "how": "calculated"
+    },
+    "B": {
+     "value": 6.8594,
+     "how": "calculated"
+    },
+    "C": {
+     "value": 7.3397,
+     "how": "calculated"
+    },
+    "D": {
+     "value": 6.0,
+     "how": "calculated"
+    },
+    "concept": {
+     "value": 9.2,
+     "how": "calculated"
+    },
+    "final": {
+     "value": 10.7,
+     "how": "slicer"
+    }
+   }
+  }
+ ],
+ "changed": [],
+ "frozen": {
+  "T1": [
+   null,
+   0.3
+  ],
+  "T2": [
+   2,
+   null
+  ],
+  "T3": [
+   150,
+   null
+  ],
+  "T4": [
+   50,
+   90
+  ],
+  "T5": [
+   null,
+   0.1
+  ],
+  "T6": [
+   null,
+   220
+  ],
+  "T7": [
+   null,
+   250
+  ],
+  "T8": [
+   null,
+   60
+  ],
+  "T9": [
+   null,
+   8
+  ],
+  "T10": [
+   null,
+   12
+  ],
+  "T11": [
+   null,
+   10
+  ]
+ },
+ "unsure": {
+  "cd": [
+   0.04,
+   0.075,
+   "printed thin cambered blade at Re 10000 to 20000, lift/drag 10 to 18"
+  ],
+  "sigma": [
+   0.85,
+   1.0,
+   "straight ring behind the rotor: stream nearly as wide as the ring, as in duct fans"
+  ],
+  "eta": [
+   0.8,
+   0.93,
+   "elastic cord on a 11 to 14 mm pulley"
+  ],
+  "drag": [
+   0.02,
+   0.18,
+   "two open 683 bearings 3x7x2 with thin oil: catalogue formula .02 to .09, doubled for safety"
+  ]
+ }
+}

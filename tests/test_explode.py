@@ -34,6 +34,17 @@ def test_parts_leave_along_their_way_and_keep_clear(parts):
     assert np.allclose(move["pin_1"], move["pin_2"]), "equal parts stay side by side"
 
 
+def test_snapped_lid_comes_off_before_what_is_inside(tmp_path):
+    trimesh.boolean.difference([box((40, 40, 20), (0, 0, 10)), box((30, 30, 15), (0, 0, 10.5)), box((26, 26, 9), (0, 0, 19))]).export(tmp_path / "cup.stl")
+    box((24, 24, 5), (0, 0, 6)).export(tmp_path / "block.stl")
+    box((29, 29, 3), (0, 0, 15)).export(tmp_path / "lid.stl")
+    check = explode.Assembly(explode.load(sorted(tmp_path.glob("*.stl"))), {})
+    move, faults = explode.spread(check, 5)
+    z = {n: (check.parts[n].bounds + move[n])[:, 2] for n in check.names}
+    assert faults, "a snapped part still has to be named"
+    assert z["block"][0] >= z["cup"][1] and z["lid"][0] >= z["block"][1], (move, faults)
+
+
 def test_names():
     assert [explode.stem(n) for n in ("nut_M3_12", "bolt_M8", "bearing_625", "bearing_625_2", "lid")] == ["nut_M3", "bolt_M8", "bearing_625", "bearing_625", "lid"]
 

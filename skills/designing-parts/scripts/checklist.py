@@ -128,7 +128,7 @@ POINTS = [
     (FINISH, "product", "guide", "Assembly and mounting guide in pictures, one step per picture", 1, "file", None),
     (FINISH, "own", "guide", "Order of assembly or mounting in short sentences", 1, "", many),
     (FINISH, "own", "gain", "Before and after in one table: the number that should get better, and every other number of the baseline. What got worse?", 1, "file", better),
-    (FINISH, "own", "exploded", "Exploded view with numbers and parts list (explode.py of documenting-designs), looked at: every part visible, numbers readable", 1, "file", wide_many),
+    (FINISH, "own", "exploded", "Exploded view with numbers and parts list (explode.py of documenting-designs), looked at: every part visible, numbers readable, nothing hangs in front of a cover that is still closed. Every piece the guide or the parts list names is in it, also bought and soft ones: strap, cord, belt, cable, seal", 1, "file", wide_many),
     (FINISH, "own", "product-pictures", "Product pictures in photo quality (studio.py without --quick): the whole thing large, in use beside a hand or something known, one detail worth showing. Looked at like a buyer", 1, "file", hard_seen),
     (FINISH, "product", "delivery", "Everything the maker needs, as listed in the process file", 1, "", None),
     (FINISH, "product", "decisions", "DECISIONS.md: decisions with reason, way to the shape, improvements, not checked", 0, "file", None),
